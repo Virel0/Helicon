@@ -10,8 +10,9 @@ publish.workspace = true
 
 [features]
 # The backends a model can run on. The app picks which to build: Flex runs on any CPU in pure
-# Rust; Vulkan reaches a GPU, integrated graphics included.
-flex = ["burn/flex"]
+# Rust, on every core and with SIMD (Burn's own defaults, which `default-features = false`
+# turns off); Vulkan reaches a GPU, integrated graphics included.
+flex = ["burn/flex", "burn/rayon", "burn/simd"]
 vulkan = ["burn/vulkan"]
 
 [dependencies]
@@ -22,7 +23,7 @@ serde_json.workspace = true
 spm_precompiled.workspace = true
 
 [dev-dependencies]
-burn = { workspace = true, features = ["flex"] }
+burn = { workspace = true, features = ["flex", "rayon", "simd"] }
 
 [lints]
 workspace = true
