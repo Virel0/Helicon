@@ -162,10 +162,11 @@ fn percentiles(mut times: Vec<Duration>) -> (Duration, Duration) {
     (at(50), at(90))
 }
 
-/// The most memory this process has held, from Linux's /proc, if it can be read.
-fn peak_memory() -> Option<String> {
+/// Memory this process holds, from a line of Linux's /proc (`VmRSS:` now, `VmHWM:` at most so
+/// far), if it can be read.
+fn memory(line: &str) -> Option<String> {
     let status = std::fs::read_to_string("/proc/self/status").ok()?;
-    let line = status.lines().find(|l| l.starts_with("VmHWM:"))?;
+    let line = status.lines().find(|l| l.starts_with(line))?;
     let kb: u64 = line.split_whitespace().nth(1)?.parse().ok()?;
     Some(format!("{} MB", kb / 1024))
 }
@@ -176,6 +177,7 @@ pub fn run(name: &str, folder: &Path, device: Device) -> Result<(), String> {
     let started = Instant::now();
     let encoder = Encoder::open(name, folder, device)?;
     let loaded = started.elapsed();
+    let resting = memory("VmRSS:");
 
     let passages: Vec<String> = set
         .titles
@@ -242,9 +244,11 @@ pub fn run(name: &str, folder: &Path, device: Device) -> Result<(), String> {
         median.as_secs_f64() * 1e3,
         p90.as_secs_f64() * 1e3
     );
+    let unknown = || "unknown".to_owned();
+    println!("memory loaded  {}", resting.unwrap_or_else(unknown));
     println!(
         "peak memory    {}",
-        peak_memory().unwrap_or_else(|| "unknown".to_owned())
+        memory("VmHWM:").unwrap_or_else(unknown)
     );
     Ok(())
 }

@@ -1,14 +1,62 @@
-//! Text into the token ids a text encoder reads, with the tokenizer published beside the model
-//! (Hugging Face's `tokenizer.json` format, read by the pure-Rust `tokenizers` crate).
+//! Text into the token ids a text encoder reads: SentencePiece's Unigram tokenizer, as the
+//! multilingual encoders publish it in a `tokenizer.json`, read into compact tables.
+//!
+//! The steps are the published ones: the SentencePiece character map normalises the text
+//! (`spm_precompiled`), runs of spaces become one, spaces become `▁` and start each word, and
+//! each word is cut into the vocabulary's pieces whose scores add up highest (Viterbi), a
+//! character no piece covers counting as unknown, with unknown runs joined into one. The ids
+//! are then put between the start and end tokens. Special tokens typed into the text (`<s>`)
+//! get no special handling: they are cut into pieces like any other text.
+//!
+//! The general `tokenizers` crate holds a 250,000-piece vocabulary in about 230 MB; these
+//! tables take a tenth of that. `helicon-eval tokens` checks that both give the same ids.
 
-use tokenizers::Tokenizer;
+use std::collections::HashMap;
+
+use serde::Deserialize;
+use serde_json::Value;
+use spm_precompiled::Precompiled;
 
 use crate::Error;
 
+/// What starts each word.
+const WORD_MARK: char = '\u{2581}';
+
+/// How far below the vocabulary's lowest score an unknown character scores, as SentencePiece
+/// sets it.
+const UNKNOWN_PENALTY: f64 = 10.0;
+
 /// A model's tokenizer, with the longest sequence its model reads.
 pub struct Tokens {
-    tokenizer: Tokenizer,
+    charsmap: Precompiled,
+    pieces: HashMap<Box<str>, u32>,
+    scores: Vec<f64>,
+    unknown: u32,
+    unknown_score: f64,
+    longest_piece: usize,
+    start: u32,
+    end: u32,
     longest: usize,
+}
+
+/// The parts of a `tokenizer.json` read here.
+#[derive(Deserialize)]
+struct File {
+    normalizer: Value,
+    pre_tokenizer: Value,
+    model: Model,
+    post_processor: Value,
+}
+
+/// A Unigram vocabulary.
+#[derive(Deserialize)]
+struct Model {
+    #[serde(rename = "type")]
+    kind: String,
+    unk_id: Option<u32>,
+    vocab: Vec<(String, f64)>,
+    #[serde(default)]
+    byte_fallback: Option<bool>,
 }
 
 impl Tokens {
@@ -17,22 +65,55 @@ impl Tokens {
     ///
     /// # Errors
     ///
-    /// When `json` isn't a tokenizer, or `longest` leaves no room for any text.
+    /// When `json` isn't a tokenizer, isn't SentencePiece's Unigram tokenizer as the
+    /// multilingual encoders publish it, or `longest` leaves no room for any text.
     pub fn from_bytes(json: &[u8], longest: usize) -> Result<Self, Error> {
+        let fail = |why: &str| Error::Tokens(why.to_owned());
         if longest < 3 {
             return Err(Error::Tokens(format!(
                 "a model reading {longest} tokens has no room for text"
             )));
         }
-        let mut tokenizer =
-            Tokenizer::from_bytes(json).map_err(|e| Error::Tokens(e.to_string()))?;
-        // Padding is the encoder's business, and cutting is done here keeping the end token,
-        // whatever the file asks for.
-        tokenizer.with_padding(None);
-        tokenizer
-            .with_truncation(None)
-            .map_err(|e| Error::Tokens(e.to_string()))?;
-        Ok(Self { tokenizer, longest })
+        let file: File = serde_json::from_slice(json).map_err(|e| Error::Tokens(e.to_string()))?;
+        let charsmap = charsmap(&file.normalizer)?;
+        words_start_with_mark(&file.pre_tokenizer)?;
+        let (start, end) = start_and_end(&file.post_processor)?;
+        let model = file.model;
+        if model.kind != "Unigram" || model.byte_fallback == Some(true) {
+            return Err(fail(
+                "the vocabulary isn't a Unigram one without byte fallback",
+            ));
+        }
+        let unknown = model
+            .unk_id
+            .ok_or_else(|| fail("the vocabulary has no unknown token"))?;
+        let mut pieces = HashMap::with_capacity(model.vocab.len());
+        let mut scores = Vec::with_capacity(model.vocab.len());
+        let mut longest_piece = 0;
+        let mut lowest = f64::INFINITY;
+        for (id, (piece, score)) in model.vocab.into_iter().enumerate() {
+            let id = u32::try_from(id).map_err(|_| fail("the vocabulary is too large"))?;
+            longest_piece = longest_piece.max(piece.len());
+            lowest = lowest.min(score);
+            scores.push(score);
+            // A piece listed twice keeps its last id, as the published tokenizer does.
+            pieces.insert(piece.into_boxed_str(), id);
+        }
+        let known = |id: u32| (id as usize) < scores.len();
+        if !known(unknown) || !known(start) || !known(end) {
+            return Err(fail("a special token's id is outside the vocabulary"));
+        }
+        Ok(Self {
+            charsmap,
+            pieces,
+            scores,
+            unknown,
+            unknown_score: lowest - UNKNOWN_PENALTY,
+            longest_piece,
+            start,
+            end,
+            longest,
+        })
     }
 
     /// The token ids of `text`, with the model's start and end tokens. A text longer than the
@@ -40,14 +121,194 @@ impl Tokens {
     ///
     /// # Errors
     ///
-    /// When the tokenizer fails on the text.
+    /// None at present; kept so a tokenizer that can fail fits the same call.
     pub fn ids(&self, text: &str) -> Result<Vec<u32>, Error> {
-        let encoding = self
-            .tokenizer
-            .encode(text, true)
-            .map_err(|e| Error::Tokens(e.to_string()))?;
-        Ok(cut(encoding.get_ids(), self.longest))
+        let normal = one_space(&self.charsmap.normalize_string(text));
+        if normal.is_empty() {
+            return Ok(vec![self.start, self.end]);
+        }
+        let mut marked: String = normal
+            .chars()
+            .map(|c| if c == ' ' { WORD_MARK } else { c })
+            .collect();
+        if !marked.starts_with(WORD_MARK) {
+            marked.insert(0, WORD_MARK);
+        }
+        let mut ids = vec![self.start];
+        for word in words(&marked) {
+            self.pieces_of(word, &mut ids);
+        }
+        ids.push(self.end);
+        Ok(cut(&ids, self.longest))
     }
+
+    /// Appends the ids of the pieces of `word` whose scores add up highest.
+    fn pieces_of(&self, word: &str, ids: &mut Vec<u32>) {
+        // best[i]: the best path ending at byte i: its score, where its last piece starts,
+        // and that piece's id.
+        let mut best: Vec<Option<(f64, usize, u32)>> = vec![None; word.len() + 1];
+        let mut so_far = 0.0;
+        for (from, c) in word.char_indices() {
+            if from > 0 {
+                // Every character boundary is reached: a character no piece covers is unknown.
+                so_far = best
+                    .get(from)
+                    .copied()
+                    .flatten()
+                    .map_or(0.0, |(score, _, _)| score);
+            }
+            let mut one_char_piece = false;
+            let ends = word
+                .get(from..)
+                .unwrap_or("")
+                .char_indices()
+                .map(|(at, c)| from + at + c.len_utf8())
+                .take_while(|&to| to - from <= self.longest_piece);
+            for to in ends {
+                let Some(&id) = word.get(from..to).and_then(|p| self.pieces.get(p)) else {
+                    continue;
+                };
+                let score = so_far + self.scores.get(id as usize).copied().unwrap_or(0.0);
+                offer(&mut best, to, (score, from, id));
+                one_char_piece |= to - from == c.len_utf8();
+            }
+            if !one_char_piece {
+                let path = (so_far + self.unknown_score, from, self.unknown);
+                offer(&mut best, from + c.len_utf8(), path);
+            }
+        }
+        // Back from the end, joining runs of unknown characters into one.
+        let mut found: Vec<(usize, usize, u32)> = Vec::new();
+        let mut to = word.len();
+        while let Some((_, from, id)) = best.get(to).copied().flatten() {
+            match found.last_mut() {
+                Some(last) if id == self.unknown && last.2 == self.unknown => last.0 = from,
+                _ => found.push((from, to, id)),
+            }
+            if from == 0 || from >= to {
+                break;
+            }
+            to = from;
+        }
+        ids.extend(found.iter().rev().map(|&(from, to, id)| {
+            if id == self.unknown {
+                // A joined run that happens to be a piece is that piece, as published.
+                word.get(from..to)
+                    .and_then(|run| self.pieces.get(run))
+                    .copied()
+                    .unwrap_or(self.unknown)
+            } else {
+                id
+            }
+        }));
+    }
+}
+
+/// Keeps `path` as the best ending at byte `to` if none is yet or it scores higher.
+fn offer(best: &mut [Option<(f64, usize, u32)>], to: usize, path: (f64, usize, u32)) {
+    if let Some(slot) = best.get_mut(to)
+        && slot.is_none_or(|(score, _, _)| path.0 > score)
+    {
+        *slot = Some(path);
+    }
+}
+
+/// `text` with every run of two or more spaces made one.
+fn one_space(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        if !(c == ' ' && out.ends_with(' ')) {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// `marked` split before each word mark, each part keeping the mark it starts with.
+fn words(marked: &str) -> impl Iterator<Item = &str> {
+    let mut starts: Vec<usize> = marked
+        .char_indices()
+        .filter(|&(at, c)| c == WORD_MARK && at > 0)
+        .map(|(at, _)| at)
+        .collect();
+    starts.insert(0, 0);
+    starts.push(marked.len());
+    let parts: Vec<&str> = starts
+        .windows(2)
+        .filter_map(|w| marked.get(*w.first()?..*w.get(1)?))
+        .filter(|part| !part.is_empty())
+        .collect();
+    parts.into_iter()
+}
+
+/// The character map from a normaliser that is the character map then one space for many.
+fn charsmap(normalizer: &Value) -> Result<Precompiled, Error> {
+    let steps = (normalizer.get("type") == Some(&"Sequence".into()))
+        .then(|| normalizer.get("normalizers").and_then(Value::as_array))
+        .flatten();
+    let Some([map, spaces]) = steps.map(Vec::as_slice) else {
+        return Err(Error::Tokens(
+            "the normaliser isn't SentencePiece's character map then one space".to_owned(),
+        ));
+    };
+    let one_space = spaces.get("type") == Some(&"Replace".into())
+        && spaces.pointer("/pattern/Regex") == Some(&" {2,}".into())
+        && spaces.get("content") == Some(&" ".into());
+    if map.get("type") != Some(&"Precompiled".into()) || !one_space {
+        return Err(Error::Tokens(
+            "the normaliser isn't SentencePiece's character map then one space".to_owned(),
+        ));
+    }
+    Precompiled::deserialize(map).map_err(|e| Error::Tokens(format!("the character map: {e}")))
+}
+
+/// Checks the pre-tokeniser marks and splits words as `ids` does.
+fn words_start_with_mark(pre: &Value) -> Result<(), Error> {
+    let always = match (pre.get("prepend_scheme"), pre.get("add_prefix_space")) {
+        (Some(scheme), _) => scheme == "always",
+        (None, Some(add)) => add == &Value::Bool(true),
+        (None, None) => true,
+    };
+    let split = pre.get("split").is_none_or(|s| s == &Value::Bool(true));
+    let ok = pre.get("type") == Some(&"Metaspace".into())
+        && pre.get("replacement") == Some(&WORD_MARK.to_string().into())
+        && always
+        && split;
+    ok.then_some(())
+        .ok_or_else(|| Error::Tokens("the pre-tokeniser doesn't mark every word with ▁".to_owned()))
+}
+
+/// The ids put before and after a text, from a template that is exactly start, text, end.
+fn start_and_end(post: &Value) -> Result<(u32, u32), Error> {
+    let fail = || Error::Tokens("the template isn't start token, text, end token".to_owned());
+    let single = post
+        .get("single")
+        .and_then(Value::as_array)
+        .ok_or_else(fail)?;
+    let [first, text, last] = single.as_slice() else {
+        return Err(fail());
+    };
+    if post.get("type") != Some(&"TemplateProcessing".into())
+        || text.pointer("/Sequence/id") != Some(&"A".into())
+    {
+        return Err(fail());
+    }
+    let id_of = |special: &Value| -> Option<u32> {
+        let name = special.pointer("/SpecialToken/id")?.as_str()?;
+        let ids = post
+            .get("special_tokens")?
+            .get(name)?
+            .get("ids")?
+            .as_array()?;
+        match ids.as_slice() {
+            [id] => u32::try_from(id.as_u64()?).ok(),
+            _ => None,
+        }
+    };
+    Ok((
+        id_of(first).ok_or_else(fail)?,
+        id_of(last).ok_or_else(fail)?,
+    ))
 }
 
 /// `ids` cut to at most `longest`, keeping the last id (the end token).
@@ -63,49 +324,4 @@ fn cut(ids: &[u32], longest: usize) -> Vec<u32> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// A word-level tokenizer over five words, with `<s>` and `</s>` around every text. It asks
-    /// for padding and truncation, which `Tokens` ignores.
-    const TINY: &str = r#"{
-      "version": "1.0",
-      "truncation": {"direction": "Right", "max_length": 3, "strategy": "LongestFirst", "stride": 0},
-      "padding": {"strategy": {"Fixed": 12}, "direction": "Right", "pad_to_multiple_of": null, "pad_id": 1, "pad_type_id": 0, "pad_token": "<unk>"},
-      "added_tokens": [],
-      "normalizer": {"type": "Lowercase"},
-      "pre_tokenizer": {"type": "Whitespace"},
-      "post_processor": {
-        "type": "TemplateProcessing",
-        "single": [{"SpecialToken": {"id": "<s>", "type_id": 0}}, {"Sequence": {"id": "A", "type_id": 0}}, {"SpecialToken": {"id": "</s>", "type_id": 0}}],
-        "pair": [{"Sequence": {"id": "A", "type_id": 0}}],
-        "special_tokens": {
-          "<s>": {"id": "<s>", "ids": [0], "tokens": ["<s>"]},
-          "</s>": {"id": "</s>", "ids": [2], "tokens": ["</s>"]}
-        }
-      },
-      "decoder": null,
-      "model": {"type": "WordLevel", "vocab": {"<s>": 0, "<unk>": 1, "</s>": 2, "a": 3, "heist": 4, "in": 5, "space": 6}, "unk_token": "<unk>"}
-    }"#;
-
-    #[test]
-    fn a_text_becomes_its_ids_between_start_and_end() {
-        let tokens = Tokens::from_bytes(TINY.as_bytes(), 16).unwrap();
-        assert_eq!(tokens.ids("A heist in SPACE").unwrap(), [0, 3, 4, 5, 6, 2]);
-        assert_eq!(tokens.ids("a robbery").unwrap(), [0, 3, 1, 2]);
-    }
-
-    #[test]
-    fn a_long_text_is_cut_keeping_its_end_token() {
-        let tokens = Tokens::from_bytes(TINY.as_bytes(), 4).unwrap();
-        assert_eq!(tokens.ids("a heist in space").unwrap(), [0, 3, 4, 2]);
-        assert_eq!(cut(&[0, 2], 4), [0, 2]);
-        assert_eq!(cut(&[], 4), Vec::<u32>::new());
-    }
-
-    #[test]
-    fn a_damaged_tokenizer_or_no_room_is_an_error() {
-        assert!(Tokens::from_bytes(b"{not json", 16).is_err());
-        assert!(Tokens::from_bytes(TINY.as_bytes(), 2).is_err());
-    }
-}
+mod tests;

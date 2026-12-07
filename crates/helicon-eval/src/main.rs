@@ -3,12 +3,16 @@
 //! ```text
 //! helicon-eval check <preset> <source folder> <file.bpk>
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
+//! helicon-eval tokens <tokenizer.json>
 //! ```
 //!
 //! `check` encodes the same texts two ways: with Hugging Face's own Rust implementation
 //! (candle) straight from the publisher's `model.safetensors`, and with Helicon's encoder from
 //! the converted file. It fails unless every pair of vectors points the same way, so the
 //! renamed weights, their precision, the positions and the pooling are all checked at once.
+//!
+//! `tokens` checks Helicon's compact tokenizer gives the same ids as the general `tokenizers`
+//! crate reading the same file, on every test-set text and 20,000 seeded random ones.
 //!
 //! `score` ranks the test set's invented titles for each of its search phrases with one
 //! encoder, and reports how often the right title comes first, in the first five and in the
@@ -30,8 +34,10 @@ mod check;
 mod encoder;
 mod potion;
 mod reference;
+mod reference_tokens;
 mod score;
 mod testset;
+mod tokens;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -39,6 +45,7 @@ fn main() -> ExitCode {
         [command, preset, source, file] if command == "check" => {
             check::run(preset, source.as_ref(), file.as_ref())
         }
+        [command, file] if command == "tokens" => tokens::run(file.as_ref()),
         [command, encoder, folder] if command == "score" => {
             score::run(encoder, folder.as_ref(), burn::tensor::Device::flex())
         }
@@ -49,6 +56,7 @@ fn main() -> ExitCode {
         _ => {
             eprintln!("usage: helicon-eval check <preset> <source folder> <file.bpk>");
             eprintln!("       helicon-eval score <encoder> <folder> [flex | vulkan]");
+            eprintln!("       helicon-eval tokens <tokenizer.json>");
             return ExitCode::from(2);
         }
     };

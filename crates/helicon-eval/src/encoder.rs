@@ -20,21 +20,24 @@ pub enum Role {
 /// Texts encoded together by a transformer: sorted by length first, so little is padding.
 const BATCH: usize = 16;
 
+/// One of Helicon's Burn encoders, from a converted file.
+pub struct Burn {
+    /// Its preset.
+    config: TextEncoderConfig,
+    /// The model with its weights.
+    model: TextEncoder,
+    /// Its tokenizer.
+    tokens: Tokens,
+    /// Where it runs.
+    device: Device,
+}
+
 /// An encoder ready to use.
 pub enum Encoder {
-    /// One of Helicon's Burn encoders, from a converted file.
-    Burn {
-        /// Its preset.
-        config: TextEncoderConfig,
-        /// The model with its weights.
-        model: Box<TextEncoder>,
-        /// Its tokenizer.
-        tokens: Tokens,
-        /// Where it runs.
-        device: Device,
-    },
+    /// One of Helicon's Burn encoders.
+    Burn(Box<Burn>),
     /// A static model2vec encoder, from the publisher's files.
-    Static(Static),
+    Static(Box<Static>),
 }
 
 impl Encoder {
@@ -42,7 +45,7 @@ impl Encoder {
     /// preset, the publisher's files for the static one.
     pub fn open(name: &str, folder: &Path, device: Device) -> Result<Self, String> {
         if name == "potion-multilingual-128m" {
-            return Static::open(folder).map(Self::Static);
+            return Static::open(folder).map(|s| Self::Static(Box::new(s)));
         }
         let config = crate::preset(name)?;
         let read = |file: &str| {
@@ -51,29 +54,28 @@ impl Encoder {
         };
         let tokens = Tokens::from_bytes(&read("tokenizer.json")?, config.longest())
             .map_err(|e| e.to_string())?;
-        let model = Box::new(
-            config
-                .load(read("model.bpk")?, &device)
-                .map_err(|e| e.to_string())?,
-        );
-        Ok(Self::Burn {
+        let model = config
+            .load(read("model.bpk")?, &device)
+            .map_err(|e| e.to_string())?;
+        Ok(Self::Burn(Box::new(Burn {
             config,
             model,
             tokens,
             device,
-        })
+        })))
     }
 
     /// One unit vector per text, in order.
     pub fn encode(&self, texts: &[&str], role: Role) -> Result<Vec<Vec<f32>>, String> {
         match self {
             Self::Static(model) => texts.iter().map(|text| model.encode(text)).collect(),
-            Self::Burn {
-                config,
-                model,
-                tokens,
-                device,
-            } => {
+            Self::Burn(burn) => {
+                let Burn {
+                    config,
+                    model,
+                    tokens,
+                    device,
+                } = burn.as_ref();
                 let prefix = match role {
                     Role::Query => config.query_prefix,
                     Role::Passage => config.passage_prefix,

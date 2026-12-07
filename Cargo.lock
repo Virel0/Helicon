@@ -3317,7 +3317,9 @@ version = "0.0.0"
 dependencies = [
  "burn",
  "burn-store",
- "tokenizers",
+ "serde",
+ "serde_json",
+ "spm_precompiled",
 ]
 
 [[package]]
