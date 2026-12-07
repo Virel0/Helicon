@@ -1,0 +1,37 @@
+//! The models Melete runs, defined in Burn. Each is given numbers and gives numbers back: no
+//! files are opened, nothing is fetched, nothing is printed. The app loads a model's published
+//! file, checked against `models.toml`, and picks the device it runs on.
+//!
+//! - [`text_encoder`]: text into vectors, for search by description and titles like one.
+//! - [`tokens`]: text into the token ids a text encoder reads.
+
+#![forbid(unsafe_code)]
+
+pub mod text_encoder;
+pub mod tokens;
+
+pub use text_encoder::{Pooling, Positions, TextEncoder, TextEncoderConfig};
+pub use tokens::Tokens;
+
+/// Why a model couldn't give an answer.
+#[derive(Debug)]
+pub enum Error {
+    /// The tokenizer couldn't be read, or couldn't read a text.
+    Tokens(String),
+    /// The model's output couldn't be read back from the device.
+    Output(String),
+    /// A model's weights couldn't be read, or don't fit its shape.
+    Weights(String),
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Error::Tokens(why) => write!(f, "the tokenizer failed: {why}"),
+            Error::Output(why) => write!(f, "the model's output couldn't be read: {why}"),
+            Error::Weights(why) => write!(f, "the model's weights couldn't be loaded: {why}"),
+        }
+    }
+}
+
+impl std::error::Error for Error {}

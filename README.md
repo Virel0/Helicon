@@ -27,9 +27,23 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `models.toml` | Every published model: its file, size, tier, checksum, licence and source |
 | `crates/helicon-manifest` | Reads `models.toml` and checks it against the rules |
 | `crates/helicon-checks` | Checks on this repository: decision records and the manifest |
+| `crates/helicon-models` | The models, in Burn, and their tokenizers: given bytes and text, they give vectors back |
+| `crates/helicon-convert` | Turns a publisher's weights into the file Helicon publishes |
+| `crates/helicon-eval` | Checks a converted model against the publisher's reference implementation |
 
-Crates for the models themselves, for converting published weights, for training and for
-each model's test set come with the first model.
+Crates for training and for each model's test set come later.
+
+## Converting a published model
+
+```sh
+cargo run --release -p helicon-convert -- granite-107m-multilingual /path/to/source /path/to/out.bpk
+cargo run --release -p helicon-eval -- check granite-107m-multilingual /path/to/source /path/to/out.bpk
+```
+
+The source folder holds the publisher's `config.json`, `model.safetensors` and
+`tokenizer.json`. The converter checks the config against the preset, refuses weights that are
+missing or that it doesn't know, and prints the checksums and size for `models.toml`. The check
+encodes texts in several languages both ways and fails unless the vectors agree.
 
 ## Licence
 
