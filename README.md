@@ -30,8 +30,9 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `crates/helicon-models` | The models, in Burn, and a compact SentencePiece tokenizer: given bytes and text, they give vectors back |
 | `crates/helicon-convert` | Turns a publisher's weights into the file Helicon publishes |
 | `crates/helicon-eval` | Checks a converted model and the tokenizer against the publishers' reference implementations, and scores and times encoders on the test set in its `data` folder |
+| `crates/helicon-teach` | Asks an open teacher model for invented training data, through files, and screens its answers against the test set |
 
-Crates for training come later.
+The crate that trains comes later.
 
 ## Converting a published model
 
@@ -51,6 +52,32 @@ To score and time an encoder on the test set (`flex` is the CPU; `vulkan` needs 
 ```sh
 cargo run --release -p helicon-eval --features vulkan -- score granite-107m-multilingual /path/to/folder vulkan
 ```
+
+## Making training data
+
+Training data is invented by an open-weights teacher model running on the same machine
+([`docs/decisions/open-teacher.md`](docs/decisions/open-teacher.md)): any server with an
+OpenAI-style chat completions endpoint and JSON-schema output, such as
+[mistral.rs](https://github.com/EricLBuehler/mistral.rs), listening on `127.0.0.1` only.
+Helicon's code doesn't talk to it: `helicon-teach` writes each round's requests as files, a
+one-line `curl` posts them, and the next round reads the answers.
+
+```sh
+helicon-teach topics /path/to/work      # then post topics/requests
+helicon-teach titles /path/to/work      # then post titles/requests
+helicon-teach searches /path/to/work    # then post searches/requests
+helicon-teach collect /path/to/work crates/helicon-eval/data/text-search.toml /path/to/encoder /path/to/train.json
+```
+
+To post a round (here `titles`), 16 requests at a time, skipping those already answered:
+
+```sh
+cd /path/to/work/titles && ls requests | xargs -P 16 -I{} sh -c 'test -s answers/{} || curl -sf --max-time 600 -o answers/{} -H "content-type: application/json" --data @requests/{} http://127.0.0.1:8787/v1/chat/completions'
+```
+
+`collect` drops every invented title named as a test title is or described like one, and every
+search typed or phrased like a test search, so the test set still measures search after
+training. It reports what it dropped and how close what it kept comes.
 
 ## Licence
 

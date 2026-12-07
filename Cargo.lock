@@ -3330,6 +3330,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "helicon-teach"
+version = "0.0.0"
+dependencies = [
+ "burn",
+ "helicon-models",
+ "serde",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
 name = "hermit-abi"
 version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
