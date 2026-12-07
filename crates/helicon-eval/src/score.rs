@@ -22,12 +22,17 @@ pub struct Tally {
     pub top10: usize,
     /// The sum of 1 / the rank of the first right title, counting only the first ten.
     pub reciprocal: f64,
+    /// Queries whose first result is wrong but a lookalike of a right one: a title in the
+    /// same cluster.
+    pub lookalike: usize,
 }
 
 impl Tally {
-    /// Counts a query whose first right title came at `rank` (1 is first), if any.
-    pub fn add(&mut self, rank: Option<usize>) {
+    /// Counts a query whose first right title came at `rank` (1 is first), if any, and whose
+    /// first result was a lookalike of a right title or not.
+    pub fn add(&mut self, rank: Option<usize>, lookalike: bool) {
         self.queries += 1;
+        self.lookalike += usize::from(lookalike);
         let Some(rank) = rank else { return };
         self.top1 += usize::from(rank <= 1);
         self.top5 += usize::from(rank <= 5);
@@ -39,18 +44,20 @@ impl Tally {
         }
     }
 
-    /// One line: hit@1, hit@5, hit@10 as percentages, and MRR@10.
+    /// One line: hit@1, hit@5, hit@10 as percentages, MRR@10, and how often a lookalike came
+    /// first, as a percentage.
     pub fn line(&self, name: &str) -> String {
         #[allow(clippy::cast_precision_loss, reason = "a few hundred queries")]
         let share = |n: usize| 100.0 * n as f64 / self.queries.max(1) as f64;
         #[allow(clippy::cast_precision_loss, reason = "a few hundred queries")]
         let mrr = self.reciprocal / self.queries.max(1) as f64;
         format!(
-            "{name:<16} {:>4}  {:>6.1} {:>6.1} {:>6.1}  {mrr:.3}",
+            "{name:<16} {:>4}  {:>6.1} {:>6.1} {:>6.1}  {mrr:.3}  {:>9.1}",
             self.queries,
             share(self.top1),
             share(self.top5),
-            share(self.top10)
+            share(self.top10),
+            share(self.lookalike)
         )
     }
 }
@@ -75,9 +82,38 @@ pub fn first_right(query: &[f32], titles: &[Vec<f32>], right: &[usize]) -> Optio
     Some(ahead + 1)
 }
 
+/// The index of the title most alike to `query`.
+pub fn top(query: &[f32], titles: &[Vec<f32>]) -> Option<usize> {
+    titles
+        .iter()
+        .map(|t| cosine(query, t))
+        .enumerate()
+        .max_by(|(_, a), (_, b)| a.total_cmp(b))
+        .map(|(i, _)| i)
+}
+
+/// The groups reports list, in order.
+const GROUPS: [&str; 12] = [
+    "all",
+    "english",
+    "other language",
+    "cross-language",
+    "recollection",
+    "paraphrase",
+    "detail",
+    "mood",
+    "short",
+    "long",
+    "lookalikes",
+    "several right",
+];
+
+/// Where a report starts a new block: by language, by type, the rest.
+const BREAKS: [&str; 3] = ["english", "recollection", "lookalikes"];
+
 /// The groups a query counts in.
 fn groups(query: &Query, set: &TestSet) -> Vec<&'static str> {
-    let mut groups = vec!["all"];
+    let mut groups = vec!["all", query.kind.name()];
     groups.push(if query.language == "en" {
         "english"
     } else {
@@ -91,10 +127,27 @@ fn groups(query: &Query, set: &TestSet) -> Vec<&'static str> {
     if crosses {
         groups.push("cross-language");
     }
+    let clustered = query.finds.iter().any(|id| {
+        set.titles
+            .iter()
+            .any(|t| &t.id == id && t.cluster.is_some())
+    });
+    if clustered {
+        groups.push("lookalikes");
+    }
     if query.finds.len() > 1 {
         groups.push("several right");
     }
     groups
+}
+
+/// Whether the first result, `first`, is wrong but in the same cluster as a right title.
+fn lookalike_first(first: Option<usize>, right: &[usize], set: &TestSet) -> bool {
+    let Some(first) = first.filter(|f| !right.contains(f)) else {
+        return false;
+    };
+    let cluster = |i: usize| set.titles.get(i).and_then(|t| t.cluster.as_deref());
+    cluster(first).is_some_and(|c| right.iter().any(|&r| cluster(r) == Some(c)))
 }
 
 /// The middle and the 90th-percentile time of `times`.
@@ -136,7 +189,7 @@ pub fn run(name: &str, folder: &Path, device: Device) -> Result<(), String> {
     let titles = encoder.encode(&passages, Role::Passage)?;
     let batch = started.elapsed();
 
-    let mut tallies: Vec<(&str, Tally)> = Vec::new();
+    let mut tallies: Vec<(&str, Tally)> = GROUPS.iter().map(|&g| (g, Tally::default())).collect();
     let mut times = Vec::with_capacity(set.queries.len());
     for query in &set.queries {
         let started = Instant::now();
@@ -150,14 +203,11 @@ pub fn run(name: &str, folder: &Path, device: Device) -> Result<(), String> {
             .map(|(i, _)| i)
             .collect();
         let rank = vector.first().and_then(|v| first_right(v, &titles, &right));
+        let first = vector.first().and_then(|v| top(v, &titles));
+        let lookalike = lookalike_first(first, &right, &set);
         for group in groups(query, &set) {
-            match tallies.iter_mut().find(|(g, _)| *g == group) {
-                Some((_, tally)) => tally.add(rank),
-                None => {
-                    let mut tally = Tally::default();
-                    tally.add(rank);
-                    tallies.push((group, tally));
-                }
+            if let Some((_, tally)) = tallies.iter_mut().find(|(g, _)| *g == group) {
+                tally.add(rank, lookalike);
             }
         }
     }
@@ -168,10 +218,17 @@ pub fn run(name: &str, folder: &Path, device: Device) -> Result<(), String> {
         set.titles.len(),
         set.queries.len()
     );
-    println!("{}n   hit@1  hit@5 hit@10  MRR@10", " ".repeat(20));
-    for (group, tally) in &tallies {
+    println!(
+        "{}n   hit@1  hit@5 hit@10  MRR@10  lookalike",
+        " ".repeat(20)
+    );
+    for (group, tally) in tallies.iter().filter(|(_, t)| t.queries > 0) {
+        if BREAKS.contains(group) {
+            println!();
+        }
         println!("{}", tally.line(group));
     }
+    println!();
     #[allow(clippy::cast_precision_loss, reason = "a few hundred titles")]
     let per_second = passages.len() as f64 / batch.as_secs_f64().max(1e-9);
     println!("load           {:.2} s", loaded.as_secs_f64());
@@ -206,6 +263,47 @@ mod tests {
     }
 
     #[test]
+    fn the_top_title_is_the_most_alike() {
+        let titles = vec![vec![1.0, 0.0], vec![0.0, 1.0], vec![0.6, 0.8]];
+        assert_eq!(top(&[0.0, 1.0], &titles), Some(1));
+        assert_eq!(top(&[0.8, 0.6], &titles), Some(2));
+        assert_eq!(top(&[1.0, 0.0], &titles), Some(0));
+        assert_eq!(top(&[1.0, 0.0], &[]), None);
+    }
+
+    #[test]
+    fn a_wrong_first_result_is_a_lookalike_only_in_a_right_titles_cluster() {
+        let title = |id: &str, cluster: Option<&str>| crate::testset::Title {
+            id: id.to_owned(),
+            kind: "film".to_owned(),
+            cluster: cluster.map(str::to_owned),
+            name: id.to_owned(),
+            language: "en".to_owned(),
+            description: String::new(),
+        };
+        let set = TestSet {
+            titles: vec![
+                title("bank-job", Some("heist")),
+                title("casino-job", Some("heist")),
+                title("bakery", None),
+                title("ghost-ship", Some("haunted")),
+            ],
+            queries: Vec::new(),
+        };
+        assert!(lookalike_first(Some(1), &[0], &set));
+        assert!(
+            !lookalike_first(Some(0), &[0], &set),
+            "right, not a lookalike"
+        );
+        assert!(!lookalike_first(Some(3), &[0], &set), "another cluster");
+        assert!(
+            !lookalike_first(Some(0), &[2], &set),
+            "the right title has no cluster"
+        );
+        assert!(!lookalike_first(None, &[0], &set));
+    }
+
+    #[test]
     fn a_tie_counts_against_the_right_title() {
         let same = vec![vec![1.0, 0.0]; 4];
         assert_eq!(first_right(&[1.0, 0.0], &same, &[2]), Some(4));
@@ -215,8 +313,9 @@ mod tests {
     fn a_tally_counts_hits_and_reciprocal_ranks() {
         let mut tally = Tally::default();
         for rank in [Some(1), Some(4), Some(10), Some(11), None] {
-            tally.add(rank);
+            tally.add(rank, rank == Some(4));
         }
+        assert_eq!(tally.lookalike, 1);
         assert_eq!(
             (tally.queries, tally.top1, tally.top5, tally.top10),
             (5, 1, 2, 3)

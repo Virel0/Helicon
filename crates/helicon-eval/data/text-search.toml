@@ -3,6 +3,7 @@
 [[title]]
 id = "ballast"
 kind = "film"
+cluster = "heist"
 name = "Ballast"
 language = "en"
 description = "A disgraced cargo pilot assembles a crew of misfits to rob a corporate freighter hauling refined iridium between the moons of Jupiter. Every member of the team has a reason to betray the others before the airlock opens."
@@ -10,6 +11,7 @@ description = "A disgraced cargo pilot assembles a crew of misfits to rob a corp
 [[title]]
 id = "pearl-street-account"
 kind = "film"
+cluster = "heist"
 name = "The Pearl Street Account"
 language = "en"
 description = "Chicago, 1926. A soft-spoken bank clerk teams up with a jazz pianist and a forger to empty the vault of the bank that foreclosed on her father's farm, on the one night the city's police are busy guarding the mayor's ball."
@@ -17,6 +19,7 @@ description = "Chicago, 1926. A soft-spoken bank clerk teams up with a jazz pian
 [[title]]
 id = "even-money"
 kind = "film"
+cluster = "heist"
 name = "Even Money"
 language = "en"
 description = "A retired card cheat is pulled back for one last job against a casino on the Macau waterfront run by identical twin brothers who are never seen in the same room. To beat the house, his crew must first work out which twin they are dealing with."
@@ -24,6 +27,7 @@ description = "A retired card cheat is pulled back for one last job against a ca
 [[title]]
 id = "velvet-rope-club"
 kind = "film"
+cluster = "heist"
 name = "The Velvet Rope Club"
 language = "en"
 description = "Five residents of a Madrid retirement home, bored of bingo, plot to steal back a painting one of them swears was taken from her family decades ago. Their walking frames and hearing aids turn out to be excellent cover inside the national gallery."
@@ -31,6 +35,7 @@ description = "Five residents of a Madrid retirement home, bored of bingo, plot 
 [[title]]
 id = "rise-and-fall"
 kind = "series"
+cluster = "cooking-show"
 name = "Rise and Fall"
 language = "en"
 description = "Twelve amateur bakers compete in a converted barn, facing a new technical challenge each week, from laminated pastry to sugar sculpture. One baker goes home every episode until a single winner takes the golden whisk."
@@ -38,6 +43,7 @@ description = "Twelve amateur bakers compete in a converted barn, facing a new t
 [[title]]
 id = "curbside"
 kind = "series"
+cluster = "cooking-show"
 name = "Curbside"
 language = "en"
 description = "A former line cook travels by scooter and night bus through the cities of Southeast Asia, eating at market stalls and roadside carts and learning each dish from the families who have cooked it for generations."
@@ -45,6 +51,7 @@ description = "A former line cook travels by scooter and night bus through the c
 [[title]]
 id = "last-orders"
 kind = "series"
+cluster = "cooking-show"
 name = "Last Orders"
 language = "en"
 description = "A blunt veteran restaurateur spends a week with struggling family-run diners and trattorias on the brink of closing, overhauling menus, refereeing family arguments and deciding whether the business can still be saved."
@@ -52,6 +59,7 @@ description = "A blunt veteran restaurateur spends a week with struggling family
 [[title]]
 id = "embers-and-iron"
 kind = "series"
+cluster = "cooking-show"
 name = "Embers & Iron"
 language = "en"
 description = "Two old friends hike into national forests and mountain valleys with nothing but a cast-iron pan, a backpack and whatever they can forage, cooking a full meal over an open flame at the end of each trail."
@@ -59,6 +67,7 @@ description = "Two old friends hike into national forests and mountain valleys w
 [[title]]
 id = "saltglass"
 kind = "film"
+cluster = "haunted-place"
 name = "Saltglass"
 language = "en"
 description = "A widowed meteorologist takes a winter posting on a remote rock off the Norwegian coast where the light keeps switching on by itself. The logbook left by the previous keeper suggests he never actually left."
@@ -66,6 +75,7 @@ description = "A widowed meteorologist takes a winter posting on a remote rock o
 [[title]]
 id = "the-quiet-wing"
 kind = "series"
+cluster = "haunted-place"
 name = "The Quiet Wing"
 language = "en"
 description = "When a scholarship student arrives at an isolated Welsh boarding school, she hears children singing behind a bricked-up corridor that the staff insist has been empty since 1911. Each episode peels back another layer of the school's past."
@@ -73,6 +83,7 @@ description = "When a scholarship student arrives at an isolated Welsh boarding 
 [[title]]
 id = "hollow-acre"
 kind = "film"
+cluster = "haunted-place"
 name = "Hollow Acre"
 language = "en"
 description = "A young couple buys a cheap farmhouse in rural Nebraska, ignoring the neighbours' warnings about the covered well in the yard. Soon their toddler starts chatting happily with someone at the bottom of it."
@@ -80,6 +91,7 @@ description = "A young couple buys a cheap farmhouse in rural Nebraska, ignoring
 [[title]]
 id = "last-sailing"
 kind = "film"
+cluster = "haunted-place"
 name = "Last Sailing"
 language = "en"
 description = "On the final overnight ferry of the season from the Scottish mainland to the islands, a handful of passengers realize that the crew wear the same faces as the victims of a sinking forty years earlier."
@@ -87,6 +99,7 @@ description = "On the final overnight ferry of the season from the Scottish main
 [[title]]
 id = "biscuit-investigates"
 kind = "series"
+cluster = "dog"
 name = "Biscuit Investigates"
 language = "en"
 description = "A scruffy terrier with an extraordinary nose solves neighbourhood mysteries, from missing garden gnomes to stolen pies and a parrot that won't stop whistling, with help from a nervous cat and a girl who writes everything down. An animated series for young children."
@@ -94,6 +107,7 @@ description = "A scruffy terrier with an extraordinary nose solves neighbourhood
 [[title]]
 id = "long-way-to-hattie"
 kind = "film"
+cluster = "dog"
 name = "The Long Way Back to Hattie"
 language = "en"
 description = "Separated from his family after a car accident in the Rockies, an old sheepdog crosses three hundred miles of mountain wilderness, rivers and highway to find the girl who raised him."
@@ -101,6 +115,7 @@ description = "Separated from his family after a car accident in the Rockies, an
 [[title]]
 id = "ninety-below"
 kind = "film"
+cluster = "dog"
 name = "Ninety Below"
 language = "en"
 description = "A teenage girl in Alaska trains a team of rejected sled dogs, led by a half-blind husky, to enter the thousand-mile race her late mother never finished."
@@ -108,6 +123,7 @@ description = "A teenage girl in Alaska trains a team of rejected sled dogs, led
 [[title]]
 id = "woof-for-office"
 kind = "film"
+cluster = "dog"
 name = "Woof for Office"
 language = "en"
 description = "When a small Vermont town's mayoral election ends in a tie between two equally unpopular candidates, a write-in campaign for the fire station's basset hound gets out of hand and ends up on national television."
@@ -115,6 +131,7 @@ description = "When a small Vermont town's mayoral election ends in a tie betwee
 [[title]]
 id = "below-the-convoy"
 kind = "film"
+cluster = "war-drama"
 name = "Below the Convoy"
 language = "en"
 description = "In 1942, the young captain of a damaged submarine must hide on the floor of the North Atlantic while enemy destroyers circle overhead, as the air runs out and the crew begins to turn on each other."
@@ -122,6 +139,7 @@ description = "In 1942, the young captain of a damaged submarine must hide on th
 [[title]]
 id = "the-lantern-ward"
 kind = "film"
+cluster = "war-drama"
 name = "The Lantern Ward"
 language = "en"
 description = "Three volunteer nurses from different corners of England arrive at a field hospital behind the Western Front in 1916, and fight exhaustion, shelling and army bureaucracy to keep their patients alive."
@@ -129,6 +147,7 @@ description = "Three volunteer nurses from different corners of England arrive a
 [[title]]
 id = "the-cipher-house"
 kind = "series"
+cluster = "war-drama"
 name = "The Cipher House"
 language = "en"
 description = "In a requisitioned country house during the Second World War, a team of crossword enthusiasts, chess players and linguists race to crack enemy naval codes, while one of them hides a dangerous secret."
@@ -136,6 +155,7 @@ description = "In a requisitioned country house during the Second World War, a t
 [[title]]
 id = "tin-wings"
 kind = "film"
+cluster = "war-drama"
 name = "Tin Wings"
 language = "en"
 description = "A squadron of young seaplane pilots stationed on a tiny Pacific atoll in 1943 fly rescue missions for downed airmen, while the island's only radio operator falls for one of them."
@@ -143,6 +163,7 @@ description = "A squadron of young seaplane pilots stationed on a tiny Pacific a
 [[title]]
 id = "quiet-orbit"
 kind = "film"
+cluster = "life-in-space"
 name = "Quiet Orbit"
 language = "en"
 description = "After a solar storm wrecks her survey base on an icy moon, a geologist must survive alone for nine months, growing food in melted ice and talking to a broken rover, until a rescue ship can reach her."
@@ -150,6 +171,7 @@ description = "After a solar storm wrecks her survey base on an icy moon, a geol
 [[title]]
 id = "the-hundredth-year"
 kind = "series"
+cluster = "life-in-space"
 name = "The Hundredth Year"
 language = "en"
 description = "Aboard a vast colony ship a century into its voyage, the descendants of the original crew no longer agree on where they are going. When the ship's archive turns out to be falsified, a farmer from the lower decks leads a revolt."
@@ -157,6 +179,7 @@ description = "Aboard a vast colony ship a century into its voyage, the descenda
 [[title]]
 id = "zero-g-general"
 kind = "series"
+cluster = "life-in-space"
 name = "Zero-G General"
 language = "en"
 description = "Doctors and nurses on an orbiting hospital station treat miners, tourists and the occasional smuggler, juggling impossible surgery in low gravity with the rivalries of a crew who can never go home after a shift."
@@ -164,6 +187,7 @@ description = "Doctors and nurses on an orbiting hospital station treat miners, 
 [[title]]
 id = "hardrock"
 kind = "film"
+cluster = "life-in-space"
 name = "Hardrock"
 language = "en"
 description = "On a remote mining asteroid, workers lay down their drills after a fatal accident the company tries to cover up. Their union leader, a stubborn grandmother of six, must hold the strike together as supplies run low."
@@ -171,6 +195,7 @@ description = "On a remote mining asteroid, workers lay down their drills after 
 [[title]]
 id = "iron-ruth"
 kind = "film"
+cluster = "western"
 name = "Iron Ruth"
 language = "en"
 description = "Wyoming, 1879. A widow turned bounty hunter tracks the gang that burned her homestead across the badlands, with a reluctant teenage outlaw as her only guide."
@@ -178,6 +203,7 @@ description = "Wyoming, 1879. A widow turned bounty hunter tracks the gang that 
 [[title]]
 id = "railhead"
 kind = "series"
+cluster = "western"
 name = "Railhead"
 language = "en"
 description = "A war veteran becomes sheriff of a lawless Kansas town just as the tracks arrive, bringing gamblers, land speculators and a company that wants to own every lot on Main Street."
@@ -185,6 +211,7 @@ description = "A war veteran becomes sheriff of a lawless Kansas town just as th
 [[title]]
 id = "dust-and-hoofbeats"
 kind = "film"
+cluster = "western"
 name = "Dust and Hoofbeats"
 language = "en"
 description = "When his ranch hands desert him, an ageing cattleman hires eleven orphans from a Texas mission school to drive his herd six hundred miles north, teaching them to ride, rope and survive along the way."
@@ -192,6 +219,7 @@ description = "When his ranch hands desert him, an ageing cattleman hires eleven
 [[title]]
 id = "the-washhouse"
 kind = "film"
+cluster = "western"
 name = "The Washhouse"
 language = "en"
 description = "In a Nevada silver-mining camp in 1870, the Cantonese immigrant who runs the town laundry quietly uncovers who has been poisoning the miners' well, while the townsfolk would rather blame him."
@@ -199,6 +227,7 @@ description = "In a Nevada silver-mining camp in 1870, the Cantonese immigrant w
 [[title]]
 id = "the-toast"
 kind = "film"
+cluster = "time-loop"
 name = "The Toast"
 language = "en"
 description = "A best man who loathes weddings is forced to relive his sister's wedding day over and over, and can only escape by fixing the speech he ruined, the cake he dropped and the feud he started between the two families."
@@ -206,6 +235,7 @@ description = "A best man who loathes weddings is forced to relive his sister's 
 [[title]]
 id = "saint-agnes-ward-four"
 kind = "film"
+cluster = "time-loop"
 name = "Saint Agnes, Ward Four"
 language = "en"
 description = "A night-shift surgeon relives the same twelve hours each time a patient dies on her table, and slowly realizes the deaths are not accidents and that someone on her own team is behind them."
@@ -213,6 +243,7 @@ description = "A night-shift surgeon relives the same twelve hours each time a p
 [[title]]
 id = "powder-day"
 kind = "film"
+cluster = "time-loop"
 name = "Powder Day"
 language = "en"
 description = "A cynical ski instructor keeps waking up on the last day of the season at a resort in the Alps, and the only person who seems to notice is the tourist who keeps crashing into her on the beginners' slope."
@@ -220,6 +251,7 @@ description = "A cynical ski instructor keeps waking up on the last day of the s
 [[title]]
 id = "sunday-loaves"
 kind = "film"
+cluster = "family-business"
 name = "Sunday Loaves"
 language = "en"
 description = "A grandmother's corner bakery in Baltimore has fed the neighbourhood for forty years, but when the landlord sells the building, her three grandchildren have one summer to raise the money and keep the ovens running."
@@ -227,6 +259,7 @@ description = "A grandmother's corner bakery in Baltimore has fed the neighbourh
 [[title]]
 id = "the-back-room"
 kind = "film"
+cluster = "family-business"
 name = "The Back Room"
 language = "en"
 description = "When his grandfather has a stroke, a burned-out stockbroker returns to Edinburgh to sell the family's crumbling second-hand bookshop, and discovers it has been secretly funding the town's adult reading classes."
@@ -234,6 +267,7 @@ description = "When his grandfather has a stroke, a burned-out stockbroker retur
 [[title]]
 id = "twice-nightly"
 kind = "film"
+cluster = "family-business"
 name = "Twice Nightly"
 language = "en"
 description = "Two estranged sisters inherit their father's single-screen cinema in a seaside town in Kent and must decide whether to sell it to a supermarket chain or keep projecting old films to a dwindling audience."
@@ -241,6 +275,7 @@ description = "Two estranged sisters inherit their father's single-screen cinema
 [[title]]
 id = "coin-op"
 kind = "film"
+cluster = "family-business"
 name = "Coin-Op"
 language = "en"
 description = "A recently divorced father takes over his late uncle's laundromat in Queens and slowly becomes the confidant of every regular waiting for a dryer, while a property developer circles the block."
@@ -248,6 +283,7 @@ description = "A recently divorced father takes over his late uncle's laundromat
 [[title]]
 id = "acqua-alta"
 kind = "series"
+cluster = "local-detective"
 name = "Acqua Alta"
 language = "en"
 description = "A dry-witted police commissioner patrols Venice by water taxi, solving murders among glassblowers, gondoliers and wealthy visitors while the city floods around him every winter."
@@ -255,6 +291,7 @@ description = "A dry-witted police commissioner patrols Venice by water taxi, so
 [[title]]
 id = "machair"
 kind = "series"
+cluster = "local-detective"
 name = "Machair"
 language = "en"
 description = "A detective sergeant exiled from Glasgow to a windswept Hebridean island finds that in a community of nine hundred people, everyone is a witness and nobody talks."
@@ -262,6 +299,7 @@ description = "A detective sergeant exiled from Glasgow to a windswept Hebridean
 [[title]]
 id = "ruas-de-nevoeiro"
 kind = "series"
+cluster = "local-detective"
 name = "Ruas de Nevoeiro"
 language = "pt"
 description = "Lisboa, 1953. Um inspetor da polícia, viúvo e desconfiado do regime, investiga crimes nas ruelas de Alfama enquanto tenta proteger a filha, que canta fado num bar frequentado por informadores."
@@ -269,6 +307,7 @@ description = "Lisboa, 1953. Um inspetor da polícia, viúvo e desconfiado do re
 [[title]]
 id = "bouchon"
 kind = "series"
+cluster = "local-detective"
 name = "Bouchon"
 language = "fr"
 description = "À Lyon, un ancien chef étoilé à la retraite met son palais infaillible au service d'une jeune lieutenante de police. Chaque enquête commence par un détail culinaire que personne d'autre n'a remarqué."
@@ -276,6 +315,7 @@ description = "À Lyon, un ancien chef étoilé à la retraite met son palais in
 [[title]]
 id = "the-dam-builders"
 kind = "film"
+cluster = "wildlife-doc"
 name = "The Dam Builders"
 language = "en"
 description = "Filmed over four seasons in the forests of northern Canada, this documentary follows a beaver family as they build, repair and defend their lodge, from the spring floods to the frozen silence of winter."
@@ -283,6 +323,7 @@ description = "Filmed over four seasons in the forests of northern Canada, this 
 [[title]]
 id = "moonlit-shallows"
 kind = "film"
+cluster = "wildlife-doc"
 name = "Moonlit Shallows"
 language = "en"
 description = "Using new low-light cameras, this documentary dives into a Pacific coral reef after sunset, when parrotfish sleep in bubbles of mucus, octopuses hunt and the corals spawn together in a single night under the full moon."
@@ -290,6 +331,7 @@ description = "Using new low-light cameras, this documentary dives into a Pacifi
 [[title]]
 id = "ghost-of-the-ridge"
 kind = "film"
+cluster = "wildlife-doc"
 name = "Ghost of the Ridge"
 language = "en"
 description = "A small team of trackers spends two winters in the high Himalaya of Ladakh trying to film a snow leopard mother raising her cubs on some of the steepest cliffs on Earth."
@@ -297,6 +339,7 @@ description = "A small team of trackers spends two winters in the high Himalaya 
 [[title]]
 id = "concrete-wilds"
 kind = "series"
+cluster = "wildlife-doc"
 name = "Concrete Wilds"
 language = "en"
 description = "A three-part documentary series about the animals that have made cities their home: foxes raiding bins in London, coyotes crossing Chicago highways and macaques stealing snacks in Jaipur."
@@ -304,6 +347,7 @@ description = "A three-part documentary series about the animals that have made 
 [[title]]
 id = "la-cave-aux-merles"
 kind = "film"
+cluster = "music-story"
 name = "La Cave aux Merles"
 language = "fr"
 description = "Documentaire sur un minuscule club de jazz de la rive gauche où, dans les années soixante, musiciens américains en exil et étudiants parisiens jouaient jusqu'à l'aube. Archives inédites et témoignages des derniers habitués."
@@ -311,6 +355,7 @@ description = "Documentaire sur un minuscule club de jazz de la rive gauche où,
 [[title]]
 id = "still-loud"
 kind = "film"
+cluster = "music-story"
 name = "Still Loud"
 language = "en"
 description = "Thirty years after their last gig ended in a riot, the four members of a forgotten Belfast punk band, now a plumber, a teacher, a priest and a grandmother, reunite for one more show."
@@ -318,6 +363,7 @@ description = "Thirty years after their last gig ended in a riot, the four membe
 [[title]]
 id = "harmony-seam"
 kind = "film"
+cluster = "music-story"
 name = "Harmony Seam"
 language = "en"
 description = "In a former coal-mining town in the Welsh valleys, a retired music teacher builds a children's choir from scratch and takes it to a national competition, as the community looks for something to be proud of again."
@@ -325,6 +371,7 @@ description = "In a former coal-mining town in the Welsh valleys, a retired musi
 [[title]]
 id = "third-mainland"
 kind = "film"
+cluster = "music-story"
 name = "Third Mainland"
 language = "en"
 description = "A documentary portrait of a self-taught beatmaker working out of a converted shipping container in Lagos, whose tracks travel from the city's minibuses to clubs in London and Atlanta."
@@ -332,6 +379,7 @@ description = "A documentary portrait of a self-taught beatmaker working out of 
 [[title]]
 id = "the-muddy-eleven"
 kind = "series"
+cluster = "sports-doc"
 name = "The Muddy Eleven"
 language = "en"
 description = "A documentary season with a women's football team from a farming village in Yorkshire, made up of a vet, two sisters, a dinner lady and a retired goalkeeper, as they fight relegation from the county league."
@@ -339,6 +387,7 @@ description = "A documentary season with a women's football team from a farming 
 [[title]]
 id = "two-hundred-fifty"
 kind = "film"
+cluster = "sports-doc"
 name = "Two Hundred and Fifty"
 language = "en"
 description = "Runners from twenty countries attempt a seven-day, self-supported race across the Sahara, carrying everything they need on their backs as temperatures pass fifty degrees."
@@ -346,6 +395,7 @@ description = "Runners from twenty countries attempt a seven-day, self-supported
 [[title]]
 id = "opening-theory"
 kind = "film"
+cluster = "sports-doc"
 name = "Opening Theory"
 language = "en"
 description = "A documentary following an eleven-year-old girl from a fishing town in Kerala who taught herself chess on a cracked phone, as she qualifies for a world youth championship abroad."
@@ -353,6 +403,7 @@ description = "A documentary following an eleven-year-old girl from a fishing to
 [[title]]
 id = "dohyo-no-asa"
 kind = "film"
+cluster = "sports-doc"
 name = "土俵の朝"
 language = "ja"
 description = "東京の下町にある小さな相撲部屋で暮らす若い力士たちの一年を追ったドキュメンタリー。早朝の稽古、ちゃんこ鍋、そして昇進をかけた本場所までを静かに見つめる。"
@@ -360,6 +411,7 @@ description = "東京の下町にある小さな相撲部屋で暮らす若い�
 [[title]]
 id = "the-second-signature"
 kind = "series"
+cluster = "true-crime"
 name = "The Second Signature"
 language = "en"
 description = "A true-crime series about a quiet restorer from Ghent who, over twenty years, sold hundreds of fake old-master drawings to museums and collectors, and the young auction-house intern who finally noticed."
@@ -367,6 +419,7 @@ description = "A true-crime series about a quiet restorer from Ghent who, over t
 [[title]]
 id = "quick-pick"
 kind = "film"
+cluster = "true-crime"
 name = "Quick Pick"
 language = "en"
 description = "How a computer technician at a state lottery rigged the draw machines to win a string of jackpots through friends and relatives, and the statistician who noticed the winners kept buying tickets at the same petrol stations."
@@ -374,6 +427,7 @@ description = "How a computer technician at a state lottery rigged the draw mach
 [[title]]
 id = "trailhead"
 kind = "series"
+cluster = "true-crime"
 name = "Trailhead"
 language = "en"
 description = "Twenty years after a college student vanished on a well-marked mountain trail in Oregon, her younger brother and an amateur online sleuth reopen the case and find the official timeline doesn't add up."
@@ -381,6 +435,7 @@ description = "Twenty years after a college student vanished on a well-marked mo
 [[title]]
 id = "pennies"
 kind = "film"
+cluster = "true-crime"
 name = "Pennies"
 language = "en"
 description = "A small-town bank teller in Ohio, loved by everyone, quietly moved money out of customers' accounts for nineteen years. This documentary tells how she did it, and why nobody suspected the woman who baked for every office party."
@@ -388,6 +443,7 @@ description = "A small-town bank teller in Ohio, loved by everyone, quietly move
 [[title]]
 id = "suite-4b"
 kind = "series"
+cluster = "workplace-sitcom"
 name = "Suite 4B"
 language = "en"
 description = "A sitcom set in a struggling dental practice above a pizza shop, where an anxious dentist, his overconfident hygienist and a receptionist who hates teeth try to stop patients fleeing mid-appointment."
@@ -395,6 +451,7 @@ description = "A sitcom set in a struggling dental practice above a pizza shop, 
 [[title]]
 id = "low-frequency"
 kind = "series"
+cluster = "workplace-sitcom"
 name = "Low Frequency"
 language = "en"
 description = "The staff of a tiny local radio station in rural Iowa, with eleven listeners and one working microphone, scramble to stay on air after the owner sells the same advertising slot to everyone in town."
@@ -402,6 +459,7 @@ description = "The staff of a tiny local radio station in rural Iowa, with eleve
 [[title]]
 id = "room-keys"
 kind = "series"
+cluster = "workplace-sitcom"
 name = "Room Keys"
 language = "en"
 description = "A sitcom about the night shift at a shabby airport hotel, where a philosophy graduate on reception, a security guard who wants to be a magician and a cook who never sleeps deal with lost guests and stranded flight crews."
@@ -409,6 +467,7 @@ description = "A sitcom about the night shift at a shabby airport hotel, where a
 [[title]]
 id = "rest-easy"
 kind = "series"
+cluster = "workplace-sitcom"
 name = "Rest Easy"
 language = "en"
 description = "Three siblings reluctantly take over their parents' funeral home in a small Georgia town, in a comedy about grief, cremation mix-ups and the rival parlour across the street that does everything cheaper."
@@ -416,6 +475,7 @@ description = "Three siblings reluctantly take over their parents' funeral home 
 [[title]]
 id = "line-eleven"
 kind = "series"
+cluster = "school-underdog"
 name = "Line Eleven"
 language = "en"
 description = "A group of outsiders at a struggling high school in Michigan build a battle robot from scrap from the car plant where their parents used to work, and enter it in the state championship."
@@ -423,6 +483,7 @@ description = "A group of outsiders at a struggling high school in Michigan buil
 [[title]]
 id = "understudies"
 kind = "film"
+cluster = "school-underdog"
 name = "Understudies"
 language = "en"
 description = "When the star of a school production of a Greek tragedy breaks her leg, the shy stage manager who knows every line must take the lead, three days before opening night."
@@ -430,6 +491,7 @@ description = "When the star of a school production of a Greek tragedy breaks he
 [[title]]
 id = "lane-six"
 kind = "film"
+cluster = "school-underdog"
 name = "Lane Six"
 language = "en"
 description = "A teenage swimmer from a town without an indoor pool trains in a freezing quarry lake to make the regional team, coached by the school janitor who once swam for his country."
@@ -437,6 +499,7 @@ description = "A teenage swimmer from a town without an indoor pool trains in a 
 [[title]]
 id = "rebuttal"
 kind = "film"
+cluster = "school-underdog"
 name = "Rebuttal"
 language = "en"
 description = "A loudmouthed kid from detention is drafted onto his school's failing debate team and discovers that arguing might be his ticket out of a small Texas town."
@@ -444,6 +507,7 @@ description = "A loudmouthed kid from detention is drafted onto his school's fai
 [[title]]
 id = "sauced"
 kind = "film"
+cluster = "rivals-romcom"
 name = "Sauced"
 language = "en"
 description = "Two rival food truck owners, one selling Korean tacos and one selling vegan barbecue, keep fighting over the same parking spot in downtown Austin, until a city competition forces them to cook together."
@@ -451,6 +515,7 @@ description = "Two rival food truck owners, one selling Korean tacos and one sel
 [[title]]
 id = "paradise-population-two"
 kind = "film"
+cluster = "rivals-romcom"
 name = "Paradise, Population Two"
 language = "en"
 description = "Divorced for five years, two former spouses are both secretly cast on the same island dating show, and must pretend not to know each other in front of the cameras."
@@ -458,6 +523,7 @@ description = "Divorced for five years, two former spouses are both secretly cas
 [[title]]
 id = "little-compass"
 kind = "film"
+cluster = "rivals-romcom"
 name = "Little Compass"
 language = "en"
 description = "A fussy cartographer hires a reckless bush pilot to survey a chain of islands off Papua New Guinea, and after a forced landing the two of them must rely on each other to get home."
@@ -465,6 +531,7 @@ description = "A fussy cartographer hires a reckless bush pilot to survey a chai
 [[title]]
 id = "late-harvest"
 kind = "film"
+cluster = "rivals-romcom"
 name = "Late Harvest"
 language = "en"
 description = "A by-the-book tax inspector from Paris is sent to audit a chaotic family vineyard in Burgundy and has two weeks to find the missing accounts before the harvest, and before she falls for the winemaker's son."
@@ -472,6 +539,7 @@ description = "A by-the-book tax inspector from Paris is sent to audit a chaotic
 [[title]]
 id = "the-jig"
 kind = "film"
+cluster = "outbreak"
 name = "The Jig"
 language = "en"
 description = "In a town on the Rhine in 1518, people begin dancing in the streets and cannot stop. A sceptical barber-surgeon and a young nun try to find the cause before the town council's cure makes things worse."
@@ -479,6 +547,7 @@ description = "In a town on the Rhine in 1518, people begin dancing in the stree
 [[title]]
 id = "lullaby-bay"
 kind = "film"
+cluster = "outbreak"
 name = "Lullaby Bay"
 language = "en"
 description = "In a Cornish fishing town, residents start falling asleep wherever they stand and cannot be woken. A visiting epidemiologist races to find the cause, while the fishermen blame the strange catch of the season."
@@ -486,6 +555,7 @@ description = "In a Cornish fishing town, residents start falling asleep whereve
 [[title]]
 id = "planta-cerrada"
 kind = "series"
+cluster = "outbreak"
 name = "Planta Cerrada"
 language = "es"
 description = "Cuando se detecta un virus desconocido en las urgencias de un hospital de Madrid, el edificio queda sellado con médicos, pacientes y visitantes dentro. Durante diez días, las alianzas cambian mientras escasean los suministros."
@@ -493,6 +563,7 @@ description = "Cuando se detecta un virus desconocido en las urgencias de un hos
 [[title]]
 id = "pip-and-the-great-hill"
 kind = "film"
+cluster = "animated-misfit"
 name = "Pip and the Great Hill"
 language = "en"
 description = "A young dragon who sneezes bubbles instead of fire is laughed out of her mountain clan, and sets off with a grumpy hedgehog to find the ancient flame that will prove she belongs. An animated adventure for the whole family."
@@ -500,6 +571,7 @@ description = "A young dragon who sneezes bubbles instead of fire is laughed out
 [[title]]
 id = "unit-nine"
 kind = "film"
+cluster = "animated-misfit"
 name = "Unit Nine"
 language = "en"
 description = "A clunky demolition robot left behind on a ruined city block finds a single flower growing in the rubble and decides, against its programming, to become a gardener. An animated film for all ages."
@@ -507,6 +579,7 @@ description = "A clunky demolition robot left behind on a ruined city block find
 [[title]]
 id = "crescendo"
 kind = "film"
+cluster = "animated-misfit"
 name = "Crescendo"
 language = "en"
 description = "Beneath the floor of a great concert hall lives an orchestra of mice that plays every night after the humans leave. When the hall is scheduled for demolition, a young mouse violinist must find a way to be heard."
@@ -514,6 +587,7 @@ description = "Beneath the floor of a great concert hall lives an orchestra of m
 [[title]]
 id = "flap"
 kind = "film"
+cluster = "animated-misfit"
 name = "Flap"
 language = "en"
 description = "A small penguin on an Antarctic ice shelf is convinced she was meant to fly, and with the help of an albatross with a broken wing she builds increasingly ridiculous contraptions to prove it."
@@ -521,6 +595,7 @@ description = "A small penguin on an Antarctic ice shelf is convinced she was me
 [[title]]
 id = "the-inkwright"
 kind = "series"
+cluster = "magic-fantasy"
 name = "The Inkwright"
 language = "en"
 description = "An apprentice cartographer discovers that anything she draws on her late master's maps appears in the world, rivers, bridges, even whole cities, and the king wants her pen for his war."
@@ -528,6 +603,7 @@ description = "An apprentice cartographer discovers that anything she draws on h
 [[title]]
 id = "silent-crown"
 kind = "film"
+cluster = "magic-fantasy"
 name = "Silent Crown"
 language = "en"
 description = "In a kingdom where music has been outlawed for a hundred years, a blacksmith's daughter finds an old flute and learns that a single melody can wake something buried beneath the castle."
@@ -535,6 +611,7 @@ description = "In a kingdom where music has been outlawed for a hundred years, a
 [[title]]
 id = "umbra"
 kind = "film"
+cluster = "magic-fantasy"
 name = "Umbra"
 language = "en"
 description = "A lonely girl in a misty mountain village trades her shadow to a travelling merchant for the ability to talk to animals, then must cross the land of lost things to get it back before the solstice."
@@ -542,6 +619,7 @@ description = "A lonely girl in a misty mountain village trades her shadow to a 
 [[title]]
 id = "the-locked-stacks"
 kind = "series"
+cluster = "magic-fantasy"
 name = "The Locked Stacks"
 language = "en"
 description = "Deep beneath a university in a city of canals and clockwork, a junior librarian becomes keeper of a vault of books that rewrite whoever reads them. When one goes missing, she must hunt it through the city."
@@ -549,6 +627,7 @@ description = "Deep beneath a university in a city of canals and clockwork, a ju
 [[title]]
 id = "sleepers"
 kind = "series"
+cluster = "travel-series"
 name = "Sleepers"
 language = "en"
 description = "A retired train driver rides night trains and slow regional lines across Europe, from the Arctic Circle to Sicily, chatting with passengers and stopping off in towns most travellers pass straight through."
@@ -556,6 +635,7 @@ description = "A retired train driver rides night trains and slow regional lines
 [[title]]
 id = "two-aboard"
 kind = "series"
+cluster = "travel-series"
 name = "Two Aboard"
 language = "en"
 description = "A married couple who had never sailed before sell their house in Leeds, buy a second-hand yacht and try to circle the globe in three years, filming every storm, breakdown and argument."
@@ -563,6 +643,7 @@ description = "A married couple who had never sailed before sell their house in 
 [[title]]
 id = "late-departures"
 kind = "series"
+cluster = "travel-series"
 name = "Late Departures"
 language = "en"
 description = "Four friends in their seventies swap their bowling club for backpacks and hostels, travelling through Vietnam, Laos and Cambodia on the budget of a gap-year student."
@@ -570,6 +651,7 @@ description = "Four friends in their seventies swap their bowling club for backp
 [[title]]
 id = "het-hostel"
 kind = "series"
+cluster = "travel-series"
 name = "Het Hostel"
 language = "nl"
 description = "Tien vreemden die elkaar nooit eerder hebben ontmoet, krijgen samen de leiding over een vervallen hostel in Lissabon. Wie na zes weken de meeste gasten tevreden heeft gemaakt, wint het gebouw."
@@ -577,6 +659,7 @@ description = "Tien vreemden die elkaar nooit eerder hebben ontmoet, krijgen sam
 [[title]]
 id = "caseload"
 kind = "series"
+cluster = "courtroom"
 name = "Caseload"
 language = "en"
 description = "An idealistic public defender in Detroit juggles a hundred and forty clients at once, a broken coffee machine and a prosecutor who used to be her best friend at law school."
@@ -584,6 +667,7 @@ description = "An idealistic public defender in Detroit juggles a hundred and fo
 [[title]]
 id = "voir-dire"
 kind = "film"
+cluster = "courtroom"
 name = "Voir Dire"
 language = "en"
 description = "A meticulous juror in a high-profile murder trial in Philadelphia begins investigating the case on her own at night, breaking every rule of the court, convinced the defendant is innocent."
@@ -591,6 +675,7 @@ description = "A meticulous juror in a high-profile murder trial in Philadelphia
 [[title]]
 id = "charcoal"
 kind = "film"
+cluster = "courtroom"
 name = "Charcoal"
 language = "en"
 description = "A courtroom sketch artist realizes that the face she drew of a witness two years ago belongs to a man she now sees testifying at another trial under a different name."
@@ -598,6 +683,7 @@ description = "A courtroom sketch artist realizes that the face she drew of a wi
 [[title]]
 id = "meltemi"
 kind = "series"
+cluster = "medical-drama"
 name = "Meltemi"
 language = "en"
 description = "A burned-out surgeon from Athens takes the only doctor's job on a tiny Aegean island, treating fishermen, tourists and goats while the islanders decide whether she can be trusted."
@@ -605,6 +691,7 @@ description = "A burned-out surgeon from Athens takes the only doctor's job on a
 [[title]]
 id = "station-regenbogen"
 kind = "series"
+cluster = "medical-drama"
 name = "Station Regenbogen"
 language = "de"
 description = "Auf der Kinderstation eines Hamburger Krankenhauses kämpfen Ärztinnen, Pfleger und junge Patienten mit Diagnosen, Hoffnungen und dem Alltag zwischen Visite und Geburtstagsfeiern. Im Mittelpunkt steht eine Oberärztin, die selbst Mutter von Zwillingen ist."
@@ -612,6 +699,7 @@ description = "Auf der Kinderstation eines Hamburger Krankenhauses kämpfen Ärz
 [[title]]
 id = "bay-three"
 kind = "series"
+cluster = "medical-drama"
 name = "Bay Three"
 language = "en"
 description = "An emergency department in downtown Phoenix after midnight, where a veteran charge nurse guides a terrified new resident through car crashes, heatstroke and the regulars who know every nurse by name."
@@ -619,6 +707,7 @@ description = "An emergency department in downtown Phoenix after midnight, where
 [[title]]
 id = "paddock-rounds"
 kind = "series"
+cluster = "medical-drama"
 name = "Paddock Rounds"
 language = "en"
 description = "A young vet fresh out of university joins an old-fashioned country practice on New Zealand's South Island, where the calls are for lambing ewes, sick alpacas and one very temperamental racehorse."
@@ -626,6 +715,7 @@ description = "A young vet fresh out of university joins an old-fashioned countr
 [[title]]
 id = "white-silence"
 kind = "film"
+cluster = "snowbound"
 name = "White Silence"
 language = "en"
 description = "Two estranged brothers set out to scatter their father's ashes on a Patagonian peak. A fall into a crevasse leaves one trapped thirty metres down, and the other must choose between climbing out for help and staying."
@@ -633,6 +723,7 @@ description = "Two estranged brothers set out to scatter their father's ashes on
 [[title]]
 id = "chains-required"
 kind = "film"
+cluster = "snowbound"
 name = "Chains Required"
 language = "en"
 description = "A night bus full of strangers gets stuck in a blizzard on a mountain pass in Colorado. As the heat runs out, the passengers discover that one of them is a fugitive."
@@ -640,6 +731,7 @@ description = "A night bus full of strangers gets stuck in a blizzard on a mount
 [[title]]
 id = "apres"
 kind = "film"
+cluster = "snowbound"
 name = "Après"
 language = "en"
 description = "An avalanche seals a luxury chalet in the Swiss Alps with a feuding wealthy family and their staff inside. When the patriarch is found dead, the snowed-in household turns on the ski instructor."
@@ -647,6 +739,7 @@ description = "An avalanche seals a luxury chalet in the Swiss Alps with a feudi
 [[title]]
 id = "late-counter"
 kind = "series"
+cluster = "vampire"
 name = "Late Counter"
 language = "en"
 description = "A centuries-old vampire runs the only all-night pharmacy in Pittsburgh, selling cough syrup and blood-pressure monitors to insomniacs while dodging a nosy health inspector."
@@ -654,6 +747,7 @@ description = "A centuries-old vampire runs the only all-night pharmacy in Pitts
 [[title]]
 id = "zamek-serov"
 kind = "film"
+cluster = "vampire"
 name = "Zámek Šerov"
 language = "cs"
 description = "Na Moravě roku 1834 je mladý lékař povolán na odlehlý zámek, aby léčil hraběnku, která celé dny prospí. Brzy zjistí, že vesnice pod zámkem přestala pohřbívat své mrtvé."
@@ -661,6 +755,7 @@ description = "Na Moravě roku 1834 je mladý lékař povolán na odlehlý záme
 [[title]]
 id = "sophomore-year-forever"
 kind = "film"
+cluster = "vampire"
 name = "Sophomore Year, Forever"
 language = "en"
 description = "A shy teenager in a sunny Arizona town is turned into a vampire the week before prom, and must keep it secret from her overprotective mother and from her best friend, who is running for class president."
@@ -668,6 +763,7 @@ description = "A shy teenager in a sunny Arizona town is turned into a vampire t
 [[title]]
 id = "the-ninth-draft"
 kind = "film"
+cluster = "political-thriller"
 name = "The Ninth Draft"
 language = "en"
 description = "A presidential speechwriter notices that one sentence keeps being slipped into her drafts by someone inside the White House, and the trail leads to a plan to start a war."
@@ -675,6 +771,7 @@ description = "A presidential speechwriter notices that one sentence keeps being
 [[title]]
 id = "turbid"
 kind = "film"
+cluster = "political-thriller"
 name = "Turbid"
 language = "en"
 description = "An engineer at a privatized water company in northern England discovers that test results showing contaminated reservoirs have been buried, and must decide how much of her life she will lose to tell the truth."
@@ -682,6 +779,7 @@ description = "An engineer at a privatized water company in northern England dis
 [[title]]
 id = "precinct-zero"
 kind = "series"
+cluster = "political-thriller"
 name = "Precinct Zero"
 language = "en"
 description = "On election night in a deeply divided country, a young hacker hired to test the vote-counting system realizes someone else is already inside it, and has six hours to prove it before the results are announced."
@@ -689,6 +787,7 @@ description = "On election night in a deeply divided country, a young hacker hir
 [[title]]
 id = "la-voce-di-mezzo"
 kind = "film"
+cluster = "political-thriller"
 name = "La Voce di Mezzo"
 language = "it"
 description = "Durante colloqui di pace segreti a Ginevra, un'interprete italiana si accorge che una delle delegazioni traduce in modo diverso un'unica parola chiave. Scoprire chi mente potrebbe salvare l'accordo, oppure costarle la vita."
@@ -696,6 +795,7 @@ description = "Durante colloqui di pace segreti a Ginevra, un'interprete italian
 [[title]]
 id = "repossession"
 kind = "film"
+cluster = "android"
 name = "Repossession"
 language = "en"
 description = "A courteous robot sent by the bank to repossess the machinery of a failing family farm in Iowa is stranded there by a flood, and ends up helping the farmer's granddaughter bring in the harvest that could save it."
@@ -703,6 +803,7 @@ description = "A courteous robot sent by the bank to repossess the machinery of 
 [[title]]
 id = "paperwork"
 kind = "film"
+cluster = "android"
 name = "Paperwork"
 language = "en"
 description = "In near-future Toronto, a household android that has served one family for thirty years applies for citizenship, and its case becomes a courtroom battle over what counts as a person."
@@ -710,6 +811,7 @@ description = "In near-future Toronto, a household android that has served one f
 [[title]]
 id = "assembly"
 kind = "series"
+cluster = "android"
 name = "Assembly"
 language = "en"
 description = "At a sprawling car factory where androids work alongside the last human crews, a mechanic notices the machines have begun leaving each other messages, and that they are planning to down tools."
@@ -717,6 +819,7 @@ description = "At a sprawling car factory where androids work alongside the last
 [[title]]
 id = "lady-harcourts-wager"
 kind = "film"
+cluster = "period-romance"
 name = "Lady Harcourt's Wager"
 language = "en"
 description = "Bath, 1814. A bookish heiress bets her brother she can survive an entire season of balls without receiving a proposal, until a botanist with terrible manners ruins her plan."
@@ -724,6 +827,7 @@ description = "Bath, 1814. A bookish heiress bets her brother she can survive an
 [[title]]
 id = "estate-a-camogli"
 kind = "film"
+cluster = "period-romance"
 name = "Estate a Camogli"
 language = "it"
 description = "Liguria, 1956. Una giovane sarta di Milano trascorre l'estate in un piccolo paese di mare per cucire l'abito da sposa della figlia del sindaco, e si innamora del pescatore che deve portare il pesce per il banchetto."
@@ -731,6 +835,7 @@ description = "Liguria, 1956. Una giovane sarta di Milano trascorre l'estate in 
 [[title]]
 id = "yuki-tsubaki"
 kind = "film"
+cluster = "period-romance"
 name = "雪椿"
 language = "ja"
 description = "江戸時代の終わり、北国の宿場町。旅の絵師と、宿屋を切り盛りする若い未亡人が、ひと冬のあいだに静かに心を通わせていく。雪解けとともに、絵師は旅立たねばならない。"
@@ -738,6 +843,7 @@ description = "江戸時代の終わり、北国の宿場町。旅の絵師と�
 [[title]]
 id = "the-glasshouse-letters"
 kind = "series"
+cluster = "period-romance"
 name = "The Glasshouse Letters"
 language = "en"
 description = "In 1880s Cornwall, the widowed head gardener of a great estate and the lady of the house exchange secret notes hidden in the orchid house, a romance that could cost them both everything."
@@ -745,6 +851,7 @@ description = "In 1880s Cornwall, the widowed head gardener of a great estate an
 [[title]]
 id = "cabin-seven"
 kind = "film"
+cluster = "summer-coming-of-age"
 name = "Cabin Seven"
 language = "en"
 description = "Summer 1989, at a lakeside camp in Ontario: a fourteen-year-old who has never fitted in makes friends with a nervous canoe instructor and the girl in the next cabin, and has the best and worst eight weeks of her life."
@@ -752,6 +859,7 @@ description = "Summer 1989, at a lakeside camp in Ontario: a fourteen-year-old w
 [[title]]
 id = "two-scoops"
 kind = "film"
+cluster = "summer-coming-of-age"
 name = "Two Scoops"
 language = "en"
 description = "An awkward teenage boy takes a summer job at a seaside ice-cream kiosk in Brighton and is trained by an older girl who has decided this will be her last summer before leaving town for good."
@@ -759,6 +867,7 @@ description = "An awkward teenage boy takes a summer job at a seaside ice-cream 
 [[title]]
 id = "bis-zum-nordkap"
 kind = "film"
+cluster = "summer-coming-of-age"
 name = "Bis zum Nordkap"
 language = "de"
 description = "Ein fünfzehnjähriger Berliner muss die Sommerferien mit seinem schweigsamen Großvater verbringen, der unbedingt mit seinem alten Wohnmobil bis ans Nordkap fahren will. Unterwegs erfährt der Junge, warum diese Reise so wichtig ist."
@@ -766,6 +875,7 @@ description = "Ein fünfzehnjähriger Berliner muss die Sommerferien mit seinem 
 [[title]]
 id = "les-vendanges-de-lea"
 kind = "film"
+cluster = "summer-coming-of-age"
 name = "Les Vendanges de Léa"
 language = "fr"
 description = "Envoyée chez sa tante en Bourgogne pour l'été, une adolescente parisienne qui ne lâche jamais son téléphone découvre le travail de la vigne, un premier amour et un secret de famille caché dans la cave."
@@ -773,6 +883,7 @@ description = "Envoyée chez sa tante en Bourgogne pour l'été, une adolescente
 [[title]]
 id = "suds"
 kind = "film"
+cluster = "musical"
 name = "Suds!"
 language = "en"
 description = "A musical set over one sweltering night in a Bronx laundromat, where the customers, a lovesick night attendant and a busker who sleeps in the back room sing their way through a citywide blackout."
@@ -780,6 +891,7 @@ description = "A musical set over one sweltering night in a Bronx laundromat, wh
 [[title]]
 id = "four-hours-to-rosslare"
 kind = "film"
+cluster = "musical"
 name = "Four Hours to Rosslare"
 language = "en"
 description = "A musical aboard a ferry from Wales to Ireland, where a hen party, a grieving widower, a boy band on its last tour and the ship's ageing captain cross paths during a stormy crossing."
@@ -787,6 +899,7 @@ description = "A musical aboard a ferry from Wales to Ireland, where a hen party
 [[title]]
 id = "blue-plate-special"
 kind = "film"
+cluster = "musical"
 name = "Blue Plate Special"
 language = "en"
 description = "In a 1950s roadside diner in New Mexico, a waitress dreaming of Broadway, a cook with a secret past and a stranded travelling salesman sing through the night while the highway is closed for a weapons test."
@@ -794,6 +907,7 @@ description = "In a 1950s roadside diner in New Mexico, a waitress dreaming of B
 [[title]]
 id = "icebreak"
 kind = "film"
+cluster = "hidden-creature"
 name = "Icebreak"
 language = "en"
 description = "When the ice breaks up on a lake in Finnish Lapland, a fishing guide finds that the huge thing his grandfather swore lived beneath it is real, and hungry after a long winter."
@@ -801,6 +915,7 @@ description = "When the ice breaks up on a lake in Finnish Lapland, a fishing gu
 [[title]]
 id = "storm-drain"
 kind = "film"
+cluster = "hidden-creature"
 name = "Storm Drain"
 language = "en"
 description = "After a flood, maintenance workers in the tunnels under Montreal start disappearing. A sewer inspector who knows every pipe teams up with a biology student to track what has been living down there."
@@ -808,6 +923,7 @@ description = "After a flood, maintenance workers in the tunnels under Montreal 
 [[title]]
 id = "geomeun-mulgyeol"
 kind = "film"
+cluster = "hidden-creature"
 name = "검은 물결"
 language = "ko"
 description = "남해의 작은 어촌에서 어선들이 하나둘 사라지기 시작한다. 은퇴한 해녀 할머니와 서울에서 내려온 해양생물학자가 바다 깊은 곳에 사는 거대한 생물의 정체를 밝혀내려 한다."
@@ -815,6 +931,7 @@ description = "남해의 작은 어촌에서 어선들이 하나둘 사라지기
 [[title]]
 id = "moss"
 kind = "film"
+cluster = "hidden-creature"
 name = "Moss"
 language = "en"
 description = "A lonely boy who moves to a cabin in the Pacific Northwest befriends a shy, moss-covered giant living in the woods, and must protect it from a TV crew hunting for proof that it exists."
@@ -822,6 +939,7 @@ description = "A lonely boy who moves to a cabin in the Pacific Northwest befrie
 [[title]]
 id = "leitung-61"
 kind = "series"
+cluster = "spy"
 name = "Leitung 61"
 language = "de"
 description = "Ost-Berlin, 1961. Eine junge Fernmeldetechnikerin wird von der Stasi angeworben, um Telefonleitungen im Westen abzuhören, doch heimlich arbeitet sie für den britischen Geheimdienst. Als die Mauer gebaut wird, sitzt sie zwischen allen Stühlen."
@@ -829,6 +947,7 @@ description = "Ost-Berlin, 1961. Eine junge Fernmeldetechnikerin wird von der St
 [[title]]
 id = "pointe"
 kind = "film"
+cluster = "spy"
 name = "Pointe"
 language = "en"
 description = "A prima ballerina from a touring company in 1970s Leningrad is recruited to smuggle microfilm in her costumes during a tour of the West, and must decide whether to defect on the final night in Vienna."
@@ -836,6 +955,7 @@ description = "A prima ballerina from a touring company in 1970s Leningrad is re
 [[title]]
 id = "mrs-abernethy-regrets"
 kind = "series"
+cluster = "spy"
 name = "Mrs Abernethy Regrets"
 language = "en"
 description = "A widowed grandmother in a sleepy English village was once the best field agent of her generation. When an old enemy turns up at the village fête, she has to dust off skills her family never knew she had."
@@ -843,6 +963,7 @@ description = "A widowed grandmother in a sleepy English village was once the be
 [[title]]
 id = "amuse-bouche"
 kind = "film"
+cluster = "spy"
 name = "Amuse-Bouche"
 language = "en"
 description = "The new head chef at a European embassy in Cairo is secretly a counter-intelligence officer, tasked with finding which diplomat at the ambassador's dinner table is selling secrets, before dessert is served."
@@ -850,6 +971,7 @@ description = "The new head chef at a European embassy in Cairo is secretly a co
 [[title]]
 id = "the-stavrou-boats"
 kind = "series"
+cluster = "crime-family"
 name = "The Stavrou Boats"
 language = "en"
 description = "A Greek island family has smuggled cigarettes, antiquities and other people's secrets across the Aegean for three generations. When the father is arrested, his youngest daughter, a lawyer in Athens, is pulled home to run the business."
@@ -857,6 +979,7 @@ description = "A Greek island family has smuggled cigarettes, antiquities and ot
 [[title]]
 id = "carta-straccia"
 kind = "series"
+cluster = "crime-family"
 name = "Carta Straccia"
 language = "it"
 description = "A Napoli, una famiglia di tipografi stampa da trent'anni banconote false nel retro della bottega. Quando il nonno muore, i tre nipoti si contendono la macchina da stampa, mentre la Guardia di Finanza si avvicina."
@@ -864,6 +987,7 @@ description = "A Napoli, una famiglia di tipografi stampa da trent'anni banconot
 [[title]]
 id = "copper-pot"
 kind = "series"
+cluster = "crime-family"
 name = "Copper Pot"
 language = "en"
 description = "A Kentucky family that has made illegal whiskey in the hollows for a hundred years tries to go legitimate with a licensed distillery, but old customers, a cousin in prison and a federal agent won't let the past go."
@@ -871,6 +995,7 @@ description = "A Kentucky family that has made illegal whiskey in the hollows fo
 [[title]]
 id = "het-zesde-facet"
 kind = "series"
+cluster = "crime-family"
 name = "Het Zesde Facet"
 language = "nl"
 description = "In Antwerpen runt een familie al vier generaties een diamantslijperij. Wanneer een partij gestolen stenen in hun kluis opduikt, moet de jongste zoon kiezen tussen zijn familie en de politie."
@@ -878,6 +1003,7 @@ description = "In Antwerpen runt een familie al vier generaties een diamantslijp
 [[title]]
 id = "day-thirty"
 kind = "film"
+cluster = "stranded"
 name = "Day Thirty"
 language = "en"
 description = "The contestants of a survival reality show on a remote Philippine island wake to find the production crew gone, the boats missing and the satellite phone dead, and slowly realize no one is coming for them."
@@ -885,6 +1011,7 @@ description = "The contestants of a survival reality show on a remote Philippine
 [[title]]
 id = "station-kestrel"
 kind = "film"
+cluster = "stranded"
 name = "Station Kestrel"
 language = "en"
 description = "When their small plane makes an emergency landing in Svalbard, a bickering family of four shelters in an abandoned research station and must survive a polar winter, and a curious polar bear, until help comes."
@@ -892,6 +1019,7 @@ description = "When their small plane makes an emergency landing in Svalbard, a 
 [[title]]
 id = "ten-metres"
 kind = "film"
+cluster = "stranded"
 name = "Ten Metres"
 language = "en"
 description = "A risk-averse Swedish accountant who never learned to swim is stranded on a tiny rocky island in a lake, barely a stone's throw from a holiday village, and spends a week failing to attract anyone's attention."
@@ -899,6 +1027,7 @@ description = "A risk-averse Swedish accountant who never learned to swim is str
 [[title]]
 id = "hagane-no-yoake"
 kind = "series"
+cluster = "space-animation"
 name = "鋼の夜明け"
 language = "ja"
 description = "人類が月の都市に移り住んで百年。整備士見習いの少年が、廃棄された巨大人型ロボットを偶然起動させてしまい、地球と月の戦争に巻き込まれていく。"
@@ -906,6 +1035,7 @@ description = "人類が月の都市に移り住んで百年。整備士見習�
 [[title]]
 id = "parcel-star"
 kind = "series"
+cluster = "space-animation"
 name = "Parcel Star"
 language = "en"
 description = "A cheerful courier pilots a rickety delivery ship between asteroid settlements, carrying birthday cakes, spare parts and the occasional runaway, in a gentle anime-style series about the people at the edge of the solar system."
@@ -913,6 +1043,7 @@ description = "A cheerful courier pilots a rickety delivery ship between asteroi
 [[title]]
 id = "cloudhaven"
 kind = "series"
+cluster = "space-animation"
 name = "Cloudhaven"
 language = "en"
 description = "On floating cities in the upper atmosphere of a gas giant, a teenage weather engineer and her friends race airships and uncover why their cities are slowly sinking. An animated adventure series."
@@ -920,6 +1051,7 @@ description = "On floating cities in the upper atmosphere of a gas giant, a teen
 [[title]]
 id = "cut-through"
 kind = "series"
+cluster = "history-doc"
 name = "Cut Through"
 language = "en"
 description = "The story of the decades-long, deadly effort to dig a canal across the Isthmus of Panama, told through engineers' diaries, workers' letters and archive photographs."
@@ -927,6 +1059,7 @@ description = "The story of the decades-long, deadly effort to dig a canal acros
 [[title]]
 id = "pinch"
 kind = "series"
+cluster = "history-doc"
 name = "Pinch"
 language = "en"
 description = "A history of the world told through salt, from the wages of Roman soldiers and the fortunes of Venetian merchants to protest marches in India and the mines beneath Kraków."
@@ -934,6 +1067,7 @@ description = "A history of the world told through salt, from the wages of Roman
 [[title]]
 id = "freewheel"
 kind = "series"
+cluster = "history-doc"
 name = "Freewheel"
 language = "en"
 description = "A documentary series about how the humble bicycle changed the world, from Victorian penny-farthings and women's suffrage to Dutch city planning and long-distance racing."
@@ -941,6 +1075,7 @@ description = "A documentary series about how the humble bicycle changed the wor
 [[title]]
 id = "les-fous-volants"
 kind = "series"
+cluster = "history-doc"
 name = "Les Fous Volants"
 language = "fr"
 description = "Série documentaire sur les pionniers de l'aviation entre 1900 et 1930 : inventeurs ruinés, pilotes casse-cou et premières femmes brevetées, racontée à partir d'archives restaurées et de reconstitutions."
@@ -948,6 +1083,7 @@ description = "Série documentaire sur les pionniers de l'aviation entre 1900 et
 [[title]]
 id = "purl-and-plain"
 kind = "series"
+cluster = "cozy-mystery"
 name = "Purl and Plain"
 language = "en"
 description = "A knitting circle of five pensioners in a Cotswold village solve the murders the local police keep getting wrong, usually over tea and a disputed cable-stitch pattern."
@@ -955,6 +1091,7 @@ description = "A knitting circle of five pensioners in a Cotswold village solve 
 [[title]]
 id = "seven-down"
 kind = "series"
+cluster = "cozy-mystery"
 name = "Seven Down"
 language = "en"
 description = "A reclusive newspaper puzzle setter in Oxford is drawn into murder investigations when a killer starts leaving clues inside his crosswords."
@@ -962,6 +1099,7 @@ description = "A reclusive newspaper puzzle setter in Oxford is drawn into murde
 [[title]]
 id = "the-paper-cat"
 kind = "series"
+cluster = "cozy-mystery"
 name = "The Paper Cat"
 language = "en"
 description = "In a small Maine harbour town, a bookseller and her uncannily clever cat solve mysteries among tourists, fishermen and summer people, one cozy case per episode."
@@ -969,6 +1107,7 @@ description = "In a small Maine harbour town, a bookseller and her uncannily cle
 [[title]]
 id = "die-kurdirektorin"
 kind = "series"
+cluster = "cozy-mystery"
 name = "Die Kurdirektorin"
 language = "de"
 description = "In einem verschlafenen Kurort im Allgäu stolpert die neue Kurdirektorin ständig über Leichen. Gemeinsam mit einem pensionierten Dorfpolizisten löst sie Fälle zwischen Moorbädern, Wanderwegen und Blasmusik."
@@ -976,6 +1115,7 @@ description = "In einem verschlafenen Kurort im Allgäu stolpert die neue Kurdir
 [[title]]
 id = "wychwood"
 kind = "film"
+cluster = "nature-horror"
 name = "Wychwood"
 language = "en"
 description = "A group of friends hiking in an English forest find that the paths rearrange themselves every night, and that the woods seem to want one of them to stay for good."
@@ -983,6 +1123,7 @@ description = "A group of friends hiking in an English forest find that the path
 [[title]]
 id = "apiary"
 kind = "film"
+cluster = "nature-horror"
 name = "Apiary"
 language = "en"
 description = "A beekeeper on a remote Croatian island notices her hives behaving strangely just before islanders start vanishing, and then the swarms begin gathering outside her house in shapes."
@@ -990,6 +1131,7 @@ description = "A beekeeper on a remote Croatian island notices her hives behavin
 [[title]]
 id = "sump"
 kind = "film"
+cluster = "nature-horror"
 name = "Sump"
 language = "en"
 description = "Four cave divers exploring a flooded system in Mexico's Yucatán surface in an air chamber with markings on the walls far older than they should be, and something that does not want them to leave."
@@ -997,6 +1139,7 @@ description = "Four cave divers exploring a flooded system in Mexico's Yucatán 
 [[title]]
 id = "glass-jaw"
 kind = "film"
+cluster = "sports-comeback"
 name = "Glass Jaw"
 language = "en"
 description = "A forty-year-old former middleweight champion, now a nightclub bouncer in Glasgow, takes one last fight to pay for his daughter's operation, against a younger boxer he once trained himself."
@@ -1004,6 +1147,7 @@ description = "A forty-year-old former middleweight champion, now a nightclub bo
 [[title]]
 id = "stroke"
 kind = "film"
+cluster = "sports-comeback"
 name = "Stroke"
 language = "en"
 description = "Inmates at a Dublin women's prison form a rowing crew on indoor machines and earn the chance to race on the river against the city's oldest club."
@@ -1011,6 +1155,7 @@ description = "Inmates at a Dublin women's prison form a rowing crew on indoor m
 [[title]]
 id = "cote"
 kind = "film"
+cluster = "sports-comeback"
 name = "Côte"
 language = "en"
 description = "A cyclist who has spent her career sacrificing herself for team leaders gets one chance to win a mountain stage of a women's race in the Pyrenees, against her own captain."
@@ -1018,6 +1163,7 @@ description = "A cyclist who has spent her career sacrificing herself for team l
 [[title]]
 id = "eunban-wiui-gyeoul"
 kind = "film"
+cluster = "sports-comeback"
 name = "은반 위의 겨울"
 language = "ko"
 description = "부상으로 은퇴한 전직 피겨스케이팅 선수가 시골 아이스링크의 코치를 맡게 된다. 재능은 있지만 가난한 열두 살 소녀를 만나며, 두 사람은 함께 전국 대회에 도전한다."
@@ -1025,6 +1171,7 @@ description = "부상으로 은퇴한 전직 피겨스케이팅 선수가 시골
 [[title]]
 id = "glovebox"
 kind = "film"
+cluster = "road-trip"
 name = "Glovebox"
 language = "en"
 description = "Three sisters who haven't spoken in years drive their mother's ashes from Maine to New Mexico in her ancient station wagon, following the route of a road trip she took alone in 1972."
@@ -1032,6 +1179,7 @@ description = "Three sisters who haven't spoken in years drive their mother's as
 [[title]]
 id = "kilometro-cero"
 kind = "film"
+cluster = "road-trip"
 name = "Kilómetro Cero"
 language = "es"
 description = "Un taxista madrileño a punto de jubilarse acepta llevar a una niña de nueve años hasta Cádiz para encontrar a su padre. Ninguno de los dos dice toda la verdad sobre por qué hace el viaje."
@@ -1039,6 +1187,7 @@ description = "Un taxista madrileño a punto de jubilarse acepta llevar a una ni
 [[title]]
 id = "soft-serve"
 kind = "film"
+cluster = "road-trip"
 name = "Soft Serve"
 language = "en"
 description = "A failed musician inherits his uncle's ice-cream van and drives it across the Australian outback to sell it, picking up a runaway bride and a hitchhiking nun along the way."
@@ -1046,6 +1195,7 @@ description = "A failed musician inherits his uncle's ice-cream van and drives i
 [[title]]
 id = "turndown-service"
 kind = "film"
+cluster = "body-swap"
 name = "Turndown Service"
 language = "en"
 description = "A ruthless hotel tycoon and the chambermaid she just fired wake up in each other's bodies on the morning before the hotel's centenary gala."
@@ -1053,6 +1203,7 @@ description = "A ruthless hotel tycoon and the chambermaid she just fired wake u
 [[title]]
 id = "sit-stay"
 kind = "film"
+cluster = "body-swap"
 name = "Sit, Stay"
 language = "en"
 description = "A workaholic lawyer and her spoilt French bulldog swap bodies after a wish at a fountain in Rome, and each must survive a week in the other's life."
@@ -1060,6 +1211,7 @@ description = "A workaholic lawyer and her spoilt French bulldog swap bodies aft
 [[title]]
 id = "twin-towns"
 kind = "film"
+cluster = "body-swap"
 name = "Twin Towns"
 language = "en"
 description = "The mayors of two neighbouring villages on either side of the Belgian-Dutch border, who have feuded for twenty years over a shared church, wake up in each other's bodies and homes."
@@ -1067,6 +1219,7 @@ description = "The mayors of two neighbouring villages on either side of the Bel
 [[title]]
 id = "overtone"
 kind = "film"
+cluster = "first-contact"
 name = "Overtone"
 language = "en"
 description = "When a vast silent object settles over the Atacama Desert, the only thing it responds to is music. A jazz pianist with crippling stage fright is drafted to hold humanity's first conversation."
@@ -1074,6 +1227,7 @@ description = "When a vast silent object settles over the Atacama Desert, the on
 [[title]]
 id = "volunteer-crop"
 kind = "film"
+cluster = "first-contact"
 name = "Volunteer Crop"
 language = "en"
 description = "A struggling Saskatchewan farmer wakes to find a field of strange glowing plants that grew overnight. The crop is worth a fortune, but each night it grows a little closer to the house."
@@ -1081,6 +1235,7 @@ description = "A struggling Saskatchewan farmer wakes to find a field of strange
 [[title]]
 id = "postage-due"
 kind = "film"
+cluster = "first-contact"
 name = "Postage Due"
 language = "en"
 description = "A lonely rural postman in Wales finds a letter addressed to a house that doesn't exist, delivers a reply, and begins a correspondence with someone who claims to be very far from home."
@@ -1088,6 +1243,7 @@ description = "A lonely rural postman in Wales finds a letter addressed to a hou
 [[title]]
 id = "high-water-mark"
 kind = "series"
+cluster = "after-collapse"
 name = "High Water Mark"
 language = "en"
 description = "Ten years after the seas rose, a ferry captain carries passengers, medicine and news between the drowned towns of the new Dutch coastline, searching for her missing son."
@@ -1095,6 +1251,7 @@ description = "Ten years after the seas rose, a ferry captain carries passengers
 [[title]]
 id = "cul-de-sac"
 kind = "series"
+cluster = "after-collapse"
 name = "Cul-de-Sac"
 language = "en"
 description = "When the power fails across North America and does not come back, a suburban dentist in Ohio must lead her neighbours through their first winter without electricity."
@@ -1102,6 +1259,7 @@ description = "When the power fails across North America and does not come back,
 [[title]]
 id = "bloomless"
 kind = "film"
+cluster = "after-collapse"
 name = "Bloomless"
 language = "en"
 description = "In a future without bees, teams of workers pollinate orchards by hand with feather brushes. A young pollinator in California's Central Valley finds a single wild hive and must hide it from the corporation that owns the land."
@@ -1109,6 +1267,7 @@ description = "In a future without bees, teams of workers pollinate orchards by 
 [[title]]
 id = "halfpenny-lane"
 kind = "film"
+cluster = "kids-adventure"
 name = "Halfpenny Lane"
 language = "en"
 description = "Spending a rainy half-term at their grandparents' house in Norfolk, three cousins find a map hidden in an old trunk and follow its clues across the village to a long-lost pirate treasure."
@@ -1116,6 +1275,7 @@ description = "Spending a rainy half-term at their grandparents' house in Norfol
 [[title]]
 id = "squeeze"
 kind = "film"
+cluster = "kids-adventure"
 name = "Squeeze"
 language = "en"
 description = "Two ten-year-old sisters turn a lemonade stand into a business empire over one summer in suburban Ohio, until the giant drinks company down the road takes notice."
@@ -1123,6 +1283,7 @@ description = "Two ten-year-old sisters turn a lemonade stand into a business em
 [[title]]
 id = "night-keepers"
 kind = "series"
+cluster = "kids-adventure"
 name = "Night Keepers"
 language = "en"
 description = "Three kids whose parents work at a city zoo investigate strange happenings after closing time: escaped meerkats, a missing egg and a keeper who seems to talk to the elephants."
@@ -1130,6 +1291,7 @@ description = "Three kids whose parents work at a city zoo investigate strange h
 [[title]]
 id = "bunk-beds"
 kind = "series"
+cluster = "family-sitcom"
 name = "Bunk Beds"
 language = "en"
 description = "Two recently married dads squeeze their five children from previous marriages into a three-bedroom flat in Manchester, in a family sitcom about bathroom queues and fragile truces."
@@ -1137,6 +1299,7 @@ description = "Two recently married dads squeeze their five children from previo
 [[title]]
 id = "open-till-late"
 kind = "series"
+cluster = "family-sitcom"
 name = "Open Till Late"
 language = "en"
 description = "Three generations of a British-Gujarati family run a corner shop in Leicester, where the grandmother rules the till, the son wants to modernize and the teenage daughter just wants the wifi to work."
@@ -1144,6 +1307,7 @@ description = "Three generations of a British-Gujarati family run a corner shop 
 [[title]]
 id = "forty-acres-of-nothing"
 kind = "series"
+cluster = "family-sitcom"
 name = "Forty Acres of Nothing"
 language = "en"
 description = "A family sitcom on a struggling wheat farm in Saskatchewan, where a city-raised mother tries to convince her stubborn in-laws to turn the barn into a wedding venue."
@@ -1151,6 +1315,7 @@ description = "A family sitcom on a struggling wheat farm in Saskatchewan, where
 [[title]]
 id = "spokes"
 kind = "series"
+cluster = "family-sitcom"
 name = "Spokes"
 language = "en"
 description = "A widowed mechanic raises his eight-year-old triplets in the flat above his bicycle repair shop in Copenhagen, with chaotic help from his ex-girlfriend and his own mother."
@@ -1158,6 +1323,7 @@ description = "A widowed mechanic raises his eight-year-old triplets in the flat
 [[title]]
 id = "thrown"
 kind = "series"
+cluster = "craft-competition"
 name = "Thrown"
 language = "en"
 description = "Ten amateur potters compete in a studio in the Lake District, shaping bowls, glazing teapots and firing ambitious sculptures, judged by a severe master ceramicist who rarely smiles."
@@ -1165,6 +1331,7 @@ description = "Ten amateur potters compete in a studio in the Lake District, sha
 [[title]]
 id = "plot-twist"
 kind = "series"
+cluster = "craft-competition"
 name = "Plot Twist"
 language = "en"
 description = "Allotment gardeners from across the country get one growing season to transform a neglected plot, competing for the best vegetables, flowers and design."
@@ -1172,6 +1339,7 @@ description = "Allotment gardeners from across the country get one growing seaso
 [[title]]
 id = "sanded-down"
 kind = "series"
+cluster = "craft-competition"
 name = "Sanded Down"
 language = "en"
 description = "Craftspeople rescue battered furniture from skips and attics, restoring a grandmother's rocking chair or a broken jukebox cabinet while the owners tell the story behind it."
@@ -1179,6 +1347,7 @@ description = "Craftspeople rescue battered furniture from skips and attics, res
 [[title]]
 id = "final-stitch"
 kind = "series"
+cluster = "craft-competition"
 name = "Final Stitch"
 language = "en"
 description = "Twelve amateur dressmakers compete in a workshop in Seville, sewing flamenco dresses, winter coats and impossible costumes. Each week one of them leaves the sewing table for good."
@@ -1186,6 +1355,7 @@ description = "Twelve amateur dressmakers compete in a workshop in Seville, sewi
 [[title]]
 id = "lukewarm"
 kind = "series"
+cluster = "small-superpower"
 name = "Lukewarm"
 language = "en"
 description = "A comedy about a man whose only superpower is keeping any drink at exactly room temperature, and his doomed attempts to join a professional league of heroes in Birmingham."
@@ -1193,6 +1363,7 @@ description = "A comedy about a man whose only superpower is keeping any drink a
 [[title]]
 id = "parallax"
 kind = "film"
+cluster = "small-superpower"
 name = "Parallax"
 language = "en"
 description = "A teenage girl who can see a few seconds into the future uses it to win at table tennis, until she foresees a car crash that she has only minutes to prevent."
@@ -1200,6 +1371,7 @@ description = "A teenage girl who can see a few seconds into the future uses it 
 [[title]]
 id = "overcurrent"
 kind = "film"
+cluster = "small-superpower"
 name = "Overcurrent"
 language = "en"
 description = "A small-town electrician who survives a lightning strike finds he can feel every wire in town, and becomes the only one who can stop a series of blackouts that turn out to be deliberate."
@@ -1207,6 +1379,7 @@ description = "A small-town electrician who survives a lightning strike finds he
 [[title]]
 id = "shiokaze-cafe"
 kind = "series"
+cluster = "anime-girl"
 name = "潮風カフェ"
 language = "ja"
 description = "瀬戸内海の小さな島で、祖母の喫茶店を継いだ高校生の少女。島の人々や旅人たちとの日々の出会いを描く、やさしいアニメーションシリーズ。"
@@ -1214,6 +1387,7 @@ description = "瀬戸内海の小さな島で、祖母の喫茶店を継いだ�
 [[title]]
 id = "rainy-season"
 kind = "series"
+cluster = "anime-girl"
 name = "Rainy Season"
 language = "en"
 description = "In an animated mountain town where it rains every afternoon, a girl who inherits her grandfather's umbrella repair stall discovers that half her customers are spirits, each with a story tied to the umbrella they bring."
@@ -1221,6 +1395,7 @@ description = "In an animated mountain town where it rains every afternoon, a gi
 [[title]]
 id = "hairpin"
 kind = "series"
+cluster = "anime-girl"
 name = "Hairpin"
 language = "en"
 description = "An anime-style series about a shy girl who joins her high school's nearly bankrupt go-kart club, discovering a talent for racing and a rivalry with the elite academy across the river."
@@ -1298,6 +1473,7 @@ description = "A Polish care worker in Manchester forms an unlikely friendship w
 [[title]]
 id = "plus-two"
 kind = "film"
+cluster = "wedding"
 name = "Plus Two"
 language = "en"
 description = "Two introverted guests seated at the singles' table make a pact to help each other escape every awkward moment of a three-day wedding in the Lebanese mountains."
@@ -1340,6 +1516,7 @@ description = "A documentary about a family of griots in Mali who have played th
 [[title]]
 id = "tidepool-pals"
 kind = "series"
+cluster = "preschool-animals"
 name = "Tidepool Pals"
 language = "en"
 description = "A preschool animated series about a curious hermit crab and her friends in a rock pool, who learn about the sea, sharing and being brave each time the tide goes out."
@@ -1550,6 +1727,7 @@ description = "V malé vesnici na Šumavě se mladá veterinářka z Prahy snaž
 [[title]]
 id = "tinsel"
 kind = "film"
+cluster = "christmas"
 name = "Tinsel"
 language = "en"
 description = "A small-time con man hiding from his creditors takes a job as a department-store Santa in Pittsburgh, and a seven-year-old regular sees straight through his beard."
@@ -1557,6 +1735,7 @@ description = "A small-time con man hiding from his creditors takes a job as a d
 [[title]]
 id = "gate-23"
 kind = "film"
+cluster = "christmas"
 name = "Gate 23"
 language = "en"
 description = "When a blizzard grounds every flight out of Chicago on Christmas Eve, a feuding family of seven is forced to celebrate in the terminal, alongside a stranded mariachi band and a lost flight attendant."
@@ -1564,6 +1743,7 @@ description = "When a blizzard grounds every flight out of Chicago on Christmas 
 [[title]]
 id = "holly-street"
 kind = "series"
+cluster = "christmas"
 name = "Holly Street"
 language = "en"
 description = "A cozy holiday series about a snowbound Vermont street where every house competes in the town's lights contest, and a newcomer from Miami tries to win over her grumpy neighbours."
@@ -1571,6 +1751,7 @@ description = "A cozy holiday series about a snowbound Vermont street where ever
 [[title]]
 id = "advent"
 kind = "film"
+cluster = "christmas"
 name = "Advent"
 language = "en"
 description = "On her first Christmas as governess at a Yorkshire manor in 1862, a young woman hears the children's carols sung each evening by an extra voice, belonging to a girl the family refuses to talk about."
@@ -1578,6 +1759,7 @@ description = "On her first Christmas as governess at a Yorkshire manor in 1862,
 [[title]]
 id = "confetti-season"
 kind = "film"
+cluster = "wedding"
 name = "Confetti Season"
 language = "en"
 description = "A wedding planner who doesn't believe in love has to run three weddings in a single June weekend in Charleston, one of which belongs to her ex-fiancé."
@@ -1585,6 +1767,7 @@ description = "A wedding planner who doesn't believe in love has to run three we
 [[title]]
 id = "seven-days-in-jaipur"
 kind = "film"
+cluster = "wedding"
 name = "Seven Days in Jaipur"
 language = "en"
 description = "A London accountant flies to Jaipur for his younger sister's week-long wedding and discovers his parents have quietly arranged a match for him too, with the bride's sharp-tongued cousin."
@@ -1592,6 +1775,7 @@ description = "A London accountant flies to Jaipur for his younger sister's week
 [[title]]
 id = "rehearsal-dinner"
 kind = "film"
+cluster = "wedding"
 name = "Rehearsal Dinner"
 language = "en"
 description = "A destination wedding on a Greek island falls apart when the bride's grandmother announces at the rehearsal dinner that the groom's family stole her family's olive grove in 1952."
@@ -1599,6 +1783,7 @@ description = "A destination wedding on a Greek island falls apart when the brid
 [[title]]
 id = "farmyard-radio"
 kind = "series"
+cluster = "preschool-animals"
 name = "Farmyard Radio"
 language = "en"
 description = "An animated series for young children about the animals of a hillside farm who run a radio show from the hayloft, reporting the weather, the gossip and the mystery of the scarecrow's missing hat."
@@ -1606,6 +1791,7 @@ description = "An animated series for young children about the animals of a hill
 [[title]]
 id = "underoak"
 kind = "series"
+cluster = "preschool-animals"
 name = "Underoak"
 language = "en"
 description = "Beneath an old tree in an English meadow, a family of rabbits, a mole and a hedgehog share one burrow and learn about the changing seasons in this gentle series for preschoolers."
@@ -1613,6 +1799,7 @@ description = "Beneath an old tree in an English meadow, a family of rabbits, a 
 [[title]]
 id = "comet-and-crumb"
 kind = "series"
+cluster = "preschool-animals"
 name = "Comet and Crumb"
 language = "en"
 description = "Two hamster siblings who live in a classroom cage go on nightly adventures through the empty school, fixing small problems before the children come back in the morning."
@@ -1620,6 +1807,7 @@ description = "Two hamster siblings who live in a classroom cage go on nightly a
 [[title]]
 id = "the-saffron-road"
 kind = "film"
+cluster = "food-doc"
 name = "The Saffron Road"
 language = "en"
 description = "A documentary that follows saffron from the crocus harvest in Iran and Kashmir to kitchens in Spain and Sweden, and the farmers whose fortunes rise and fall with each crop."
@@ -1627,6 +1815,7 @@ description = "A documentary that follows saffron from the crocus harvest in Ira
 [[title]]
 id = "rind"
 kind = "film"
+cluster = "food-doc"
 name = "Rind"
 language = "en"
 description = "In the caves of a French mountain village, three generations of cheesemakers age their wheels for up to four years. A quiet documentary about patience, mould and a craft that may not survive the next generation."
@@ -1634,6 +1823,7 @@ description = "In the caves of a French mountain village, three generations of c
 [[title]]
 id = "single-origin"
 kind = "film"
+cluster = "food-doc"
 name = "Single Origin"
 language = "en"
 description = "From a smallholder's farm in the Ethiopian highlands to a roastery in Oslo, this documentary traces one sack of coffee beans and the people who handle it along the way."
@@ -1641,6 +1831,7 @@ description = "From a smallholder's farm in the Ethiopian highlands to a roaster
 [[title]]
 id = "box-room"
 kind = "series"
+cluster = "flatshare-sitcom"
 name = "Box Room"
 language = "en"
 description = "Four strangers answer an ad for a cheap flat in Edinburgh that turns out to have one bathroom, a landlord who lives in the cupboard and a ghost who refuses to pay rent."
@@ -1648,6 +1839,7 @@ description = "Four strangers answer an ad for a cheap flat in Edinburgh that tu
 [[title]]
 id = "halls"
 kind = "series"
+cluster = "flatshare-sitcom"
 name = "Halls"
 language = "en"
 description = "A sitcom about a divorced woman of fifty-two who goes back to university, moves into first-year student housing and becomes the reluctant mother of a corridor of eighteen-year-olds."
@@ -1655,6 +1847,7 @@ description = "A sitcom about a divorced woman of fifty-two who goes back to uni
 [[title]]
 id = "night-bus"
 kind = "series"
+cluster = "flatshare-sitcom"
 name = "Night Bus"
 language = "en"
 description = "Three friends in their late twenties who share a flat in south London keep meeting on the last bus home, and each episode follows one disastrous evening that led them there."
@@ -1697,6 +1890,7 @@ description = "A night watchman at a frozen-food warehouse in Rotterdam discover
 [[title]]
 id = "saturdays"
 kind = "film"
+cluster = "grief"
 name = "Saturdays"
 language = "en"
 description = "A father who lost his son in a car accident starts coaching the boy's under-twelves football team, although he knows nothing about football, because no one else will."
@@ -1704,6 +1898,7 @@ description = "A father who lost his son in a car accident starts coaching the b
 [[title]]
 id = "paper-boats"
 kind = "film"
+cluster = "grief"
 name = "Paper Boats"
 language = "en"
 description = "Two strangers who lost their spouses on the same day meet each week in a hospital car park in Melbourne, where neither of them has been able to drive away."
@@ -1711,6 +1906,7 @@ description = "Two strangers who lost their spouses on the same day meet each we
 [[title]]
 id = "inventory"
 kind = "film"
+cluster = "grief"
 name = "Inventory"
 language = "en"
 description = "Three adult siblings spend a week clearing out their late mother's cluttered house in suburban Adelaide, and every box they open restarts an old argument."
@@ -1718,6 +1914,7 @@ description = "Three adult siblings spend a week clearing out their late mother'
 [[title]]
 id = "secondhand-sunday"
 kind = "film"
+cluster = "near-future"
 name = "Secondhand Sunday"
 language = "en"
 description = "In a near future where memories can be bought and sold, a debt-ridden Lisbon tram driver sells his happiest day, then tries desperately to buy it back."
@@ -1725,6 +1922,7 @@ description = "In a near future where memories can be bought and sold, a debt-ri
 [[title]]
 id = "decibel"
 kind = "film"
+cluster = "near-future"
 name = "Decibel"
 language = "en"
 description = "In a city where all noise is banned after dark to protect the last songbirds, a night-shift sound inspector who fines anyone too loud picks up a pirate broadcast calling for help."
@@ -1732,6 +1930,7 @@ description = "In a city where all noise is banned after dark to protect the las
 [[title]]
 id = "second-skin"
 kind = "series"
+cluster = "near-future"
 name = "Second Skin"
 language = "en"
 description = "In near-future Seoul, people rent out their bodies to remote workers while they sleep. A night-shift renter wakes up with bruises she can't explain and starts investigating who has been using her."
@@ -2026,6 +2225,7 @@ description = "A truck driver documents his routes across the Australian outback
 [[title]]
 id = "fairground"
 kind = "film"
+cluster = "musical"
 name = "Fairground"
 language = "en"
 description = "A musical set over one summer at a travelling funfair, where the ride operator's daughter wants to leave for drama school and her father wants her to take over the waltzer."
@@ -2103,1999 +2303,2399 @@ description = "In occupied Amsterdam in 1943, a baker's teenage daughter smuggle
 [[query]]
 text = "sci-fi heist I saw ages ago, a pilot who got kicked out puts a crew together to hit a mining company's freighter near Saturn or Jupiter, and they're all planning to sell each other out"
 language = "en"
+type = "long"
 finds = ["ballast"]
 
 [[query]]
 text = "film de braquage dans une banque de Chicago pendant la prohibition, une employée qui se venge pour la ferme de son père"
 language = "fr"
+type = "long"
 finds = ["pearl-street-account"]
 
 [[query]]
 text = "old cardsharp's final score against a gaming house owned by two brothers who look exactly alike"
 language = "en"
+type = "paraphrase"
 finds = ["even-money"]
 
 [[query]]
 text = "abuelos de una residencia que roban un cuadro de un museo"
 language = "es"
+type = "paraphrase"
 finds = ["velvet-rope-club"]
 
 [[query]]
 text = "baking competition"
 language = "en"
+type = "short"
 finds = ["rise-and-fall"]
 
 [[query]]
 text = "food travel series with a cook riding around on a moped in Vietnam and Thailand eating at street stalls, he used to work in a restaurant kitchen, I think he also went to Japan?"
 language = "en"
+type = "long"
 finds = ["curbside"]
 
 [[query]]
 text = "Sendung, in der ein strenger Gastronom kleine Familienlokale vor der Pleite rettet"
 language = "de"
+type = "recollection"
 finds = ["last-orders"]
 
 [[query]]
 text = "show where they hike into the wilderness and make dinner on a fire with one skillet"
 language = "en"
+type = "recollection"
 finds = ["embers-and-iron"]
 
 [[query]]
 text = "haunted lighthouse"
 language = "en"
+type = "short"
 finds = ["saltglass"]
 
 [[query]]
 text = "there was this creepy series, I think set in Scotland or maybe Wales, about a girl at a posh school who keeps hearing kids sing behind a wall that's been sealed up for over a century"
 language = "en"
+type = "long"
 finds = ["the-quiet-wing"]
 
 [[query]]
 text = "井戸の底にいる何かと幼い子供が話すホラー映画"
 language = "ja"
+type = "paraphrase"
 finds = ["hollow-acre"]
 
 [[query]]
 text = "a film about an overnight boat to the Scottish isles where the passengers slowly figure out the crew all died in a shipwreck years ago, I remember a lot of fog and maybe a lighthouse"
 language = "en"
+type = "long"
 finds = ["last-sailing"]
 
 [[query]]
 text = "dog detective"
 language = "en"
+type = "short"
 finds = ["biscuit-investigates"]
 
 [[query]]
 text = "a dog movie, really sad, an old sheepdog gets lost after a crash in the mountains, Colorado or somewhere, and walks hundreds of miles to get home to the girl, I think there was a wolf too"
 language = "en"
+type = "long"
 finds = ["long-way-to-hattie"]
 
 [[query]]
 text = "ragazza in Alaska che allena cani scartati per una corsa con la slitta lunghissima"
 language = "it"
+type = "paraphrase"
 finds = ["ninety-below"]
 
 [[query]]
 text = "comedy where a pet ends up a candidate in a local election"
 language = "en"
+type = "recollection"
 finds = ["woof-for-office"]
 
 [[query]]
 text = "submarine during a war"
 language = "en"
+type = "short"
 finds = ["below-the-convoy"]
 
 [[query]]
 text = "film over verpleegsters in een veldhospitaal tijdens de Eerste Wereldoorlog"
 language = "nl"
+type = "detail"
 finds = ["the-lantern-ward"]
 
 [[query]]
 text = "British drama series on a big country estate in the war where brainy puzzle people try to break the enemy's navy codes, and one of the team is hiding something, maybe a romance?"
 language = "en"
+type = "long"
 finds = ["the-cipher-house"]
 
 [[query]]
 text = "Pacific seaplane rescue"
 language = "en"
+type = "short"
 finds = ["tin-wings"]
 
 [[query]]
 text = "Wissenschaftlerin allein auf einem eisigen Mond, sie muss Monate überleben, bis Rettung kommt"
 language = "de"
+type = "paraphrase"
 finds = ["quiet-orbit"]
 
 [[query]]
 text = "generation ship revolt"
 language = "en"
+type = "short"
 finds = ["the-hundredth-year"]
 
 [[query]]
 text = "hospital in space"
 language = "en"
+type = "short"
 finds = ["zero-g-general"]
 
 [[query]]
 text = "小行星上的矿工罢工，带头的是一位老奶奶"
 language = "zh"
+type = "paraphrase"
 finds = ["hardrock"]
 
 [[query]]
 text = "revenge western, a woman whose house was burned hunts the outlaws who did it"
 language = "en"
+type = "recollection"
 finds = ["iron-ruth"]
 
 [[query]]
 text = "western show about the new lawman of a cowtown right when the railroad shows up"
 language = "en"
+type = "paraphrase"
 finds = ["railhead"]
 
 [[query]]
 text = "faroeste em que um velho fazendeiro contrata órfãos para levar o gado para o norte"
 language = "pt"
+type = "recollection"
 finds = ["dust-and-hoofbeats"]
 
 [[query]]
 text = "frontier laundry mystery"
 language = "en"
+type = "short"
 finds = ["the-washhouse"]
 
 [[query]]
 text = "a comedy where this guy at his sister's wedding keeps living the same day again, I think he was the groom? no wait the best man, and he has to fix the speech he messed up and stop the two families fighting"
 language = "en"
+type = "long"
 finds = ["the-toast"]
 
 [[query]]
 text = "surgeon stuck reliving the same night because someone is killing her patients"
 language = "en"
+type = "paraphrase"
 finds = ["saint-agnes-ward-four"]
 
 [[query]]
 text = "스키장에서 시즌 마지막 날이 계속 반복되는 로맨스 영화"
 language = "ko"
+type = "paraphrase"
 finds = ["powder-day"]
 
 [[query]]
 text = "that movie where the grandma runs a bakery and they might lose it"
 language = "en"
+type = "recollection"
 finds = ["sunday-loaves"]
 
 [[query]]
 text = "finance guy goes home to Scotland to get rid of his grandad's used book store"
 language = "en"
+type = "paraphrase"
 finds = ["the-back-room"]
 
 [[query]]
 text = "sisters inherit cinema"
 language = "en"
+type = "short"
 finds = ["twice-nightly"]
 
 [[query]]
 text = "padre divorciado que hereda una lavandería en Nueva York y escucha a todos los clientes"
 language = "es"
+type = "paraphrase"
 finds = ["coin-op"]
 
 [[query]]
 text = "Venice detective"
 language = "en"
+type = "short"
 finds = ["acqua-alta"]
 
 [[query]]
 text = "série policière sur une île écossaise où tout le monde se tait"
 language = "fr"
+type = "paraphrase"
 finds = ["machair"]
 
 [[query]]
 text = "1950s Lisbon detective"
 language = "en"
+type = "short"
 finds = ["ruas-de-nevoeiro"]
 
 [[query]]
 text = "un ancien grand cuisinier aide une policière à résoudre des meurtres grâce à son goût"
 language = "fr"
+type = "paraphrase"
 finds = ["bouchon"]
 
 [[query]]
 text = "beavers through the seasons"
 language = "en"
+type = "short"
 finds = ["the-dam-builders"]
 
 [[query]]
 text = "what happens on a reef once the sun goes down"
 language = "en"
+type = "detail"
 finds = ["moonlit-shallows"]
 
 [[query]]
 text = "ヒマラヤでユキヒョウの親子を撮影するドキュメンタリー"
 language = "ja"
+type = "paraphrase"
 finds = ["ghost-of-the-ridge"]
 
 [[query]]
 text = "urban wildlife"
 language = "en"
+type = "short"
 finds = ["concrete-wilds"]
 
 [[query]]
 text = "documentary about a tiny jazz basement in Paris in the sixties where American musicians played all night"
 language = "en"
+type = "paraphrase"
 finds = ["la-cave-aux-merles"]
 
 [[query]]
 text = "doc about middle-aged punk musicians from Northern Ireland getting back together for a gig"
 language = "en"
+type = "paraphrase"
 finds = ["still-loud"]
 
 [[query]]
 text = "film o dětském sboru z bývalého hornického města ve Walesu"
 language = "cs"
+type = "paraphrase"
 finds = ["harmony-seam"]
 
 [[query]]
 text = "Lagos beatmaker"
 language = "en"
+type = "short"
 finds = ["third-mainland"]
 
 [[query]]
 text = "village women's football"
 language = "en"
+type = "short"
 finds = ["the-muddy-eleven"]
 
 [[query]]
 text = "desert ultramarathon"
 language = "en"
+type = "short"
 finds = ["two-hundred-fifty"]
 
 [[query]]
 text = "وثائقي عن فتاة هندية صغيرة تعلمت الشطرنج على هاتف مكسور"
 language = "ar"
+type = "paraphrase"
 finds = ["opening-theory"]
 
 [[query]]
 text = "sumo wrestlers training in a Tokyo stable, documentary"
 language = "en"
+type = "detail"
 finds = ["dohyo-no-asa"]
 
 [[query]]
 text = "art forgery true crime"
 language = "en"
+type = "short"
 finds = ["the-second-signature"]
 
 [[query]]
 text = "lottery rigging documentary"
 language = "en"
+type = "short"
 finds = ["quick-pick"]
 
 [[query]]
 text = "True-Crime-Serie über eine Studentin, die vor zwanzig Jahren auf einem Wanderweg in Oregon verschwand"
 language = "de"
+type = "paraphrase"
 finds = ["trailhead"]
 
 [[query]]
 text = "there's a documentary about a sweet lady at a small bank in Ohio or Indiana who was skimming from her customers for like twenty years and everyone at work loved her cakes so nobody suspected her"
 language = "en"
+type = "long"
 finds = ["pennies"]
 
 [[query]]
 text = "sitcom at a dentist"
 language = "en"
+type = "short"
 finds = ["suite-4b"]
 
 [[query]]
 text = "comedy about a tiny rural broadcaster with hardly any audience"
 language = "en"
+type = "paraphrase"
 finds = ["low-frequency"]
 
 [[query]]
 text = "sitcom sur l'équipe de nuit d'un hôtel d'aéroport miteux"
 language = "fr"
+type = "paraphrase"
 finds = ["room-keys"]
 
 [[query]]
 text = "funeral home sitcom"
 language = "en"
+type = "short"
 finds = ["rest-easy"]
 
 [[query]]
 text = "robot fighting club"
 language = "en"
+type = "short"
 finds = ["line-eleven"]
 
 [[query]]
 text = "school drama where the lead actress in an ancient Greek play breaks her leg right before opening and the quiet girl who runs backstage has to go on instead, I think it was a musical?"
 language = "en"
+type = "long"
 finds = ["understudies"]
 
 [[query]]
 text = "ragazzo che si allena a nuotare in un lago gelato perché in paese non c'è la piscina"
 language = "it"
+type = "paraphrase"
 finds = ["lane-six"]
 
 [[query]]
 text = "debate team movie"
 language = "en"
+type = "short"
 finds = ["rebuttal"]
 
 [[query]]
 text = "food truck romance"
 language = "en"
+type = "short"
 finds = ["sauced"]
 
 [[query]]
 text = "ex-husband and ex-wife end up on the same romance reality show without telling anyone"
 language = "en"
+type = "paraphrase"
 finds = ["paradise-population-two"]
 
 [[query]]
 text = "地图测绘师和飞行员迫降在巴布亚新几内亚的小岛上"
 language = "zh"
+type = "paraphrase"
 finds = ["little-compass"]
 
 [[query]]
 text = "vineyard tax audit romance"
 language = "en"
+type = "short"
 finds = ["late-harvest"]
 
 [[query]]
 text = "dancing plague in 1518"
 language = "en"
+type = "short"
 finds = ["the-jig"]
 
 [[query]]
 text = "sleeping sickness village"
 language = "en"
+type = "short"
 finds = ["lullaby-bay"]
 
 [[query]]
 text = "Spanish series where a hospital is locked down because of a mystery virus"
 language = "en"
+type = "recollection"
 finds = ["planta-cerrada"]
 
 [[query]]
 text = "bubble-sneezing dragon"
 language = "en"
+type = "short"
 finds = ["pip-and-the-great-hill"]
 
 [[query]]
 text = "película animada de un robot que quiere cuidar plantas"
 language = "es"
+type = "paraphrase"
 finds = ["unit-nine"]
 
 [[query]]
 text = "animated mice playing music under a concert hall that's going to be knocked down"
 language = "en"
+type = "paraphrase"
 finds = ["crescendo"]
 
 [[query]]
 text = "kids movie about a penguin in Antarctica who is sure she can fly and builds crazy flying machines with help from a hurt seabird, my daughter loved it, there was a seal villain I think"
 language = "en"
+type = "long"
 finds = ["flap"]
 
 [[query]]
 text = "whatever she sketches on the charts becomes real, fantasy series"
 language = "en"
+type = "recollection"
 finds = ["the-inkwright"]
 
 [[query]]
 text = "reino onde a música é proibida e a filha de um ferreiro encontra uma flauta"
 language = "pt"
+type = "paraphrase"
 finds = ["silent-crown"]
 
 [[query]]
 text = "sold shadow fairy tale"
 language = "en"
+type = "short"
 finds = ["umbra"]
 
 [[query]]
 text = "magic library"
 language = "en"
+type = "short"
 finds = ["the-locked-stacks"]
 
 [[query]]
 text = "serie over een gepensioneerde machinist die met nachttreinen door Europa reist"
 language = "nl"
+type = "paraphrase"
 finds = ["sleepers"]
 
 [[query]]
 text = "amateur sailing round world"
 language = "en"
+type = "short"
 finds = ["two-aboard"]
 
 [[query]]
 text = "pensioners backpacking through Southeast Asia on a shoestring"
 language = "en"
+type = "paraphrase"
 finds = ["late-departures"]
 
 [[query]]
 text = "realityserie waarin onbekenden samen een vervallen jeugdherberg in Portugal moeten runnen"
 language = "nl"
+type = "paraphrase"
 finds = ["het-hostel"]
 
 [[query]]
 text = "public defender drama"
 language = "en"
+type = "short"
 finds = ["caseload"]
 
 [[query]]
 text = "une jurée enquête en secret sur un procès pour meurtre"
 language = "fr"
+type = "paraphrase"
 finds = ["voir-dire"]
 
 [[query]]
 text = "thriller about a woman who does those drawings of people in court, and she realises the man she drew as a witness years ago is now in another trial with a different name, set in New York maybe"
 language = "en"
+type = "long"
 finds = ["charcoal"]
 
 [[query]]
 text = "Greek island doctor"
 language = "en"
+type = "short"
 finds = ["meltemi"]
 
 [[query]]
 text = "German series about a children's ward in a Hamburg hospital"
 language = "en"
+type = "detail"
 finds = ["station-regenbogen"]
 
 [[query]]
 text = "ER night shift in Arizona"
 language = "en"
+type = "detail"
 finds = ["bay-three"]
 
 [[query]]
 text = "New Zealand vet"
 language = "en"
+type = "short"
 finds = ["paddock-rounds"]
 
 [[query]]
 text = "zwei Brüder in Patagonien, einer steckt in einer Gletscherspalte fest"
 language = "de"
+type = "paraphrase"
 finds = ["white-silence"]
 
 [[query]]
 text = "a snowstorm movie where a coach full of strangers is stuck on a mountain road at night in the Rockies, the heating gives out, and they figure out someone on board is a criminal on the run"
 language = "en"
+type = "long"
 finds = ["chains-required"]
 
 [[query]]
 text = "rich family snowed in at a Swiss lodge, the patriarch dies and they blame the ski teacher"
 language = "en"
+type = "paraphrase"
 finds = ["apres"]
 
 [[query]]
 text = "深夜営業の薬局を経営する吸血鬼のコメディ"
 language = "ja"
+type = "paraphrase"
 finds = ["late-counter"]
 
 [[query]]
 text = "upírský příběh na moravském zámku v 19. století"
 language = "cs"
+type = "detail"
 finds = ["zamek-serov"]
 
 [[query]]
 text = "teen girl becomes a vampire right before prom"
 language = "en"
+type = "paraphrase"
 finds = ["sophomore-year-forever"]
 
 [[query]]
 text = "political thriller with a woman who writes speeches for the president and someone keeps adding one sentence to them, it leads to a conspiracy to start a war, maybe it was set in London?"
 language = "en"
+type = "long"
 finds = ["the-ninth-draft"]
 
 [[query]]
 text = "ingeniera que denuncia que una empresa de agua ocultó la contaminación de los embalses"
 language = "es"
+type = "paraphrase"
 finds = ["turbid"]
 
 [[query]]
 text = "election hacking thriller"
 language = "en"
+type = "short"
 finds = ["precinct-zero"]
 
 [[query]]
 text = "interpreter at secret peace talks in Switzerland thriller"
 language = "en"
+type = "paraphrase"
 finds = ["la-voce-di-mezzo"]
 
 [[query]]
 text = "robot from the bank helps a farm girl bring in the crops"
 language = "en"
+type = "paraphrase"
 finds = ["repossession"]
 
 [[query]]
 text = "가족을 30년 동안 돌본 안드로이드가 시민권을 신청하는 영화"
 language = "ko"
+type = "paraphrase"
 finds = ["paperwork"]
 
 [[query]]
 text = "factory machines secretly plotting a walkout"
 language = "en"
+type = "paraphrase"
 finds = ["assembly"]
 
 [[query]]
 text = "regency proposal bet"
 language = "en"
+type = "short"
 finds = ["lady-harcourts-wager"]
 
 [[query]]
 text = "1950s Italian seaside romance with a dressmaker and a fisherman"
 language = "en"
+type = "paraphrase"
 finds = ["estate-a-camogli"]
 
 [[query]]
 text = "Edo period romance between a painter and a widow who runs an inn in winter"
 language = "en"
+type = "paraphrase"
 finds = ["yuki-tsubaki"]
 
 [[query]]
 text = "维多利亚时代的园丁和庄园女主人秘密通信的爱情剧"
 language = "zh"
+type = "paraphrase"
 finds = ["the-glasshouse-letters"]
 
 [[query]]
 text = "1980s summer camp"
 language = "en"
+type = "short"
 finds = ["cabin-seven"]
 
 [[query]]
 text = "coming of age film, a geeky boy gets a summer job selling ice cream on the seafront in England and the older girl training him plans to leave town when summer ends, very nostalgic"
 language = "en"
+type = "long"
 finds = ["two-scoops"]
 
 [[query]]
 text = "German road trip film, teenager and his silent grandpa drive all the way to the top of Norway"
 language = "en"
+type = "recollection"
 finds = ["bis-zum-nordkap"]
 
 [[query]]
 text = "French teen glued to her phone spends a summer at her aunt's wine estate"
 language = "en"
+type = "paraphrase"
 finds = ["les-vendanges-de-lea"]
 
 [[query]]
 text = "singing movie in a New York launderette when the power goes out"
 language = "en"
+type = "recollection"
 finds = ["suds"]
 
 [[query]]
 text = "musical su un traghetto tra Galles e Irlanda durante una tempesta"
 language = "it"
+type = "paraphrase"
 finds = ["four-hours-to-rosslare"]
 
 [[query]]
 text = "fifties diner musical"
 language = "en"
+type = "short"
 finds = ["blue-plate-special"]
 
 [[query]]
 text = "Finnish lake monster"
 language = "en"
+type = "short"
 finds = ["icebreak"]
 
 [[query]]
 text = "فيلم رعب عن مخلوق يعيش في أنفاق الصرف تحت مونتريال"
 language = "ar"
+type = "paraphrase"
 finds = ["storm-drain"]
 
 [[query]]
 text = "해녀 할머니가 바다 괴물의 정체를 쫓는 영화"
 language = "ko"
+type = "paraphrase"
 finds = ["geomeun-mulgyeol"]
 
 [[query]]
 text = "family film where a lonely kid moves to the woods in Washington state and makes friends with a huge shy creature covered in plants, and he has to hide it from television people, bigfoot-like"
 language = "en"
+type = "long"
 finds = ["moss"]
 
 [[query]]
 text = "Spionageserie in Berlin zur Zeit des Mauerbaus"
 language = "de"
+type = "detail"
 finds = ["leitung-61"]
 
 [[query]]
 text = "ballerina spy"
 language = "en"
+type = "short"
 finds = ["pointe"]
 
 [[query]]
 text = "British comedy series about a sweet old widow in a village who was actually a top secret agent back in the day, and an enemy from her past shows up at the summer fair, her grandkids have no idea"
 language = "en"
+type = "long"
 finds = ["mrs-abernethy-regrets"]
 
 [[query]]
 text = "un chef cuisinier dans une ambassade est en fait un espion"
 language = "fr"
+type = "paraphrase"
 finds = ["amuse-bouche"]
 
 [[query]]
 text = "smuggling family drama in the Greek islands"
 language = "en"
+type = "detail"
 finds = ["the-stavrou-boats"]
 
 [[query]]
 text = "famiglia napoletana che stampa soldi falsi"
 language = "it"
+type = "paraphrase"
 finds = ["carta-straccia"]
 
 [[query]]
 text = "moonshine family"
 language = "en"
+type = "short"
 finds = ["copper-pot"]
 
 [[query]]
 text = "Antwerp diamond family series, stolen stones in the safe"
 language = "en"
+type = "paraphrase"
 finds = ["het-zesde-facet"]
 
 [[query]]
 text = "abandoned reality contestants"
 language = "en"
+type = "short"
 finds = ["day-thirty"]
 
 [[query]]
 text = "família presa numa estação de pesquisa abandonada no Ártico com um urso polar"
 language = "pt"
+type = "paraphrase"
 finds = ["station-kestrel"]
 
 [[query]]
 text = "comedy about a man stuck on a tiny island who can't swim"
 language = "en"
+type = "paraphrase"
 finds = ["ten-metres"]
 
 [[query]]
 text = "月と地球の戦争に巻き込まれる少年が巨大ロボットに乗るアニメ"
 language = "ja"
+type = "paraphrase"
 finds = ["hagane-no-yoake"]
 
 [[query]]
 text = "space courier anime"
 language = "en"
+type = "short"
 finds = ["parcel-star"]
 
 [[query]]
 text = "teens living in sky towns drifting through the clouds of a huge planet, cartoon"
 language = "en"
+type = "recollection"
 finds = ["cloudhaven"]
 
 [[query]]
 text = "Doku-Serie über den Bau des Panamakanals"
 language = "de"
+type = "paraphrase"
 finds = ["cut-through"]
 
 [[query]]
 text = "history of salt"
 language = "en"
+type = "short"
 finds = ["pinch"]
 
 [[query]]
 text = "documentaire over de geschiedenis van de fiets"
 language = "nl"
+type = "paraphrase"
 finds = ["freewheel"]
 
 [[query]]
 text = "documentary about early aviation pioneers and the first women pilots"
 language = "en"
+type = "paraphrase"
 finds = ["les-fous-volants"]
 
 [[query]]
 text = "pensioners with needles and wool who are better at catching killers than the local cops"
 language = "en"
+type = "paraphrase"
 finds = ["purl-and-plain"]
 
 [[query]]
 text = "a hermit who writes word puzzles for a paper gets pulled into murder cases in a university town"
 language = "en"
+type = "paraphrase"
 finds = ["seven-down"]
 
 [[query]]
 text = "serie de misterio con una librera y su gato en un pueblo de pescadores"
 language = "es"
+type = "paraphrase"
 finds = ["the-paper-cat"]
 
 [[query]]
 text = "lighthearted German crime show, a woman running a health resort in Bavaria keeps finding corpses"
 language = "en"
+type = "recollection"
 finds = ["die-kurdirektorin"]
 
 [[query]]
 text = "horror film about friends on a walking holiday, I think in Wales or England, and every morning the trails through the forest are in different places and the trees won't let one of them go, maybe there was a witch?"
 language = "en"
+type = "long"
 finds = ["wychwood"]
 
 [[query]]
 text = "swarms form shapes outside a woman's house on an Adriatic island"
 language = "en"
+type = "detail"
 finds = ["apiary"]
 
 [[query]]
 text = "scary movie about divers in flooded underground caverns in Mexico"
 language = "en"
+type = "paraphrase"
 finds = ["sump"]
 
 [[query]]
 text = "过气拳王为了女儿的手术最后再打一场"
 language = "zh"
+type = "paraphrase"
 finds = ["glass-jaw"]
 
 [[query]]
 text = "inmates racing boats on a river in Ireland"
 language = "en"
+type = "paraphrase"
 finds = ["stroke"]
 
 [[query]]
 text = "cycliste qui se sacrifie pour son équipe et tente enfin de gagner une étape de montagne"
 language = "fr"
+type = "paraphrase"
 finds = ["cote"]
 
 [[query]]
 text = "retired ice skater coaches a gifted girl from a poor family"
 language = "en"
+type = "paraphrase"
 finds = ["eunban-wiui-gyeoul"]
 
 [[query]]
 text = "estranged sisters driving across America with their mother's urn, retracing her trip from the seventies"
 language = "en"
+type = "paraphrase"
 finds = ["glovebox"]
 
 [[query]]
 text = "cabbie close to retirement drives a kid to the south of Spain to find her father"
 language = "en"
+type = "paraphrase"
 finds = ["kilometro-cero"]
 
 [[query]]
 text = "musician selling ice cream in the Australian desert picks up a nun"
 language = "en"
+type = "paraphrase"
 finds = ["soft-serve"]
 
 [[query]]
 text = "rich businesswoman and the maid she sacked swap bodies overnight"
 language = "en"
+type = "paraphrase"
 finds = ["turndown-service"]
 
 [[query]]
 text = "una donna e il suo cane si scambiano i corpi"
 language = "it"
+type = "paraphrase"
 finds = ["sit-stay"]
 
 [[query]]
 text = "village leaders on the Belgium-Netherlands border trade places by magic"
 language = "en"
+type = "paraphrase"
 finds = ["twin-towns"]
 
 [[query]]
 text = "sci-fi movie where a huge ship parks over a desert in South America, Chile I think, and it won't talk unless someone plays an instrument, so they send a nervous piano player, a first contact kind of thing"
 language = "en"
+type = "long"
 finds = ["overtone"]
 
 [[query]]
 text = "something unearthly sprouts on a prairie farm overnight and keeps creeping toward the house"
 language = "en"
+type = "paraphrase"
 finds = ["volunteer-crop"]
 
 [[query]]
 text = "Welsh postie becomes pen pals with someone not from this planet"
 language = "en"
+type = "paraphrase"
 finds = ["postage-due"]
 
 [[query]]
 text = "海面上昇後のオランダでフェリー船長が息子を探すドラマ"
 language = "ja"
+type = "paraphrase"
 finds = ["high-water-mark"]
 
 [[query]]
 text = "suburban street has to get through a winter after a continent-wide blackout"
 language = "en"
+type = "paraphrase"
 finds = ["cul-de-sac"]
 
 [[query]]
 text = "farm workers dusting fruit trees by hand because the insects are gone"
 language = "en"
+type = "paraphrase"
 finds = ["bloomless"]
 
 [[query]]
 text = "children's adventure where three cousins stuck at their grandparents' over a rainy school holiday find an old map in a trunk and it leads them to buried pirate treasure, set in Cornwall I think"
 language = "en"
+type = "long"
 finds = ["halfpenny-lane"]
 
 [[query]]
 text = "little girls build a drinks empire from a stand on the sidewalk"
 language = "en"
+type = "paraphrase"
 finds = ["squeeze"]
 
 [[query]]
 text = "동물원에서 밤에 일어나는 미스터리를 푸는 아이들 시리즈"
 language = "ko"
+type = "paraphrase"
 finds = ["night-keepers"]
 
 [[query]]
 text = "sitcom where a gay couple cram a big blended family into a tiny Manchester apartment"
 language = "en"
+type = "recollection"
 finds = ["bunk-beds"]
 
 [[query]]
 text = "comedy about an Indian family and their convenience store in the Midlands, the gran runs everything"
 language = "en"
+type = "paraphrase"
 finds = ["open-till-late"]
 
 [[query]]
 text = "prairie farm sitcom where the mum from the city wants to host weddings in the barn"
 language = "en"
+type = "recollection"
 finds = ["forty-acres-of-nothing"]
 
 [[query]]
 text = "Sitcom über einen Witwer mit Drillingen über seiner Fahrradwerkstatt in Kopenhagen"
 language = "de"
+type = "paraphrase"
 finds = ["spokes"]
 
 [[query]]
 text = "ceramics competition"
 language = "en"
+type = "short"
 finds = ["thrown"]
 
 [[query]]
 text = "vegetable growers compete to turn a weedy patch into the best garden over a season"
 language = "en"
+type = "paraphrase"
 finds = ["plot-twist"]
 
 [[query]]
 text = "show where people fix up old chairs and cabinets and owners tell the family history behind them"
 language = "en"
+type = "recollection"
 finds = ["sanded-down"]
 
 [[query]]
 text = "concurso de costura en Sevilla con trajes de flamenca"
 language = "es"
+type = "paraphrase"
 finds = ["final-stitch"]
 
 [[query]]
 text = "useless superpower comedy"
 language = "en"
+type = "short"
 finds = ["lukewarm"]
 
 [[query]]
 text = "girl who can glimpse a few moments ahead uses it at ping pong, then has to stop an accident"
 language = "en"
+type = "paraphrase"
 finds = ["parallax"]
 
 [[query]]
 text = "elektrikář po zásahu bleskem cítí všechny dráty ve městě"
 language = "cs"
+type = "paraphrase"
 finds = ["overcurrent"]
 
 [[query]]
 text = "anime about a high school girl who takes over her grandma's coffee shop on an island in the Inland Sea"
 language = "en"
+type = "long"
 finds = ["shiokaze-cafe"]
 
 [[query]]
 text = "anime where a girl fixes umbrellas and her customers are ghosts"
 language = "en"
+type = "recollection"
 finds = ["rainy-season"]
 
 [[query]]
 text = "go-kart anime"
 language = "en"
+type = "short"
 finds = ["hairpin"]
 
 [[query]]
 text = "Viking-age girl who builds ships sails west with outcasts looking for a new land"
 language = "en"
+type = "paraphrase"
 finds = ["whale-road"]
 
 [[query]]
 text = "série sobre um arqueiro sírio numa fortaleza romana na Britânia"
 language = "pt"
+type = "paraphrase"
 finds = ["limes"]
 
 [[query]]
 text = "Chinese period drama about a poor woman making blue and white porcelain for the emperor"
 language = "en"
+type = "paraphrase"
 finds = ["qinghua-ji"]
 
 [[query]]
 text = "Egyptian period drama about a young man starting a newspaper in old Cairo against censorship"
 language = "en"
+type = "paraphrase"
 finds = ["hibr-al-qahira"]
 
 [[query]]
 text = "money-laundering investigator series, tracing cash through tax havens"
 language = "en"
+type = "paraphrase"
 finds = ["offshore"]
 
 [[query]]
 text = "인질범과 대화로 사람을 살리는 위기협상 전문가 드라마"
 language = "ko"
+type = "paraphrase"
 finds = ["majimak-tonghwa"]
 
 [[query]]
 text = "bomb disposal Belfast"
 language = "en"
+type = "short"
 finds = ["red-wire"]
 
 [[query]]
 text = "重庆的退休老刑警和年轻女警重查二十年前的旧案"
 language = "zh"
+type = "paraphrase"
 finds = ["wudu-jiuan"]
 
 [[query]]
 text = "Irish film about an old woman whose husband dies and she finds a jacket that isn't his in the wardrobe, and what's in the pockets leads her to his hidden other life, it was really quiet and sad"
 language = "en"
+type = "long"
 finds = ["tuesdays-coat"]
 
 [[query]]
 text = "film over een Poolse thuiszorgster en een chagrijnige oude bokstrainer"
 language = "nl"
+type = "paraphrase"
 finds = ["kettle"]
 
 [[query]]
 text = "two shy people stuck at the singles table team up at a big wedding in Lebanon"
 language = "en"
+type = "paraphrase"
 finds = ["plus-two"]
 
 [[query]]
 text = "horror about a guy working nights at a TV station in the 80s, after broadcasting ends for the night someone shows up in the test image and creeps nearer every night, really creepy"
 language = "en"
+type = "long"
 finds = ["closedown"]
 
 [[query]]
 text = "grieving mother reaches an alternate universe where her own double's child lived"
 language = "en"
+type = "paraphrase"
 finds = ["lattice"]
 
 [[query]]
 text = "mujer atrapada en un camino que se inunda con la marea, con un desconocido que sabe su nombre"
 language = "es"
+type = "paraphrase"
 finds = ["slack-water"]
 
 [[query]]
 text = "songbird migration Sahara"
 language = "en"
+type = "short"
 finds = ["crossing-the-sand"]
 
 [[query]]
 text = "documentary on hereditary musicians in Mali passing down a stringed instrument for centuries"
 language = "en"
+type = "paraphrase"
 finds = ["kora"]
 
 [[query]]
 text = "hermit crab cartoon"
 language = "en"
+type = "short"
 finds = ["tidepool-pals"]
 
 [[query]]
 text = "stop motion for toddlers with a girl and a seagull guiding the boats home"
 language = "en"
+type = "paraphrase"
 finds = ["pebble-point"]
 
 [[query]]
 text = "sitcom at a highway rest stop in England"
 language = "en"
+type = "detail"
 finds = ["services"]
 
 [[query]]
 text = "grandmother, mother and daughter take over a lobster boat business in Canada after the grandfather drowns"
 language = "en"
+type = "paraphrase"
 finds = ["fathom-bay"]
 
 [[query]]
 text = "flic infiltrée dans une brigade corrompue à Marseille"
 language = "fr"
+type = "paraphrase"
 finds = ["les-mains-propres"]
 
 [[query]]
 text = "1812 retreat drummer boy"
 language = "en"
+type = "short"
 finds = ["the-frozen-road"]
 
 [[query]]
 text = "فيلم رومانسي عن موظفة في وكالة سفر تذهب بالخطأ إلى شهر عسل مع العريس المهجور"
 language = "ar"
+type = "paraphrase"
 finds = ["overbooked"]
 
 [[query]]
 text = "widower bucket list"
 language = "en"
+type = "short"
 finds = ["sabbatical"]
 
 [[query]]
 text = "animated film, a boy picks up pieces of fallen stars and one of them talks"
 language = "en"
+type = "recollection"
 finds = ["star-gatherer"]
 
 [[query]]
 text = "opening an ancient grave in Shetland gives a family the same nightmare"
 language = "en"
+type = "paraphrase"
 finds = ["barrow"]
 
 [[query]]
 text = "trench signal sci-fi"
 language = "en"
+type = "short"
 finds = ["hadal"]
 
 [[query]]
 text = "marching band musical"
 language = "en"
+type = "short"
 finds = ["sousaphone"]
 
 [[query]]
 text = "documentary about stolen and forged sea charts in the age of exploration"
 language = "en"
+type = "paraphrase"
 finds = ["os-ladroes-de-mapas"]
 
 [[query]]
 text = "uma mulher ensina samba a crianças na garagem dela numa comunidade carioca"
 language = "pt"
+type = "paraphrase"
 finds = ["passo-a-passo"]
 
 [[query]]
 text = "comédia sobre um homem certinho que herda um barco nos Açores"
 language = "pt"
+type = "paraphrase"
 finds = ["o-herdeiro-do-mar"]
 
 [[query]]
 text = "Spanish film about the last teacher in a dying village who won't close the school"
 language = "en"
+type = "paraphrase"
 finds = ["la-ultima-tiza"]
 
 [[query]]
 text = "periodista recibe fotos de crímenes antes de que ocurran"
 language = "es"
+type = "paraphrase"
 finds = ["nota-roja"]
 
 [[query]]
 text = "rivalidad de paellas entre dos vecinas cuyos hijos se enamoran"
 language = "es"
+type = "paraphrase"
 finds = ["arroz-con-rencor"]
 
 [[query]]
 text = "un prete fa sfidare le nonne ai fornelli in diretta online per raccogliere soldi per la chiesa"
 language = "it"
+type = "paraphrase"
 finds = ["il-campanile-storto"]
 
 [[query]]
 text = "Italian series about women car factory workers going on strike in the seventies"
 language = "en"
+type = "paraphrase"
 finds = ["le-ragazze-del-terzo-turno"]
 
 [[query]]
 text = "sluiswachter ziet elke ochtend een lege boot die niemand anders ziet"
 language = "nl"
+type = "paraphrase"
 finds = ["laag-water"]
 
 [[query]]
 text = "Dutch kids series where the seagulls in the harbour talk at night"
 language = "en"
+type = "recollection"
 finds = ["havenvogels"]
 
 [[query]]
 text = "pedantischer Beamter muss vier Wochen lang eine Kneipe auf dem Land führen"
 language = "de"
+type = "paraphrase"
 finds = ["zapfenstreich"]
 
 [[query]]
 text = "豆腐屋の老人と毎朝来る小学生の映画"
 language = "ja"
+type = "paraphrase"
 finds = ["asa-no-tofu"]
 
 [[query]]
 text = "Korean show about a young guy who runs an all-night shop and the people who come in at dawn"
 language = "en"
+type = "paraphrase"
 finds = ["bul-kyeojin-gage"]
 
 [[query]]
 text = "honeymoon thriller on Jeju during a typhoon"
 language = "en"
+type = "detail"
 finds = ["the-guesthouse"]
 
 [[query]]
 text = "上海老点心铺和从巴黎回来的年轻甜点师"
 language = "zh"
+type = "paraphrase"
 finds = ["dianxin-shifu"]
 
 [[query]]
 text = "Chinese documentary about one teacher in a village school on the Loess Plateau"
 language = "en"
+type = "paraphrase"
 finds = ["shanliang-xuexiao"]
 
 [[query]]
 text = "عازفة عود تكتشف تسجيلات قديمة في بيت جدها في بيروت"
 language = "ar"
+type = "paraphrase"
 finds = ["ulliyat-al-aghani"]
 
 [[query]]
 text = "Czech series about a young vet from Prague in a mountain village"
 language = "en"
+type = "paraphrase"
 finds = ["doktorka-z-hor"]
 
 [[query]]
 text = "crook in a fake beard playing Father Christmas at a store, and a kid who isn't fooled"
 language = "en"
+type = "paraphrase"
 finds = ["tinsel"]
 
 [[query]]
 text = "圣诞夜暴风雪，一大家人被困在芝加哥机场"
 language = "zh"
+type = "paraphrase"
 finds = ["gate-23"]
 
 [[query]]
 text = "show about a snowy road in New England where everyone competes for the best decorated house at Christmas"
 language = "en"
+type = "paraphrase"
 finds = ["holly-street"]
 
 [[query]]
 text = "Christmas ghost story in an old English manor house, a nanny hears an extra child singing carols"
 language = "en"
+type = "recollection"
 finds = ["advent"]
 
 [[query]]
 text = "romcom where a planner who thinks love is nonsense has to do three weddings in one weekend in South Carolina, and one of them is her ex-fiance's, maybe it was in autumn"
 language = "en"
+type = "long"
 finds = ["confetti-season"]
 
 [[query]]
 text = "Indian wedding romcom, the bride's brother gets set up with a cousin"
 language = "en"
+type = "recollection"
 finds = ["seven-days-in-jaipur"]
 
 [[query]]
 text = "svatba na řeckém ostrově, babička obviní rodinu ženicha z krádeže olivového háje"
 language = "cs"
+type = "paraphrase"
 finds = ["rehearsal-dinner"]
 
 [[query]]
 text = "cartoon where farm animals broadcast from the barn loft"
 language = "en"
+type = "recollection"
 finds = ["farmyard-radio"]
 
 [[query]]
 text = "bunnies, hedgehog and mole living together underground, for preschoolers"
 language = "en"
+type = "paraphrase"
 finds = ["underoak"]
 
 [[query]]
 text = "class pets sneaking around the school at night"
 language = "en"
+type = "paraphrase"
 finds = ["comet-and-crumb"]
 
 [[query]]
 text = "crocus spice documentary"
 language = "en"
+type = "short"
 finds = ["the-saffron-road"]
 
 [[query]]
 text = "フランスの山村でチーズを熟成させる三世代のドキュメンタリー"
 language = "ja"
+type = "paraphrase"
 finds = ["rind"]
 
 [[query]]
 text = "coffee bean journey documentary"
 language = "en"
+type = "short"
 finds = ["single-origin"]
 
 [[query]]
 text = "sitcom about four flatmates in Scotland, one of them is dead and won't chip in for bills"
 language = "en"
+type = "recollection"
 finds = ["box-room"]
 
 [[query]]
 text = "woman in her fifties goes back to college after a divorce and ends up mothering the freshers"
 language = "en"
+type = "paraphrase"
 finds = ["halls"]
 
 [[query]]
 text = "comedy where each episode ends with three pals on the last ride home in London"
 language = "en"
+type = "recollection"
 finds = ["night-bus"]
 
 [[query]]
 text = "مسلسل عن عالمة أحياء بحرية تحكم مملكة صغيرة بعد دخول الملك في غيبوبة"
 language = "ar"
+type = "paraphrase"
 finds = ["the-regent"]
 
 [[query]]
 text = "political drama, a tiny party suddenly decides who governs"
 language = "en"
+type = "recollection"
 finds = ["hung-parliament"]
 
 [[query]]
 text = "that black and white style detective film, 1940s Los Angeles, a nightclub burns down and it's about insurance money, the investigator drinks too much, maybe he was a cop before?"
 language = "en"
+type = "long"
 finds = ["ink-and-ashes"]
 
 [[query]]
 text = "man who drives a little boat across the harbour sees a killing and gangsters come after him"
 language = "en"
+type = "paraphrase"
 finds = ["ferryman"]
 
 [[query]]
 text = "Nachtwächter in einem Kühlhaus in Rotterdam entdeckt Schmuggel"
 language = "de"
+type = "paraphrase"
 finds = ["deep-freeze"]
 
 [[query]]
 text = "father coaching kids' soccer after losing his boy, though he's clueless about the sport"
 language = "en"
+type = "paraphrase"
 finds = ["saturdays"]
 
 [[query]]
 text = "two people whose partners died the same day keep meeting in a car park"
 language = "en"
+type = "paraphrase"
 finds = ["paper-boats"]
 
 [[query]]
 text = "siblings clearing out mum's house"
 language = "en"
+type = "paraphrase"
 finds = ["inventory"]
 
 [[query]]
 text = "sci-fi where you can sell your memories, a man in Portugal regrets selling his best one"
 language = "en"
+type = "recollection"
 finds = ["secondhand-sunday"]
 
 [[query]]
 text = "future city where it's forbidden to make a sound after sunset"
 language = "en"
+type = "detail"
 finds = ["decibel"]
 
 [[query]]
 text = "sleeping woman's body gets hired out to strangers and she wakes up hurt"
 language = "en"
+type = "paraphrase"
 finds = ["second-skin"]
 
 [[query]]
 text = "rescue dogs and cats waiting for adoption in Scotland"
 language = "en"
+type = "paraphrase"
 finds = ["kennel-days"]
 
 [[query]]
 text = "documentario sul canto delle megattere nel Pacifico"
 language = "it"
+type = "paraphrase"
 finds = ["long-song"]
 
 [[query]]
 text = "horror comedy at a summer camp where a massacre happened in the eighties"
 language = "en"
+type = "paraphrase"
 finds = ["campfire-rules"]
 
 [[query]]
 text = "haunted house horror where the estate agent is showing it to buyers"
 language = "en"
+type = "recollection"
 finds = ["viewing"]
 
 [[query]]
 text = "scary toys"
 language = "en"
+type = "short"
 finds = ["doll-hospital"]
 
 [[query]]
 text = "reporters at a dying local paper chasing one last scoop"
 language = "en"
+type = "paraphrase"
 finds = ["copy-desk"]
 
 [[query]]
 text = "cabin crew drama"
 language = "en"
+type = "short"
 finds = ["short-haul"]
 
 [[query]]
 text = "each episode a different worker at a steelworks that's about to shut"
 language = "en"
+type = "paraphrase"
 finds = ["shift-change"]
 
 [[query]]
 text = "space western"
 language = "en"
+type = "short"
 finds = ["dry-moon"]
 
 [[query]]
 text = "reading the story of the earth in rock layers"
 language = "en"
+type = "paraphrase"
 finds = ["deep-time"]
 
 [[query]]
 text = "tiny creatures in a drop of water"
 language = "en"
+type = "detail"
 finds = ["small-wonders"]
 
 [[query]]
 text = "one hospital worker running late changes the day for five strangers in Nigeria"
 language = "en"
+type = "paraphrase"
 finds = ["eleven-minutes-past"]
 
 [[query]]
 text = "padre e hijo irlandeses que hacen el Camino de Santiago"
 language = "es"
+type = "paraphrase"
 finds = ["pilgrims"]
 
 [[query]]
 text = "teenager who collects smooth bits of bottle from the shore befriends an old artist who won't go outside"
 language = "en"
+type = "paraphrase"
 finds = ["sea-glass"]
 
 [[query]]
 text = "Chinese diving champion loses her nerve and swims in a tank as a mermaid"
 language = "en"
+type = "paraphrase"
 finds = ["weightless"]
 
 [[query]]
 text = "mockumentary about primary school teachers"
 language = "en"
+type = "paraphrase"
 finds = ["staff-room"]
 
 [[query]]
 text = "sitcom where the teacher is new at a different weird school every episode"
 language = "en"
+type = "recollection"
 finds = ["supply"]
 
 [[query]]
 text = "kidnapping thriller where the babysitter is the suspect"
 language = "en"
+type = "recollection"
 finds = ["cradle"]
 
 [[query]]
 text = "mum searching for her missing teenager after a music festival in Hungary"
 language = "en"
+type = "paraphrase"
 finds = ["last-seen"]
 
 [[query]]
 text = "jeune femme à Vienne qui veut étudier la physique au XIXe siècle"
 language = "fr"
+type = "paraphrase"
 finds = ["the-lamplighters-daughter"]
 
 [[query]]
 text = "1950s period drama about an architect who wants cheap homes for ex-soldiers"
 language = "en"
+type = "paraphrase"
 finds = ["blueprint"]
 
 [[query]]
 text = "hotel horror anthology"
 language = "en"
+type = "short"
 finds = ["hush-hollow"]
 
 [[query]]
 text = "true crime where a boy who testified in a murder trial takes it back as a grown man"
 language = "en"
+type = "recollection"
 finds = ["witness-seven"]
 
 [[query]]
 text = "walruses and narwhals"
 language = "en"
+type = "short"
 finds = ["edge-of-ice"]
 
 [[query]]
 text = "auction house renovation"
 language = "en"
+type = "short"
 finds = ["square-one"]
 
 [[query]]
 text = "pet talent show"
 language = "en"
+type = "short"
 finds = ["best-in-town"]
 
 [[query]]
 text = "anime where a sword girl guards a boy who can hear the dead"
 language = "en"
+type = "recollection"
 finds = ["ashen-oath"]
 
 [[query]]
 text = "rainy cyberpunk cartoon about kids who scrap robot parts"
 language = "en"
+type = "paraphrase"
 finds = ["neon-salvage"]
 
 [[query]]
 text = "owl puppet science"
 language = "en"
+type = "short"
 finds = ["why-is-the-sky"]
 
 [[query]]
 text = "kids learning to sail on a loch in summer"
 language = "en"
+type = "paraphrase"
 finds = ["little-mariners"]
 
 [[query]]
 text = "gentle comedy about the people who grow vegetables on a city plot the council wants to sell"
 language = "en"
+type = "paraphrase"
 finds = ["the-allotment"]
 
 [[query]]
 text = "older woman who has taken in dozens of kids over the years cares for a boy who won't speak, while she's getting ill herself"
 language = "en"
+type = "long"
 finds = ["foster"]
 
 [[query]]
 text = "teenage hackers in the Baltics think they're playing a game but they're hitting hospitals"
 language = "en"
+type = "paraphrase"
 finds = ["lockstep"]
 
 [[query]]
 text = "nurses and doctors singing together between shifts"
 language = "en"
+type = "paraphrase"
 finds = ["night-choir"]
 
 [[query]]
 text = "songs that bombed and came back years later"
 language = "en"
+type = "paraphrase"
 finds = ["b-side"]
 
 [[query]]
 text = "supporters of a small football club, not the team"
 language = "en"
+type = "paraphrase"
 finds = ["away-end"]
 
 [[query]]
 text = "stage magician helps the police in Victorian London"
 language = "en"
+type = "paraphrase"
 finds = ["fogbound"]
 
 [[query]]
 text = "strangers turn up on a hill in Wales every year with no memories"
 language = "en"
+type = "paraphrase"
 finds = ["arrivals"]
 
 [[query]]
 text = "forbidden love between rival witch clans"
 language = "en"
+type = "paraphrase"
 finds = ["thornwick"]
 
 [[query]]
 text = "comedy series where a chef whose London restaurant failed moves to the seaside with his teenage daughter to run a campsite with leaky tents and an angry goat, terrible reviews everywhere"
 language = "en"
+type = "long"
 finds = ["canvas-and-co"]
 
 [[query]]
 text = "lorry driver on dangerous roads around the world"
 language = "en"
+type = "paraphrase"
 finds = ["long-haul"]
 
 [[query]]
 text = "musical where a girl wants to leave the travelling fair for acting school"
 language = "en"
+type = "recollection"
 finds = ["fairground"]
 
 [[query]]
 text = "American soldiers and a Korean family trapped in one house in winter 1950"
 language = "en"
+type = "paraphrase"
 finds = ["ridgeline"]
 
 [[query]]
 text = "kids movie, a boy and his grandmother fly over Europe in a garden hut to bring a stork home"
 language = "en"
+type = "recollection"
 finds = ["grans-flying-shed"]
 
 [[query]]
 text = "she hires an actor to pretend he's married to her at the reunion"
 language = "en"
+type = "paraphrase"
 finds = ["class-of-99"]
 
 [[query]]
 text = "Red Sea diving boat murder mystery"
 language = "en"
+type = "detail"
 finds = ["dive-log"]
 
 [[query]]
 text = "documentary about change ringing in village church towers in England"
 language = "en"
+type = "paraphrase"
 finds = ["bells"]
 
 [[query]]
 text = "random teacher chosen to speak for the human race"
 language = "en"
+type = "paraphrase"
 finds = ["ambassador"]
 
 [[query]]
 text = "romance that only happens on a plane"
 language = "en"
+type = "paraphrase"
 finds = ["two-window-seats"]
 
 [[query]]
 text = "cartoon about a dry desert plant that rolls around and wants to settle down"
 language = "en"
+type = "paraphrase"
 finds = ["tumbleweed"]
 
 [[query]]
 text = "family drama set at one big holiday dinner in Wisconsin where the grown-up kids find out mom and dad are getting rid of the farm and divorcing, every course another secret comes out, I think it was Christmas"
 language = "en"
+type = "long"
 finds = ["the-long-table"]
 
 [[query]]
 text = "war film about a teenage girl in Amsterdam whose family has a bakery, she hides fake ID papers inside the loaves when she delivers them, and a German officer starts buying from her every day"
 language = "en"
+type = "long"
 finds = ["daily-bread"]
 
 [[query]]
 text = "something cozy for a stormy evening"
 language = "en"
+type = "mood"
 finds = ["the-paper-cat", "purl-and-plain", "rainy-season", "shiokaze-cafe"]
 
 [[query]]
 text = "scary but not gory"
 language = "en"
+type = "short"
 finds = ["the-quiet-wing", "advent", "closedown", "saltglass"]
 
 [[query]]
 text = "feel-good animated film the whole family can watch on a Sunday afternoon"
 language = "en"
+type = "mood"
 finds = ["pip-and-the-great-hill", "crescendo", "unit-nine", "star-gatherer"]
 
 [[query]]
 text = "something calm to put on for a toddler"
 language = "en"
+type = "mood"
 finds = ["tidepool-pals", "pebble-point", "underoak", "farmyard-radio"]
 
 [[query]]
 text = "I want a good cry, something about losing someone"
 language = "en"
+type = "mood"
 finds = ["paper-boats", "saturdays", "tuesdays-coat", "inventory"]
 
 [[query]]
 text = "light romcom for date night"
 language = "en"
+type = "mood"
 finds = ["sauced", "two-window-seats", "overbooked", "late-harvest"]
 
 [[query]]
 text = "edge of my seat thriller where people are trapped somewhere and can't get out"
 language = "en"
+type = "mood"
 finds = ["chains-required", "apres", "slack-water", "the-guesthouse"]
 
 [[query]]
 text = "Christmas movies to watch with the family"
 language = "en"
+type = "mood"
 finds = ["tinsel", "gate-23", "holly-street"]
 
 [[query]]
 text = "relaxing nature documentary to fall asleep to"
 language = "en"
+type = "mood"
 finds = ["moonlit-shallows", "the-dam-builders", "long-song", "crossing-the-sand"]
 
 [[query]]
 text = "inspiring underdog sports story"
 language = "en"
+type = "short"
 finds = ["lane-six", "ninety-below", "stroke", "cote"]
 
 [[query]]
 text = "funny workplace comedy to binge"
 language = "en"
+type = "mood"
 finds = ["suite-4b", "room-keys", "services", "staff-room"]
 
 [[query]]
 text = "something about food to watch while I eat dinner"
 language = "en"
+type = "mood"
 finds = ["curbside", "rise-and-fall", "the-saffron-road", "rind"]
 
 [[query]]
 text = "creepy folk horror out in the countryside"
 language = "en"
+type = "mood"
 finds = ["wychwood", "barrow", "hollow-acre", "apiary"]
 
 [[query]]
 text = "true crime about frauds and swindlers"
 language = "en"
+type = "detail"
 finds = ["the-second-signature", "quick-pick", "pennies"]
 
 [[query]]
 text = "heartwarming dog movie"
 language = "en"
+type = "short"
 finds = ["long-way-to-hattie", "ninety-below", "woof-for-office"]
 
 [[query]]
 text = "slow-burn romantic costume drama"
 language = "en"
+type = "short"
 finds = ["yuki-tsubaki", "the-glasshouse-letters", "estate-a-camogli", "lady-harcourts-wager"]
 
 [[query]]
 text = "nostalgic summer coming-of-age"
 language = "en"
+type = "short"
 finds = ["cabin-seven", "two-scoops", "les-vendanges-de-lea", "bis-zum-nordkap"]
 
 [[query]]
 text = "musicals I can sing along to"
 language = "en"
+type = "mood"
 finds = ["suds", "blue-plate-special", "four-hours-to-rosslare", "sousaphone", "fairground"]
 
 [[query]]
 text = "claustrophobic stuff deep underwater"
 language = "en"
+type = "short"
 finds = ["below-the-convoy", "sump", "hadal"]
 
 [[query]]
 text = "stranded survival stories, waiting for a rescue that may never come"
 language = "en"
+type = "detail"
 finds = ["quiet-orbit", "station-kestrel", "day-thirty"]
 
 [[query]]
 text = "silly comedy about small-town politics"
 language = "en"
+type = "mood"
 finds = ["woof-for-office", "twin-towns"]
 
 [[query]]
 text = "uplifting music documentary"
 language = "en"
+type = "short"
 finds = ["still-loud", "harmony-seam", "third-mainland", "b-side"]
 
 [[query]]
 text = "witty British murder mystery with tea and village gossip"
 language = "en"
+type = "mood"
 finds = ["purl-and-plain", "seven-down", "mrs-abernethy-regrets"]
 
 [[query]]
 text = "gritty crime family saga to binge"
 language = "en"
+type = "mood"
 finds = ["the-stavrou-boats", "carta-straccia", "copper-pot", "het-zesde-facet"]
 
 [[query]]
 text = "action anime for teenagers"
 language = "en"
+type = "short"
 finds = ["hagane-no-yoake", "ashen-oath", "neon-salvage"]
 
 [[query]]
 text = "gentle slice of life anime"
 language = "en"
+type = "mood"
 finds = ["shiokaze-cafe", "parcel-star", "rainy-season"]
 
 [[query]]
 text = "mind-bending sci-fi about identity and memory"
 language = "en"
+type = "mood"
 finds = ["lattice", "secondhand-sunday", "second-skin"]
 
 [[query]]
 text = "uplifting films about people over seventy having adventures"
 language = "en"
+type = "mood"
 finds = ["late-departures", "velvet-rope-club", "sabbatical"]
 
 [[query]]
 text = "travel show that makes me want to go on holiday"
 language = "en"
+type = "mood"
 finds = ["sleepers", "curbside", "late-departures", "two-aboard"]
 
 [[query]]
 text = "wholesome low-stakes craft competition"
 language = "en"
+type = "short"
 finds = ["thrown", "plot-twist", "final-stitch", "rise-and-fall"]
 
 [[query]]
 text = "darkly funny"
 language = "en"
+type = "short"
 finds = ["rest-easy", "campfire-rules", "late-counter"]
 
 [[query]]
 text = "tense political conspiracy thriller"
 language = "en"
+type = "short"
 finds = ["the-ninth-draft", "precinct-zero", "la-voce-di-mezzo", "turbid"]
 
 [[query]]
 text = "for kids aged 8 to 12"
 language = "en"
+type = "mood"
 finds = ["halfpenny-lane", "squeeze", "night-keepers", "grans-flying-shed"]
 
 [[query]]
 text = "war drama that isn't about battles"
 language = "en"
+type = "mood"
 finds = ["the-lantern-ward", "the-cipher-house", "daily-bread", "the-frozen-road"]
 
 [[query]]
 text = "spooky stuff at sea"
 language = "en"
+type = "short"
 finds = ["last-sailing", "saltglass", "geomeun-mulgyeol"]
 
 [[query]]
 text = "chilly thriller set in deep snow"
 language = "en"
+type = "mood"
 finds = ["chains-required", "apres", "white-silence"]
 
 [[query]]
 text = "doctors and nurses show to binge"
 language = "en"
+type = "mood"
 finds = ["bay-three", "meltemi", "station-regenbogen", "zero-g-general"]
 
 [[query]]
 text = "creature feature for a fun Friday night"
 language = "en"
+type = "mood"
 finds = ["icebreak", "storm-drain", "geomeun-mulgyeol"]
 
 [[query]]
 text = "meeting aliens but not an action movie"
 language = "en"
+type = "mood"
 finds = ["overtone", "postage-due", "ambassador", "volunteer-crop"]
 
 [[query]]
 text = "after the collapse but somehow hopeful"
 language = "en"
+type = "mood"
 finds = ["high-water-mark", "cul-de-sac", "bloomless"]
 
 [[query]]
 text = "romance with a supernatural twist"
 language = "en"
+type = "detail"
 finds = ["powder-day", "thornwick"]
 
 [[query]]
 text = "history documentary where I learn something"
 language = "en"
+type = "mood"
 finds = ["cut-through", "pinch", "freewheel", "les-fous-volants", "os-ladroes-de-mapas"]
 
 [[query]]
 text = "family sitcom everyone can watch"
 language = "en"
+type = "mood"
 finds = ["bunk-beds", "open-till-late", "forty-acres-of-nothing", "spokes"]
 
 [[query]]
 text = "cowboys"
 language = "en"
+type = "short"
 finds = ["iron-ruth", "railhead", "dust-and-hoofbeats", "the-washhouse"]
 
 [[query]]
 text = "same day over and over"
 language = "en"
+type = "detail"
 finds = ["the-toast", "saint-agnes-ward-four", "powder-day"]
 
 [[query]]
 text = "waking up in someone else's body"
 language = "en"
+type = "detail"
 finds = ["turndown-service", "sit-stay", "twin-towns"]
 
 [[query]]
 text = "heist movies"
 language = "en"
+type = "short"
 finds = ["ballast", "pearl-street-account", "even-money", "velvet-rope-club"]
 
 [[query]]
 text = "espionage"
 language = "en"
+type = "short"
 finds = ["leitung-61", "pointe", "mrs-abernethy-regrets", "amuse-bouche"]
 
 [[query]]
 text = "bloodsuckers"
 language = "en"
+type = "short"
 finds = ["late-counter", "zamek-serov", "sophomore-year-forever"]
 
 [[query]]
 text = "trials and lawyers"
 language = "en"
+type = "short"
 finds = ["caseload", "voir-dire", "charcoal", "witness-seven"]
 
 [[query]]
 text = "animal documentaries for kids"
 language = "en"
+type = "short"
 finds = ["the-dam-builders", "kennel-days", "concrete-wilds"]
 
 [[query]]
 text = "quiet and contemplative, set in Japan"
 language = "en"
+type = "mood"
 finds = ["asa-no-tofu", "yuki-tsubaki", "dohyo-no-asa"]
 
 [[query]]
 text = "set during the 1940s war"
 language = "en"
+type = "detail"
 finds = ["below-the-convoy", "the-cipher-house", "tin-wings", "daily-bread"]
 
 [[query]]
 text = "wedding chaos comedy"
 language = "en"
+type = "short"
 finds = ["confetti-season", "seven-days-in-jaipur", "rehearsal-dinner", "plus-two", "the-toast"]
 
 [[query]]
 text = "moving stories about dedicated teachers"
 language = "en"
+type = "mood"
 finds = ["la-ultima-tiza", "shanliang-xuexiao", "harmony-seam"]
 
 [[query]]
 text = "binge-worthy sci-fi series"
 language = "en"
+type = "short"
 finds = ["the-hundredth-year", "hadal", "arrivals", "second-skin"]
 
 [[query]]
 text = "workers fighting back against the bosses"
 language = "en"
+type = "detail"
 finds = ["hardrock", "le-ragazze-del-terzo-turno", "assembly", "shift-change"]
 
 [[query]]
 text = "feel-good film about saving a family business"
 language = "en"
+type = "mood"
 finds = ["sunday-loaves", "the-back-room", "twice-nightly", "coin-op"]
 
 [[query]]
 text = "war movie where the crew are trapped underwater on the bottom of the ocean with ships hunting them, and they're running out of oxygen and start fighting each other, it might have been the Pacific"
 language = "en"
+type = "long"
 finds = ["below-the-convoy"]
 
 [[query]]
 text = "I saw a casino robbery film once where the trick was the owners were twins and you never see them together, set somewhere in Asia, maybe Singapore? an older guy gets his team back together"
 language = "en"
+type = "long"
 finds = ["even-money"]
 
 [[query]]
 text = "comedy about old folks from a care home stealing a painting from a big museum in Spain, one lady says it belonged to her family, I think it was Italian? and they use their walkers to hide things"
 language = "en"
+type = "long"
 finds = ["velvet-rope-club"]
 
 [[query]]
 text = "romcom where the same day keeps repeating but at a ski resort, the instructor is grumpy and some tourist keeps falling on her on the easy slope, I'm sure it was set in Canada"
 language = "en"
+type = "long"
 finds = ["powder-day"]
 
 [[query]]
 text = "a banker type goes back home to sell his grandad's dusty bookshop in Scotland, but finds out the place was secretly paying for adults to learn to read, I think it was Glasgow"
 language = "en"
+type = "long"
 finds = ["the-back-room"]
 
 [[query]]
 text = "western about a woman tracking the gang who torched her farm, a teenage boy who used to ride with outlaws helps her, set in Montana maybe, very bleak"
 language = "en"
+type = "long"
 finds = ["iron-ruth"]
 
 [[query]]
 text = "there's a film about a guy who ends up running a laundromat in New York after his divorce and all the regulars tell him their problems, and someone wants to buy the building, I think it's Brooklyn"
 language = "en"
+type = "long"
 finds = ["coin-op"]
 
 [[query]]
 text = "British film about two sisters who hate each other getting their late dad's old picture house by the sea, and a supermarket wants to buy it, I think it was in Devon?"
 language = "en"
+type = "long"
 finds = ["twice-nightly"]
 
 [[query]]
 text = "medical show but in orbit, a space station hospital where they operate on miners and tourists with no gravity, and the crew can't go home after work, I remember a smuggler patient"
 language = "en"
+type = "long"
 finds = ["zero-g-general"]
 
 [[query]]
 text = "movie about an Alaskan girl with a team of misfit sled dogs and a husky who can barely see, racing the huge race her mom died before finishing, I think her dad was against it"
 language = "en"
+type = "long"
 finds = ["ninety-below"]
 
 [[query]]
 text = "the show where the grumpy restaurant expert rescues failing family places, not the baking one"
 language = "en"
+type = "recollection"
 finds = ["last-orders"]
 
 [[query]]
 text = "lighthouse horror, not the kids' show"
 language = "en"
+type = "recollection"
 finds = ["saltglass"]
 
 [[query]]
 text = "the choir film with children from a mining town, not the hospital one"
 language = "en"
+type = "recollection"
 finds = ["harmony-seam"]
 
 [[query]]
 text = "detective show where the inspector gets around by boat in an Italian city that floods every winter"
 language = "en"
+type = "recollection"
 finds = ["acqua-alta"]
 
 [[query]]
 text = "cooking show that's outdoors on a campfire, not a competition and not in restaurants"
 language = "en"
+type = "recollection"
 finds = ["embers-and-iron"]
 
 [[query]]
 text = "detective on a remote Scottish island, not the Venice one"
 language = "en"
+type = "recollection"
 finds = ["machair"]
 
 [[query]]
 text = "horror where a family moves to a farm and the neighbours warn them about the old well, and their little kid starts talking to something down there, I think it was Kansas"
 language = "en"
+type = "long"
 finds = ["hollow-acre"]
 
 [[query]]
 text = "grand-mère boulangère qui risque de perdre sa boutique à Baltimore"
 language = "fr"
+type = "paraphrase"
 finds = ["sunday-loaves"]
 
 [[query]]
 text = "films où la même journée se répète en boucle"
 language = "fr"
+type = "detail"
 finds = ["saint-agnes-ward-four", "the-toast", "powder-day"]
 
 [[query]]
 text = "un garçon se lie d'amitié avec une créature géante et timide dans la forêt"
 language = "fr"
+type = "paraphrase"
 finds = ["moss"]
 
 [[query]]
 text = "Filme über einen Raubüberfall"
 language = "de"
+type = "short"
 finds = ["velvet-rope-club", "even-money", "ballast", "pearl-street-account"]
 
 [[query]]
 text = "Biber Dokumentation"
 language = "de"
+type = "short"
 finds = ["the-dam-builders"]
 
 [[query]]
 text = "Komödie über einen Buchhalter, der nicht schwimmen kann und auf einer winzigen Insel festsitzt"
 language = "de"
+type = "paraphrase"
 finds = ["ten-metres"]
 
 [[query]]
 text = "dibujos tranquilos para niños muy pequeños"
 language = "es"
+type = "mood"
 finds = ["tidepool-pals", "pebble-point", "underoak", "farmyard-radio"]
 
 [[query]]
 text = "leopardo de las nieves"
 language = "es"
+type = "short"
 finds = ["ghost-of-the-ridge"]
 
 [[query]]
 text = "serie horror in un collegio gallese con un corridoio murato"
 language = "it"
+type = "paraphrase"
 finds = ["the-quiet-wing"]
 
 [[query]]
 text = "gara di pasticceria tra dilettanti in un fienile"
 language = "it"
+type = "paraphrase"
 finds = ["rise-and-fall"]
 
 [[query]]
 text = "submarino escondido no fundo do mar durante a Segunda Guerra"
 language = "pt"
+type = "detail"
 finds = ["below-the-convoy"]
 
 [[query]]
 text = "programas sobre animais de estimação"
 language = "pt"
+type = "detail"
 finds = ["kennel-days", "best-in-town"]
 
 [[query]]
 text = "mergulhadora chinesa que vira sereia num aquário"
 language = "pt"
+type = "paraphrase"
 finds = ["weightless"]
 
 [[query]]
 text = "films over het redden van een familiebedrijf"
 language = "nl"
+type = "detail"
 finds = ["sunday-loaves", "the-back-room", "twice-nightly", "coin-op"]
 
 [[query]]
 text = "tekenfilmserie over een hond die mysteries oplost"
 language = "nl"
+type = "paraphrase"
 finds = ["biscuit-investigates"]
 
 [[query]]
 text = "東南アジアの屋台を巡る料理番組"
 language = "ja"
+type = "paraphrase"
 finds = ["curbside"]
 
 [[query]]
 text = "コンサートホールの床下に住むネズミのオーケストラ"
 language = "ja"
+type = "paraphrase"
 finds = ["crescendo"]
 
 [[query]]
 text = "2차 세계대전 암호 해독 드라마"
 language = "ko"
+type = "short"
 finds = ["the-cipher-house"]
 
 [[query]]
 text = "서부극"
 language = "ko"
+type = "short"
 finds = ["iron-ruth", "railhead", "dust-and-hoofbeats", "the-washhouse"]
 
 [[query]]
 text = "등대 공포 영화"
 language = "ko"
+type = "short"
 finds = ["saltglass"]
 
 [[query]]
 text = "关于机器人的温情电影"
 language = "zh"
+type = "mood"
 finds = ["unit-nine", "repossession", "paperwork"]
 
 [[query]]
 text = "中世纪小镇的人们停不下来跳舞"
 language = "zh"
+type = "paraphrase"
 finds = ["the-jig"]
 
 [[query]]
 text = "أفلام وثائقية هادئة عن الطبيعة"
 language = "ar"
+type = "mood"
 finds = ["the-dam-builders", "moonlit-shallows", "crossing-the-sand"]
 
 [[query]]
 text = "válečné filmy o obyčejných lidech"
 language = "cs"
+type = "detail"
 finds = ["the-lantern-ward", "the-frozen-road", "ridgeline"]
 
 [[query]]
 text = "cesta zmrzlinářským autem přes australskou poušť"
 language = "cs"
+type = "paraphrase"
 finds = ["soft-serve"]

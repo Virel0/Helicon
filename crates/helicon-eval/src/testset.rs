@@ -28,6 +28,9 @@ pub struct Title {
     pub id: String,
     /// A film or a series.
     pub kind: String,
+    /// The group of near-identical titles it belongs to, if any: titles a vague memory could
+    /// mix up, such as four heist films that differ in one detail.
+    pub cluster: Option<String>,
     /// Its name.
     pub name: String,
     /// The language of its name and description.
@@ -44,8 +47,54 @@ pub struct Query {
     pub text: String,
     /// The language it's typed in.
     pub language: String,
+    /// How it's phrased.
+    #[serde(rename = "type")]
+    pub kind: QueryType,
     /// The titles a good search ranks first.
     pub finds: Vec<String>,
+}
+
+/// How a search phrase is phrased.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum QueryType {
+    /// A half-remembered plot, told loosely: "that movie where the grandma…".
+    Recollection,
+    /// The premise in other words.
+    Paraphrase,
+    /// One plot detail, setting or period: "submarine during a war".
+    Detail,
+    /// A feeling or an occasion rather than a plot: "something cozy for a rainy night".
+    Mood,
+    /// One to four words.
+    Short,
+    /// Twenty words or more, rambling, often with a wrong detail.
+    Long,
+}
+
+impl QueryType {
+    /// Every type.
+    #[cfg(test)]
+    pub const ALL: [Self; 6] = [
+        Self::Recollection,
+        Self::Paraphrase,
+        Self::Detail,
+        Self::Mood,
+        Self::Short,
+        Self::Long,
+    ];
+
+    /// Its name in reports.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Recollection => "recollection",
+            Self::Paraphrase => "paraphrase",
+            Self::Detail => "detail",
+            Self::Mood => "mood",
+            Self::Short => "short",
+            Self::Long => "long",
+        }
+    }
 }
 
 /// The test set, checked: ids unique, every query finding titles that exist.
@@ -58,6 +107,16 @@ pub fn load() -> Result<TestSet, String> {
         }
         if !matches!(title.kind.as_str(), "film" | "series") {
             return Err(format!("test set: {} is a {:?}", title.id, title.kind));
+        }
+    }
+    for cluster in set.titles.iter().filter_map(|t| t.cluster.as_deref()) {
+        let size = set
+            .titles
+            .iter()
+            .filter(|t| t.cluster.as_deref() == Some(cluster))
+            .count();
+        if size < 2 {
+            return Err(format!("test set: the cluster {cluster} has one title"));
         }
     }
     for query in &set.queries {
@@ -81,5 +140,11 @@ mod tests {
         let set = super::load().unwrap();
         assert!(set.titles.len() >= 250, "{}", set.titles.len());
         assert!(set.queries.len() >= 300, "{}", set.queries.len());
+        for kind in super::QueryType::ALL {
+            let n = set.queries.iter().filter(|q| q.kind == kind).count();
+            assert!(n >= 20, "only {n} {} queries", kind.name());
+        }
+        let clustered = set.titles.iter().filter(|t| t.cluster.is_some()).count();
+        assert!(clustered >= 100, "only {clustered} titles in clusters");
     }
 }
