@@ -3297,7 +3297,10 @@ dependencies = [
  "candle-nn",
  "candle-transformers",
  "helicon-models",
+ "serde",
  "serde_json",
+ "tokenizers",
+ "toml",
 ]
 
 [[package]]
