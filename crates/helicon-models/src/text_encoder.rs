@@ -15,7 +15,8 @@ use burn::module::Module;
 use burn::nn::{Embedding, EmbeddingConfig, LayerNorm, LayerNormConfig, Linear, LinearConfig};
 use burn::tensor::activation::{gelu, softmax};
 use burn::tensor::{Bytes, DType, Device, Int, Tensor, TensorData};
-use burn_store::{BurnpackStore, FloatCastAdapter, ModuleSnapshot};
+use burn_store::burn_pack::Tensor as PackTensor;
+use burn_store::{BurnpackStore, FloatCastAdapter, ModuleAdapter, ModuleContext, ModuleSnapshot};
 
 use crate::Error;
 
@@ -154,8 +155,9 @@ impl TextEncoderConfig {
         }
     }
 
-    /// A model of this shape with the weights in `burnpack`, a file Helicon published. Every
-    /// weight is read as 32-bit floats, whatever precision the file stores.
+    /// A model of this shape with the weights in `burnpack`, a file Helicon published. A token
+    /// table stored at 16-bit precision, as published files store it, is held at 16-bit;
+    /// every other weight is held at 32-bit.
     ///
     /// # Errors
     ///
@@ -164,7 +166,7 @@ impl TextEncoderConfig {
     pub fn load(&self, burnpack: Vec<u8>, device: &Device) -> Result<TextEncoder, Error> {
         let mut model = self.init(device);
         let mut store = BurnpackStore::from_bytes(Some(Bytes::from_bytes_vec(burnpack)))
-            .with_from_adapter(FloatCastAdapter::to(DType::F32));
+            .with_from_adapter(Precisions);
         let applied = model
             .load_from(&mut store)
             .map_err(|e| Error::Weights(e.to_string()))?;
@@ -172,6 +174,28 @@ impl TextEncoderConfig {
             return Err(Error::Weights(applied.to_string()));
         }
         Ok(model)
+    }
+}
+
+/// The token table: nine tenths of a text encoder's weights, only ever looked up, never
+/// multiplied. Held at the 16-bit precision it is published in rather than widened, it takes
+/// half the memory and gives exactly the vectors the file holds.
+const TOKEN_TABLE: &str = "embeddings.word.weight";
+
+/// Keeps a 16-bit token table as it is and reads every other weight as 32-bit floats.
+#[derive(Clone)]
+struct Precisions;
+
+impl ModuleAdapter for Precisions {
+    fn adapt(&self, tensor: PackTensor, ctx: ModuleContext<'_>) -> PackTensor {
+        if tensor.name == TOKEN_TABLE && tensor.dtype == DType::F16 {
+            return tensor;
+        }
+        FloatCastAdapter::to(DType::F32).adapt(tensor, ctx)
+    }
+
+    fn clone_box(&self) -> Box<dyn ModuleAdapter> {
+        Box::new(self.clone())
     }
 }
 
@@ -248,7 +272,9 @@ impl TextEncoder {
         let types = Tensor::<2, Int>::zeros([batch, tokens], &ids.device());
         let e = &self.embeddings;
         let mut x = e.norm.forward(
-            e.word.forward(ids) + e.position.forward(positions) + e.token_type.forward(types),
+            e.word.forward(ids).cast(DType::F32)
+                + e.position.forward(positions)
+                + e.token_type.forward(types),
         );
         // Padding is left out of attention: a large negative score before the softmax.
         let blocked = mask

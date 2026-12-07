@@ -27,9 +27,9 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `models.toml` | Every published model: its file, size, tier, checksum, licence and source |
 | `crates/helicon-manifest` | Reads `models.toml` and checks it against the rules |
 | `crates/helicon-checks` | Checks on this repository: decision records and the manifest |
-| `crates/helicon-models` | The models, in Burn, and their tokenizers: given bytes and text, they give vectors back |
+| `crates/helicon-models` | The models, in Burn, and a compact SentencePiece tokenizer: given bytes and text, they give vectors back |
 | `crates/helicon-convert` | Turns a publisher's weights into the file Helicon publishes |
-| `crates/helicon-eval` | Checks a converted model against the publisher's reference implementation, and scores and times encoders on the test set in its `data` folder |
+| `crates/helicon-eval` | Checks a converted model and the tokenizer against the publishers' reference implementations, and scores and times encoders on the test set in its `data` folder |
 
 Crates for training come later.
 

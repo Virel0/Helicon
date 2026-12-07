@@ -150,3 +150,30 @@ fn weights_of_another_shape_or_no_weights_are_refused() {
             .is_err()
     );
 }
+
+#[test]
+fn a_16_bit_token_table_stays_16_bit_and_gives_the_same_vectors() {
+    let device = Device::flex();
+    let config = tiny(Positions::Roberta, Pooling::Cls);
+    let model = config.init(&device);
+    // Saved as the converter saves: every weight at 16-bit.
+    let mut store =
+        BurnpackStore::from_bytes(None).with_to_adapter(FloatCastAdapter::to(DType::F16));
+    model.save_into(&mut store).unwrap();
+    let bytes = store.get_bytes().unwrap().to_vec();
+    let loaded = config.load(bytes.clone(), &device).unwrap();
+    assert_eq!(loaded.embeddings.word.weight.val().dtype(), DType::F16);
+    assert_eq!(loaded.embeddings.position.weight.val().dtype(), DType::F32);
+    // Widening the whole file to 32-bit gives the same vectors: holding the table at 16-bit
+    // loses nothing the file had.
+    let mut wide = config.init(&device);
+    let mut file = BurnpackStore::from_bytes(Some(Bytes::from_bytes_vec(bytes)))
+        .with_from_adapter(FloatCastAdapter::to(DType::F32));
+    wide.load_from(&mut file).unwrap();
+    let texts = [vec![0, 5, 6, 2], vec![0, 7, 8, 9, 3, 2]];
+    let (a, b) = (
+        loaded.encode(&texts, &device).unwrap(),
+        wide.encode(&texts, &device).unwrap(),
+    );
+    assert!(a.iter().zip(&b).all(|(x, y)| close(x, y)));
+}
