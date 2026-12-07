@@ -1,0 +1,5 @@
+Decision: Training data is written by an open-weights teacher model run on the same machine: Qwen3-30B-A3B-Instruct-2507 (Apache-2.0), at a pinned revision. It invents titles, their descriptions and the searches that should find them; the prompts give it no examples. Before training, everything named or typed as a test title or search is, and everything the text encoder finds close to one (cosine 0.9 or more for a description, 0.95 or more for a search), is dropped. Helicon's code writes the requests and reads the answers as files; posting them to the teacher happens outside it, on `127.0.0.1`.
+
+Why: The terms of hosted assistants commonly forbid training other models on their output, while an Apache-2.0 model's output carries no such condition, and a teacher on the same machine sends nothing out. Writing everything through the teacher keeps the test set the only text written by hand, and screening against it keeps the scores after training a measure of search rather than of memory. Files keep Helicon free of network code (`no-network.md`).
+
+Date: 2026-12-07
