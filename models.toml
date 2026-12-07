@@ -1,0 +1,5 @@
+# Every model Helicon publishes, read by Melete to know which file each model is, what it
+# weighs and the checksum it must have. The format and its rules are in
+# crates/helicon-manifest/src/lib.rs; `cargo test` checks this file against them.
+#
+# No model is published yet.
