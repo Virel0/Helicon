@@ -1,0 +1,276 @@
+//! `models.toml`: every model Helicon publishes, read and checked. Melete reads it to know which
+//! file each model is, what it may weigh and the checksum it must have, so a file is never
+//! loaded unless it is the one Helicon released.
+//!
+//! Each model is a `[[model]]` table:
+//!
+//! ```toml
+//! [[model]]
+//! name = "text-encoder"
+//! version = 1
+//! tier = 1
+//! task = "Text into vectors, for search by description and titles like one"
+//! file = "text-encoder-1.mpk"
+//! sha256 = "<the published file's SHA-256, 64 lowercase hex digits>"
+//! bytes = 31457280
+//! licence = "MIT"
+//!
+//! [model.source]
+//! name = "The published model it's made from"
+//! url = "https://example.org/model"
+//! licence = "MIT"
+//! sha256 = "<the source weights' SHA-256>"
+//! attribution = "Copyright (c) its authors"
+//! ```
+//!
+//! A model with a `source` is made from published weights and is published under their
+//! licence, with their attribution. A model without one is trained by Helicon itself and is
+//! published under Apache-2.0. Either way the licence must be one of [`PERMISSIVE`].
+
+use std::collections::HashSet;
+use std::fmt;
+
+use serde::Deserialize;
+
+/// The licences a model's weights may have: permissive only, so whoever runs Melete or an app
+/// takes on no terms the rest of Melete doesn't put on them.
+pub const PERMISSIVE: [&str; 8] = [
+    "Apache-2.0",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "CC0-1.0",
+    "CC-BY-3.0",
+    "CC-BY-4.0",
+];
+
+/// The licence of the weights Helicon trains itself.
+pub const OWN_LICENCE: &str = "Apache-2.0";
+
+/// Every model Helicon publishes.
+#[derive(Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Manifest {
+    /// The models, in the order the file lists them.
+    #[serde(default, rename = "model")]
+    pub models: Vec<Model>,
+}
+
+/// One published model.
+#[derive(Debug, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Model {
+    /// Its name: lower-case letters, digits and hyphens, starting with a letter.
+    pub name: String,
+    /// Its version, from 1, raised whenever its file changes.
+    pub version: u32,
+    /// The hardware it needs: 1 runs on any CPU, 2 wants a GPU.
+    pub tier: u8,
+    /// What it does, in one line.
+    pub task: String,
+    /// The published file's name: `<name>-<version>.<extension>`.
+    pub file: String,
+    /// The published file's SHA-256, in lower-case hex.
+    pub sha256: String,
+    /// The published file's size in bytes.
+    pub bytes: u64,
+    /// The published file's licence, an SPDX identifier from [`PERMISSIVE`].
+    pub licence: String,
+    /// The published weights it's made from; none when Helicon trained it.
+    pub source: Option<Source>,
+}
+
+/// The published weights a model is made from.
+#[derive(Debug, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Source {
+    /// What the source model is called.
+    pub name: String,
+    /// Where its weights were published, over https.
+    pub url: String,
+    /// Their licence, an SPDX identifier from [`PERMISSIVE`].
+    pub licence: String,
+    /// The SHA-256 of the weights the model was made from, in lower-case hex.
+    pub sha256: String,
+    /// The copyright notice that ships beside the file; needed for every licence but CC0.
+    pub attribution: Option<String>,
+}
+
+/// Something wrong with one model's entry.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Problem {
+    /// The model's name as the entry gives it.
+    pub model: String,
+    /// What's wrong.
+    pub what: String,
+}
+
+impl fmt::Display for Problem {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}: {}", self.model, self.what)
+    }
+}
+
+/// Why a manifest can't be used.
+#[derive(Debug)]
+pub enum Error {
+    /// It isn't TOML of the manifest's shape.
+    Unreadable(toml::de::Error),
+    /// It reads, but entries break the rules.
+    Problems(Vec<Problem>),
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Error::Unreadable(err) => write!(f, "models.toml can't be read: {err}"),
+            Error::Problems(problems) => {
+                write!(f, "models.toml breaks its rules:")?;
+                for problem in problems {
+                    write!(f, "\n  {problem}")?;
+                }
+                Ok(())
+            }
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+/// Reads a manifest and checks every entry.
+///
+/// # Errors
+///
+/// When the text isn't a manifest, or any entry breaks the rules: then none of it is used.
+pub fn read(text: &str) -> Result<Manifest, Error> {
+    let manifest: Manifest = toml::from_str(text).map_err(Error::Unreadable)?;
+    let problems = check(&manifest);
+    if problems.is_empty() {
+        Ok(manifest)
+    } else {
+        Err(Error::Problems(problems))
+    }
+}
+
+/// Everything wrong with a manifest's entries, in the order they're listed.
+pub fn check(manifest: &Manifest) -> Vec<Problem> {
+    let mut problems = Vec::new();
+    let mut names = HashSet::new();
+    for model in &manifest.models {
+        let mut wrong = |what: String| {
+            problems.push(Problem {
+                model: model.name.clone(),
+                what,
+            });
+        };
+        if !names.insert(model.name.as_str()) {
+            wrong("is listed twice".to_owned());
+        }
+        for what in model_problems(model) {
+            wrong(what);
+        }
+    }
+    problems
+}
+
+/// What's wrong with one entry, besides being listed twice.
+fn model_problems(model: &Model) -> Vec<String> {
+    let mut wrong = Vec::new();
+    if !is_name(&model.name) {
+        wrong.push("its name must be lower-case letters, digits and hyphens".to_owned());
+    }
+    if model.version == 0 {
+        wrong.push("its version starts at 1".to_owned());
+    }
+    if !matches!(model.tier, 1 | 2) {
+        wrong.push(format!("its tier is {}, not 1 or 2", model.tier));
+    }
+    if model.task.trim().is_empty() || model.task.contains('\n') {
+        wrong.push("its task must be one line".to_owned());
+    }
+    if !is_file_of(&model.file, &model.name, model.version) {
+        wrong.push(format!(
+            "its file must be named {}-{}.<extension>",
+            model.name, model.version
+        ));
+    }
+    if !is_sha256(&model.sha256) {
+        wrong.push("its sha256 must be 64 lower-case hex digits".to_owned());
+    }
+    if model.bytes == 0 {
+        wrong.push("its size can't be 0 bytes".to_owned());
+    }
+    if !PERMISSIVE.contains(&model.licence.as_str()) {
+        wrong.push(format!("its licence {:?} isn't permissive", model.licence));
+    }
+    match &model.source {
+        None if model.licence != OWN_LICENCE => wrong.push(format!(
+            "a model Helicon trains is published under {OWN_LICENCE}"
+        )),
+        None => {}
+        Some(source) => wrong.extend(source_problems(source, &model.licence)),
+    }
+    wrong
+}
+
+/// What's wrong with a model's source, published under `licence`.
+fn source_problems(source: &Source, licence: &str) -> Vec<String> {
+    let mut wrong = Vec::new();
+    if source.name.trim().is_empty() {
+        wrong.push("its source needs a name".to_owned());
+    }
+    if !source.url.starts_with("https://") {
+        wrong.push("its source's address must be https".to_owned());
+    }
+    if !PERMISSIVE.contains(&source.licence.as_str()) {
+        wrong.push(format!(
+            "its source's licence {:?} isn't permissive",
+            source.licence
+        ));
+    }
+    if source.licence != licence {
+        wrong.push(format!(
+            "it's published under {licence:?}, but its source is {:?}",
+            source.licence
+        ));
+    }
+    if !is_sha256(&source.sha256) {
+        wrong.push("its source's sha256 must be 64 lower-case hex digits".to_owned());
+    }
+    let attributed = source
+        .attribution
+        .as_deref()
+        .is_some_and(|a| !a.trim().is_empty());
+    if source.licence != "CC0-1.0" && !attributed {
+        wrong.push(format!(
+            "its source's licence {:?} needs an attribution",
+            source.licence
+        ));
+    }
+    wrong
+}
+
+/// Whether `name` is lower-case letters, digits and single hyphens, starting with a letter.
+fn is_name(name: &str) -> bool {
+    name.starts_with(|c: char| c.is_ascii_lowercase())
+        && !name.ends_with('-')
+        && !name.contains("--")
+        && name
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+}
+
+/// Whether `file` is `<name>-<version>.<extension>`, with a plain extension.
+fn is_file_of(file: &str, name: &str, version: u32) -> bool {
+    file.strip_prefix(&format!("{name}-{version}."))
+        .is_some_and(|ext| !ext.is_empty() && ext.chars().all(|c| c.is_ascii_alphanumeric()))
+}
+
+/// Whether `digest` is a SHA-256 in lower-case hex.
+fn is_sha256(digest: &str) -> bool {
+    digest.len() == 64 && digest.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f'))
+}
+
+#[cfg(test)]
+mod tests;

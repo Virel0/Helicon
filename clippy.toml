@@ -1,0 +1,9 @@
+# Functions longer than this fail the build: split them into named steps.
+too-many-lines-threshold = 100
+
+# Tests may stop at the first surprise; the code they test may not (see Cargo.toml).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-print-in-tests = true

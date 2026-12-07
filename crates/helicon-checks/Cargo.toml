@@ -1,0 +1,15 @@
+[package]
+name = "helicon-checks"
+description = "Checks on Helicon's repository itself: its decisions and its models.toml."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+helicon-manifest = { path = "../helicon-manifest" }
+
+[lints]
+workspace = true

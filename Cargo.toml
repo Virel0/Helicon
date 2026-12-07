@@ -1,0 +1,35 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/Virel0/Helicon"
+publish = false
+
+# Every crate takes these with `[lints] workspace = true`. A model file or a manifest may be
+# damaged or hostile, so nothing may panic on one: no unwrap, expect, panic or unchecked
+# indexing outside tests (clippy.toml allows them in tests). Helicon's code makes no network
+# requests and doesn't log: the app using it fetches the files and decides what to show.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+too_many_lines = "deny"
+
+[workspace.dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+toml = { version = "=1.2.3", default-features = false, features = ["parse", "serde", "std"] }

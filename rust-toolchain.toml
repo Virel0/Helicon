@@ -1,0 +1,5 @@
+# The same Rust as Melete and Pieria, raised together.
+[toolchain]
+channel = "1.99"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

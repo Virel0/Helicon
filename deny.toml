@@ -1,0 +1,64 @@
+# cargo-deny's checks, run by CI (`cargo deny check`).
+
+[graph]
+all-features = true
+
+# Known vulnerabilities fail the build; RustSec's advisory database is fetched from GitHub.
+[advisories]
+version = 2
+yanked = "deny"
+
+# Only licences that let anyone use, change and ship the code freely, with no conditions on
+# Helicon's own licence. Copyleft licences, MPL-2.0 included, are refused.
+[licenses]
+version = 2
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "0BSD",
+    "CC0-1.0",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.93
+# The list is the policy, so a licence nobody uses yet is fine.
+unused-allowed-license = "allow"
+
+# Helicon's own crates are GPL-3.0-or-later and never published.
+[licenses.private]
+ignore = true
+
+# Helicon makes no network requests: the app fetches the files (docs/decisions/no-network.md).
+# These crates would let a dependency open connections or speak HTTP or TLS, so none may enter
+# the build.
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+# Helicon's own crates depend on each other by path, never published, so that isn't a wildcard.
+allow-wildcard-paths = true
+deny = [
+    { crate = "reqwest", reason = "HTTP client: Helicon has no network code" },
+    { crate = "hyper", reason = "HTTP: Helicon has no network code" },
+    { crate = "h2", reason = "HTTP/2: Helicon has no network code" },
+    { crate = "h3", reason = "HTTP/3: Helicon has no network code" },
+    { crate = "ureq", reason = "HTTP client: Helicon has no network code" },
+    { crate = "curl", reason = "HTTP client: Helicon has no network code" },
+    { crate = "isahc", reason = "HTTP client: Helicon has no network code" },
+    { crate = "attohttpc", reason = "HTTP client: Helicon has no network code" },
+    { crate = "quinn", reason = "QUIC: Helicon has no network code" },
+    { crate = "tungstenite", reason = "WebSocket: Helicon has no network code" },
+    { crate = "rustls", reason = "TLS: Helicon has no network code" },
+    { crate = "native-tls", reason = "TLS: Helicon has no network code" },
+    { crate = "openssl", reason = "TLS: Helicon has no network code" },
+    { crate = "openssl-sys", reason = "TLS: Helicon has no network code" },
+]
+
+# Crates come from crates.io only.
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
