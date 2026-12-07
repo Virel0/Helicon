@@ -1,0 +1,19 @@
+[package]
+name = "helicon-convert"
+description = "Turns a published model's weights into the file Helicon publishes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+burn = { workspace = true, features = ["flex"] }
+burn-store = { workspace = true, features = ["safetensors"] }
+helicon-models = { path = "../helicon-models" }
+serde_json.workspace = true
+sha2.workspace = true
+
+[lints]
+workspace = true
