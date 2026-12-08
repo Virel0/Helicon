@@ -4699,3 +4699,1221 @@ text = "cesta zmrzlinářským autem přes australskou poušť"
 language = "cs"
 type = "paraphrase"
 finds = ["soft-serve"]
+
+[[query]]
+text = "cozy village whodunit to unwind with on a Sunday"
+language = "en"
+type = "mood"
+finds = ["purl-and-plain", "the-paper-cat", "die-kurdirektorin"]
+
+[[query]]
+text = "série policière douillette dans un petit village, pour se détendre"
+language = "fr"
+type = "mood"
+finds = ["purl-and-plain", "the-paper-cat", "die-kurdirektorin"]
+
+[[query]]
+text = "feel-good school underdog movie for teenagers"
+language = "en"
+type = "mood"
+finds = ["understudies", "lane-six", "rebuttal", "sousaphone"]
+
+[[query]]
+text = "comedy series about a family running a small business together"
+language = "en"
+type = "mood"
+finds = ["open-till-late", "rest-easy", "canvas-and-co", "forty-acres-of-nothing"]
+
+[[query]]
+text = "calm ocean documentary to drift off to"
+language = "en"
+type = "mood"
+finds = ["moonlit-shallows", "long-song"]
+
+[[query]]
+text = "stylish spy film with a touch of glamour"
+language = "en"
+type = "mood"
+finds = ["pointe", "amuse-bouche"]
+
+[[query]]
+text = "rugged historical adventure series from over a thousand years ago"
+language = "en"
+type = "mood"
+finds = ["whale-road", "limes"]
+
+[[query]]
+text = "breezy romcom on a tropical island so I feel like I'm on holiday"
+language = "en"
+type = "mood"
+finds = ["overbooked", "paradise-population-two", "little-compass"]
+
+[[query]]
+text = "commedia romantica leggera su un'isola tropicale"
+language = "it"
+type = "mood"
+finds = ["overbooked", "paradise-population-two", "little-compass"]
+
+[[query]]
+text = "a fun caper where a crew pulls off one big job"
+language = "en"
+type = "mood"
+finds = ["ballast", "pearl-street-account", "even-money", "velvet-rope-club"]
+
+[[query]]
+text = "film di colpi ingegnosi da guardare con gli amici"
+language = "it"
+type = "mood"
+finds = ["ballast", "pearl-street-account", "even-money", "velvet-rope-club"]
+
+[[query]]
+text = "food TV to have on in the background while I cook"
+language = "en"
+type = "mood"
+finds = ["rise-and-fall", "curbside", "last-orders", "embers-and-iron"]
+
+[[query]]
+text = "料理が出てくる番組が見たい"
+language = "ja"
+type = "mood"
+finds = ["rise-and-fall", "curbside", "last-orders", "embers-and-iron", "dianxin-shifu"]
+
+[[query]]
+text = "eerie ghost story out on the water"
+language = "en"
+type = "mood"
+finds = ["saltglass", "last-sailing", "laag-water"]
+
+[[query]]
+text = "Gruselgeschichte auf dem Wasser"
+language = "de"
+type = "mood"
+finds = ["saltglass", "last-sailing", "laag-water"]
+
+[[query]]
+text = "dog films for animal lovers"
+language = "en"
+type = "mood"
+finds = ["long-way-to-hattie", "ninety-below", "woof-for-office", "sit-stay"]
+
+[[query]]
+text = "Hundefilm für einen gemütlichen Familienabend"
+language = "de"
+type = "mood"
+finds = ["long-way-to-hattie", "ninety-below", "woof-for-office", "sit-stay"]
+
+[[query]]
+text = "moving Second World War story about ordinary people's courage"
+language = "en"
+type = "mood"
+finds = ["below-the-convoy", "the-cipher-house", "tin-wings", "daily-bread"]
+
+[[query]]
+text = "une histoire de guerre émouvante mais sans scènes de bataille"
+language = "fr"
+type = "mood"
+finds = ["the-lantern-ward", "the-cipher-house", "daily-bread", "the-frozen-road"]
+
+[[query]]
+text = "grounded sci-fi about everyday life far out in space"
+language = "en"
+type = "mood"
+finds = ["quiet-orbit", "the-hundredth-year", "zero-g-general", "hardrock", "dry-moon", "parcel-star"]
+
+[[query]]
+text = "dusty frontier drama for a lazy Sunday afternoon"
+language = "en"
+type = "mood"
+finds = ["iron-ruth", "railhead", "dust-and-hoofbeats", "the-washhouse", "dry-moon"]
+
+[[query]]
+text = "playful time-loop movie for a light night in"
+language = "en"
+type = "mood"
+finds = ["the-toast", "powder-day"]
+
+[[query]]
+text = "película reconfortante sobre salvar el negocio de los abuelos"
+language = "es"
+type = "mood"
+finds = ["sunday-loaves", "the-back-room"]
+
+[[query]]
+text = "atmospheric European detective series with a strong sense of place"
+language = "en"
+type = "mood"
+finds = ["acqua-alta", "machair", "ruas-de-nevoeiro", "bouchon", "les-mains-propres"]
+
+[[query]]
+text = "série policial europeia cheia de atmosfera"
+language = "pt"
+type = "mood"
+finds = ["acqua-alta", "machair", "ruas-de-nevoeiro", "bouchon", "les-mains-propres"]
+
+[[query]]
+text = "music documentary that makes me nostalgic for the old days"
+language = "en"
+type = "mood"
+finds = ["la-cave-aux-merles", "still-loud", "b-side"]
+
+[[query]]
+text = "inspiring sports documentary about everyday people"
+language = "en"
+type = "mood"
+finds = ["the-muddy-eleven", "two-hundred-fifty", "opening-theory", "dohyo-no-asa", "away-end"]
+
+[[query]]
+text = "평범한 사람들이 나오는 감동적인 스포츠 다큐"
+language = "ko"
+type = "mood"
+finds = ["the-muddy-eleven", "two-hundred-fifty", "opening-theory", "dohyo-no-asa", "away-end"]
+
+[[query]]
+text = "true crime series to binge on a rainy weekend"
+language = "en"
+type = "mood"
+finds = ["the-second-signature", "trailhead", "witness-seven"]
+
+[[query]]
+text = "true crime documentary that's more fascinating than grim"
+language = "en"
+type = "mood"
+finds = ["the-second-signature", "quick-pick", "pennies"]
+
+[[query]]
+text = "enemies to lovers romcom"
+language = "en"
+type = "mood"
+finds = ["sauced", "paradise-population-two", "little-compass", "late-harvest", "lady-harcourts-wager"]
+
+[[query]]
+text = "comedia romántica de rivales que acaban enamorándose"
+language = "es"
+type = "mood"
+finds = ["sauced", "paradise-population-two", "little-compass", "late-harvest", "lady-harcourts-wager"]
+
+[[query]]
+text = "strangely calm epidemic story, more mystery than gore"
+language = "en"
+type = "mood"
+finds = ["the-jig", "lullaby-bay"]
+
+[[query]]
+text = "animated film about an outsider who proves everyone wrong"
+language = "en"
+type = "mood"
+finds = ["pip-and-the-great-hill", "unit-nine", "crescendo", "flap"]
+
+[[query]]
+text = "enchanting fantasy about magic and old secrets, not too dark"
+language = "en"
+type = "mood"
+finds = ["the-inkwright", "silent-crown", "umbra", "the-locked-stacks"]
+
+[[query]]
+text = "gripping legal drama to sink my teeth into"
+language = "en"
+type = "mood"
+finds = ["caseload", "voir-dire", "charcoal", "witness-seven", "paperwork"]
+
+[[query]]
+text = "spannend rechtbankdrama"
+language = "nl"
+type = "mood"
+finds = ["caseload", "voir-dire", "charcoal", "witness-seven", "paperwork"]
+
+[[query]]
+text = "ruhige Arztserie auf dem Land"
+language = "de"
+type = "mood"
+finds = ["meltemi", "paddock-rounds", "doktorka-z-hor"]
+
+[[query]]
+text = "vampire stories that don't take themselves too seriously"
+language = "en"
+type = "mood"
+finds = ["late-counter", "sophomore-year-forever"]
+
+[[query]]
+text = "paranoid political thriller where nobody can be trusted"
+language = "en"
+type = "mood"
+finds = ["the-ninth-draft", "turbid", "precinct-zero", "la-voce-di-mezzo"]
+
+[[query]]
+text = "thoughtful robot story about what makes us human"
+language = "en"
+type = "mood"
+finds = ["paperwork", "assembly", "repossession", "unit-nine"]
+
+[[query]]
+text = "인간다움에 대해 생각하게 하는 로봇 이야기"
+language = "ko"
+type = "mood"
+finds = ["paperwork", "assembly", "repossession", "unit-nine"]
+
+[[query]]
+text = "しっとりした時代物の恋愛ドラマ"
+language = "ja"
+type = "mood"
+finds = ["yuki-tsubaki", "estate-a-camogli", "lady-harcourts-wager", "the-glasshouse-letters"]
+
+[[query]]
+text = "nostalgische zomerfilm over opgroeien"
+language = "nl"
+type = "mood"
+finds = ["cabin-seven", "two-scoops", "les-vendanges-de-lea", "bis-zum-nordkap"]
+
+[[query]]
+text = "무서운 괴물 영화 보고 싶어"
+language = "ko"
+type = "mood"
+finds = ["icebreak", "storm-drain", "geomeun-mulgyeol"]
+
+[[query]]
+text = "fun spy story with an unlikely secret agent"
+language = "en"
+type = "mood"
+finds = ["mrs-abernethy-regrets", "amuse-bouche", "pointe"]
+
+[[query]]
+text = "survival story that's funny rather than grim"
+language = "en"
+type = "mood"
+finds = ["ten-metres", "station-kestrel"]
+
+[[query]]
+text = "animated space adventure series for older kids"
+language = "en"
+type = "mood"
+finds = ["hagane-no-yoake", "parcel-star", "cloudhaven"]
+
+[[query]]
+text = "宇宙が舞台のアニメが見たい"
+language = "ja"
+type = "mood"
+finds = ["hagane-no-yoake", "parcel-star", "cloudhaven"]
+
+[[query]]
+text = "horror where nature itself turns against you"
+language = "en"
+type = "mood"
+finds = ["wychwood", "apiary", "sump"]
+
+[[query]]
+text = "gritty sports drama about a last shot at glory"
+language = "en"
+type = "mood"
+finds = ["glass-jaw", "cote", "stroke", "eunban-wiui-gyeoul"]
+
+[[query]]
+text = "bittersweet road movie"
+language = "en"
+type = "mood"
+finds = ["glovebox", "kilometro-cero", "bis-zum-nordkap", "pilgrims"]
+
+[[query]]
+text = "una película de carretera agridulce"
+language = "es"
+type = "mood"
+finds = ["glovebox", "kilometro-cero", "bis-zum-nordkap", "pilgrims"]
+
+[[query]]
+text = "أفلام عن رحلات طويلة بالسيارة"
+language = "ar"
+type = "mood"
+finds = ["glovebox", "kilometro-cero", "soft-serve", "bis-zum-nordkap"]
+
+[[query]]
+text = "low-key superpower stories about ordinary people"
+language = "en"
+type = "mood"
+finds = ["lukewarm", "parallax", "overcurrent"]
+
+[[query]]
+text = "funny Christmas movie"
+language = "en"
+type = "mood"
+finds = ["tinsel", "gate-23"]
+
+[[query]]
+text = "slow food documentary that makes me hungry"
+language = "en"
+type = "mood"
+finds = ["the-saffron-road", "rind", "single-origin"]
+
+[[query]]
+text = "documentario sul cibo da gustare con calma"
+language = "it"
+type = "mood"
+finds = ["the-saffron-road", "rind", "single-origin"]
+
+[[query]]
+text = "sitcom about messy twenty-somethings sharing a flat"
+language = "en"
+type = "mood"
+finds = ["box-room", "night-bus"]
+
+[[query]]
+text = "moody near-future sci-fi with a noir feel"
+language = "en"
+type = "mood"
+finds = ["decibel", "second-skin", "secondhand-sunday"]
+
+[[query]]
+text = "comforting story about a little neighbourhood shop in East Asia"
+language = "en"
+type = "mood"
+finds = ["bul-kyeojin-gage", "asa-no-tofu", "dianxin-shifu", "shiokaze-cafe"]
+
+[[query]]
+text = "东亚小店里的温馨故事"
+language = "zh"
+type = "mood"
+finds = ["bul-kyeojin-gage", "asa-no-tofu", "dianxin-shifu", "shiokaze-cafe"]
+
+[[query]]
+text = "quirky European small-town comedy"
+language = "en"
+type = "mood"
+finds = ["zapfenstreich", "il-campanile-storto", "arroz-con-rencor", "o-herdeiro-do-mar", "twin-towns"]
+
+[[query]]
+text = "pohodová komedie z malého evropského městečka"
+language = "cs"
+type = "mood"
+finds = ["zapfenstreich", "il-campanile-storto", "arroz-con-rencor", "o-herdeiro-do-mar", "twin-towns"]
+
+[[query]]
+text = "heartwarming film about an old man finding a reason to live again"
+language = "en"
+type = "mood"
+finds = ["asa-no-tofu", "kettle", "sabbatical"]
+
+[[query]]
+text = "tense noir crime film in a harbour city at night"
+language = "en"
+type = "mood"
+finds = ["ferryman", "deep-freeze"]
+
+[[query]]
+text = "nail-biting thriller about a desperate search for a missing child"
+language = "en"
+type = "mood"
+finds = ["last-seen", "cradle"]
+
+[[query]]
+text = "chilling nineteenth-century period horror"
+language = "en"
+type = "mood"
+finds = ["zamek-serov", "advent"]
+
+[[query]]
+text = "bittersweet drama about the last days of a workplace"
+language = "en"
+type = "mood"
+finds = ["shift-change", "copy-desk", "asa-no-tofu"]
+
+[[query]]
+text = "satisfying before-and-after restoration show"
+language = "en"
+type = "mood"
+finds = ["square-one", "sanded-down"]
+
+[[query]]
+text = "funny sitcom about teachers"
+language = "en"
+type = "mood"
+finds = ["staff-room", "supply"]
+
+[[query]]
+text = "dessin animé tout doux pour les tout-petits"
+language = "fr"
+type = "mood"
+finds = ["tidepool-pals", "pebble-point", "underoak", "farmyard-radio", "biscuit-investigates"]
+
+[[query]]
+text = "uplifting story about a choir"
+language = "en"
+type = "mood"
+finds = ["night-choir", "harmony-seam"]
+
+[[query]]
+text = "historical drama about women or outsiders defying the powerful"
+language = "en"
+type = "mood"
+finds = ["hibr-al-qahira", "qinghua-ji", "le-ragazze-del-terzo-turno", "the-lamplighters-daughter"]
+
+[[query]]
+text = "feel-good TV about pets and the people who love them"
+language = "en"
+type = "mood"
+finds = ["kennel-days", "best-in-town"]
+
+[[query]]
+text = "inspiring story about a brilliant girl nobody takes seriously"
+language = "en"
+type = "mood"
+finds = ["the-lamplighters-daughter", "opening-theory"]
+
+[[query]]
+text = "blue-collar sci-fi about workers on a frontier world"
+language = "en"
+type = "mood"
+finds = ["hardrock", "dry-moon"]
+
+[[query]]
+text = "family saga about a trade handed down for generations"
+language = "en"
+type = "mood"
+finds = ["fathom-bay", "copper-pot", "the-stavrou-boats", "carta-straccia", "het-zesde-facet"]
+
+[[query]]
+text = "something for people who love sailing"
+language = "en"
+type = "mood"
+finds = ["whale-road", "little-mariners", "two-aboard"]
+
+[[query]]
+text = "forbidden romance series"
+language = "en"
+type = "mood"
+finds = ["thornwick", "the-glasshouse-letters"]
+
+[[query]]
+text = "gentle film about strangers whose lives cross by chance"
+language = "en"
+type = "mood"
+finds = ["eleven-minutes-past", "two-window-seats", "paper-boats", "plus-two"]
+
+[[query]]
+text = "comedy about chaotic shared living"
+language = "en"
+type = "mood"
+finds = ["box-room", "night-bus", "halls", "bunk-beds"]
+
+[[query]]
+text = "space heist"
+language = "en"
+type = "short"
+finds = ["ballast"]
+
+[[query]]
+text = "prohibition bank heist"
+language = "en"
+type = "short"
+finds = ["pearl-street-account"]
+
+[[query]]
+text = "casino twins con"
+language = "en"
+type = "short"
+finds = ["even-money"]
+
+[[query]]
+text = "pensioner art theft"
+language = "en"
+type = "short"
+finds = ["velvet-rope-club"]
+
+[[query]]
+text = "street food scooter show"
+language = "en"
+type = "short"
+finds = ["curbside"]
+
+[[query]]
+text = "failing restaurant rescue"
+language = "en"
+type = "short"
+finds = ["last-orders"]
+
+[[query]]
+text = "campfire cooking hikes"
+language = "en"
+type = "short"
+finds = ["embers-and-iron"]
+
+[[query]]
+text = "boarding school ghosts"
+language = "en"
+type = "short"
+finds = ["the-quiet-wing"]
+
+[[query]]
+text = "haunted well"
+language = "en"
+type = "short"
+finds = ["hollow-acre"]
+
+[[query]]
+text = "ghost ferry"
+language = "en"
+type = "short"
+finds = ["last-sailing"]
+
+[[query]]
+text = "lost sheepdog journey"
+language = "en"
+type = "short"
+finds = ["long-way-to-hattie"]
+
+[[query]]
+text = "sled dog race"
+language = "en"
+type = "short"
+finds = ["ninety-below"]
+
+[[query]]
+text = "dog runs for mayor"
+language = "en"
+type = "short"
+finds = ["woof-for-office"]
+
+[[query]]
+text = "WWI nurses"
+language = "en"
+type = "short"
+finds = ["the-lantern-ward"]
+
+[[query]]
+text = "wartime codebreakers"
+language = "en"
+type = "short"
+finds = ["the-cipher-house"]
+
+[[query]]
+text = "stranded on icy moon"
+language = "en"
+type = "short"
+finds = ["quiet-orbit"]
+
+[[query]]
+text = "asteroid miners strike"
+language = "en"
+type = "short"
+finds = ["hardrock"]
+
+[[query]]
+text = "railroad town sheriff"
+language = "en"
+type = "short"
+finds = ["railhead"]
+
+[[query]]
+text = "orphans cattle drive"
+language = "en"
+type = "short"
+finds = ["dust-and-hoofbeats"]
+
+[[query]]
+text = "wedding time loop"
+language = "en"
+type = "short"
+finds = ["the-toast"]
+
+[[query]]
+text = "surgeon time loop"
+language = "en"
+type = "short"
+finds = ["saint-agnes-ward-four"]
+
+[[query]]
+text = "ski resort time loop"
+language = "en"
+type = "short"
+finds = ["powder-day"]
+
+[[query]]
+text = "grandma's bakery"
+language = "en"
+type = "short"
+finds = ["sunday-loaves"]
+
+[[query]]
+text = "laundromat dad"
+language = "en"
+type = "short"
+finds = ["coin-op"]
+
+[[query]]
+text = "Hebrides detective"
+language = "en"
+type = "short"
+finds = ["machair"]
+
+[[query]]
+text = "chef détective à Lyon"
+language = "fr"
+type = "short"
+finds = ["bouchon"]
+
+[[query]]
+text = "coral reef at night"
+language = "en"
+type = "short"
+finds = ["moonlit-shallows"]
+
+[[query]]
+text = "club de jazz parisien"
+language = "fr"
+type = "short"
+finds = ["la-cave-aux-merles"]
+
+[[query]]
+text = "punk band reunion"
+language = "en"
+type = "short"
+finds = ["still-loud"]
+
+[[query]]
+text = "Welsh children's choir"
+language = "en"
+type = "short"
+finds = ["harmony-seam"]
+
+[[query]]
+text = "chess prodigy documentary"
+language = "en"
+type = "short"
+finds = ["opening-theory"]
+
+[[query]]
+text = "相撲部屋のドキュメンタリー"
+language = "ja"
+type = "short"
+finds = ["dohyo-no-asa"]
+
+[[query]]
+text = "missing hiker cold case"
+language = "en"
+type = "short"
+finds = ["trailhead"]
+
+[[query]]
+text = "embezzling bank teller"
+language = "en"
+type = "short"
+finds = ["pennies"]
+
+[[query]]
+text = "local radio sitcom"
+language = "en"
+type = "short"
+finds = ["low-frequency"]
+
+[[query]]
+text = "airport hotel sitcom"
+language = "en"
+type = "short"
+finds = ["room-keys"]
+
+[[query]]
+text = "quarry lake swimmer"
+language = "en"
+type = "short"
+finds = ["lane-six"]
+
+[[query]]
+text = "mapmaker and pilot romance"
+language = "en"
+type = "short"
+finds = ["little-compass"]
+
+[[query]]
+text = "hospital en cuarentena"
+language = "es"
+type = "short"
+finds = ["planta-cerrada"]
+
+[[query]]
+text = "gardening robot"
+language = "en"
+type = "short"
+finds = ["unit-nine"]
+
+[[query]]
+text = "mouse orchestra"
+language = "en"
+type = "short"
+finds = ["crescendo"]
+
+[[query]]
+text = "magic maps"
+language = "en"
+type = "short"
+finds = ["the-inkwright"]
+
+[[query]]
+text = "night train travel"
+language = "en"
+type = "short"
+finds = ["sleepers"]
+
+[[query]]
+text = "hostel wedstrijd"
+language = "nl"
+type = "short"
+finds = ["het-hostel"]
+
+[[query]]
+text = "juror investigates"
+language = "en"
+type = "short"
+finds = ["voir-dire"]
+
+[[query]]
+text = "Kinderklinik Serie"
+language = "de"
+type = "short"
+finds = ["station-regenbogen"]
+
+[[query]]
+text = "night shift ER"
+language = "en"
+type = "short"
+finds = ["bay-three"]
+
+[[query]]
+text = "crevasse rescue brothers"
+language = "en"
+type = "short"
+finds = ["white-silence"]
+
+[[query]]
+text = "avalanche chalet murder"
+language = "en"
+type = "short"
+finds = ["apres"]
+
+[[query]]
+text = "upír na zámku"
+language = "cs"
+type = "short"
+finds = ["zamek-serov"]
+
+[[query]]
+text = "thriller dell'interprete"
+language = "it"
+type = "short"
+finds = ["la-voce-di-mezzo"]
+
+[[query]]
+text = "robot helps farm"
+language = "en"
+type = "short"
+finds = ["repossession"]
+
+[[query]]
+text = "android citizenship"
+language = "en"
+type = "short"
+finds = ["paperwork"]
+
+[[query]]
+text = "宿場町の恋"
+language = "ja"
+type = "short"
+finds = ["yuki-tsubaki"]
+
+[[query]]
+text = "mit Opa im Wohnmobil"
+language = "de"
+type = "short"
+finds = ["bis-zum-nordkap"]
+
+[[query]]
+text = "laundromat musical"
+language = "en"
+type = "short"
+finds = ["suds"]
+
+[[query]]
+text = "sewer monster"
+language = "en"
+type = "short"
+finds = ["storm-drain"]
+
+[[query]]
+text = "해녀 바다 괴물"
+language = "ko"
+type = "short"
+finds = ["geomeun-mulgyeol"]
+
+[[query]]
+text = "friendly forest giant"
+language = "en"
+type = "short"
+finds = ["moss"]
+
+[[query]]
+text = "景德镇女瓷匠"
+language = "zh"
+type = "short"
+finds = ["qinghua-ji"]
+
+[[query]]
+text = "escola de samba infantil"
+language = "pt"
+type = "short"
+finds = ["passo-a-passo"]
+
+[[query]]
+text = "there's this show where two guys go hiking in the mountains and cook a whole dinner over a fire at the end with just one pan and stuff they find, I think they were brothers or maybe just mates"
+language = "en"
+type = "long"
+finds = ["embers-and-iron"]
+
+[[query]]
+text = "reality show where a grumpy old restaurant guy goes to family diners that are about to go under and fixes the menu and yells at everyone, I want to say it was Italian places mostly"
+language = "en"
+type = "long"
+finds = ["last-orders"]
+
+[[query]]
+text = "a film about a woman who goes to work on a tiny island off Norway or Iceland and the lighthouse keeps turning itself on, and she reads the old keeper's diary and realises he might still be there"
+language = "en"
+type = "long"
+finds = ["saltglass"]
+
+[[query]]
+text = "my son watches this cartoon about a little scruffy dog who solves mysteries in the neighbourhood like stolen pies, there's a scared cat and a girl with a notebook, I think there's a parrot too"
+language = "en"
+type = "long"
+finds = ["biscuit-investigates"]
+
+[[query]]
+text = "comedy where a town election is a tie between two people nobody likes so people start voting for the fire station dog instead, a basset hound I think, and it ends up on the national news"
+language = "en"
+type = "long"
+finds = ["woof-for-office"]
+
+[[query]]
+text = "film about volunteer nurses in the First World War working at a hospital near the front lines, three of them from different parts of England, lots of shelling and fighting with the army officers"
+language = "en"
+type = "long"
+finds = ["the-lantern-ward"]
+
+[[query]]
+text = "war movie about young pilots on a tiny island in the Pacific who fly little seaplanes to rescue airmen who crashed in the sea, and the radio girl falls in love with one, maybe 1944?"
+language = "en"
+type = "long"
+finds = ["tin-wings"]
+
+[[query]]
+text = "sci-fi survival film, a scientist is stuck alone on a frozen moon for most of a year after a storm wrecks her base, she grows food and talks to a robot that doesn't work, kind of like a female version of that Mars movie"
+language = "en"
+type = "long"
+finds = ["quiet-orbit"]
+
+[[query]]
+text = "series on a huge colony spaceship that has been flying for like a hundred years and the people on it don't even agree where they're going anymore, then they find out the records were faked and a farmer starts a rebellion"
+language = "en"
+type = "long"
+finds = ["the-hundredth-year"]
+
+[[query]]
+text = "movie about miners on an asteroid who go on strike after somebody dies and the company hides it, and the leader is an old grandmother, I remember she was really tough and food was running out"
+language = "en"
+type = "long"
+finds = ["hardrock"]
+
+[[query]]
+text = "western series about a sheriff in a wild town in Kansas or maybe Nebraska when the railway comes in, with gamblers and land grabbers and a railroad company trying to buy up the whole main street"
+language = "en"
+type = "long"
+finds = ["railhead"]
+
+[[query]]
+text = "old western where the cowboys quit on a rancher so he takes a bunch of orphan kids from a mission school on a huge cattle drive up north and teaches them to ride, I think it started in Texas"
+language = "en"
+type = "long"
+finds = ["dust-and-hoofbeats"]
+
+[[query]]
+text = "western mystery where a Chinese guy runs the laundry in a mining town and someone is poisoning the water and the town blames him but he's the one who figures it out, I think it was a silver mine in Nevada"
+language = "en"
+type = "long"
+finds = ["the-washhouse"]
+
+[[query]]
+text = "thriller where a doctor on night shift keeps reliving the same night every time somebody dies during her surgery and she works out that someone on her own team is killing them on purpose"
+language = "en"
+type = "long"
+finds = ["saint-agnes-ward-four"]
+
+[[query]]
+text = "film about an old lady's bakery on the corner in Baltimore or Philly and the building gets sold so her grandkids try to raise money over the summer to save it, very sweet"
+language = "en"
+type = "long"
+finds = ["sunday-loaves"]
+
+[[query]]
+text = "detective series set in Venice where the police guy gets around by water taxi and solves murders with glass blowers and gondola people while the city keeps flooding, he's very dry and sarcastic"
+language = "en"
+type = "long"
+finds = ["acqua-alta"]
+
+[[query]]
+text = "detective series where a cop from Glasgow gets sent to a tiny island in the Hebrides as a punishment and everybody there saw everything but nobody will talk to him, very windy and bleak"
+language = "en"
+type = "long"
+finds = ["machair"]
+
+[[query]]
+text = "série policial em Lisboa nos anos cinquenta, um inspetor viúvo que não confia no governo e a filha dele canta fado num bar cheio de informadores, acho que era em Alfama"
+language = "pt"
+type = "long"
+finds = ["ruas-de-nevoeiro"]
+
+[[query]]
+text = "nature documentary that follows a family of beavers for a whole year in Canada, building their dam and fixing it after the floods and then everything freezing in winter, really beautiful"
+language = "en"
+type = "long"
+finds = ["the-dam-builders"]
+
+[[query]]
+text = "documentary where a team spends two winters up in the Himalayas trying to film a snow leopard and her cubs on these crazy steep cliffs, I think it was in Ladakh or Nepal"
+language = "en"
+type = "long"
+finds = ["ghost-of-the-ridge"]
+
+[[query]]
+text = "film about an old punk band from Belfast getting back together thirty years after their last gig turned into a riot, one's a priest now, one's a plumber and one's a grandma, it was hilarious"
+language = "en"
+type = "long"
+finds = ["still-loud"]
+
+[[query]]
+text = "film about an old music teacher in a mining town in Wales who starts a kids' choir and takes them to a big competition and the whole town gets behind them, I cried at the end"
+language = "en"
+type = "long"
+finds = ["harmony-seam"]
+
+[[query]]
+text = "documentary about a little girl from a fishing village in India who learned chess on a broken phone and gets into the world youth championship, I think she was eleven"
+language = "en"
+type = "long"
+finds = ["opening-theory"]
+
+[[query]]
+text = "documentary about some IT guy who worked at the state lottery and fixed the machines so his friends and family kept winning, and a numbers person noticed they always bought tickets at the same gas stations"
+language = "en"
+type = "long"
+finds = ["quick-pick"]
+
+[[query]]
+text = "true crime series about a girl who disappeared on a hiking trail in Oregon twenty years ago and her little brother teams up with some internet detective to look into it again, and the police timeline doesn't work"
+language = "en"
+type = "long"
+finds = ["trailhead"]
+
+[[query]]
+text = "sitcom about a tiny radio station in Iowa with like eleven listeners and one microphone, and the owner sells the same ad slot to everybody in town so they all show up at once"
+language = "en"
+type = "long"
+finds = ["low-frequency"]
+
+[[query]]
+text = "comedy series set on the night shift at a crappy hotel by the airport, the receptionist studied philosophy and the security guard wants to be a magician, lots of stuck flight crews"
+language = "en"
+type = "long"
+finds = ["room-keys"]
+
+[[query]]
+text = "sitcom about three brothers and sisters who take over their parents' funeral home in Georgia, they mix up the ashes and there's a cheaper funeral home across the road stealing their customers"
+language = "en"
+type = "long"
+finds = ["rest-easy"]
+
+[[query]]
+text = "series about some misfit high school kids in Michigan who build a fighting robot out of junk from the car factory where their parents got laid off, and they go to the state competition"
+language = "en"
+type = "long"
+finds = ["line-eleven"]
+
+[[query]]
+text = "movie about a teenage swimmer from a little town with no pool so she trains in a freezing cold lake in an old quarry, and the school janitor coaches her because he used to be an Olympic swimmer"
+language = "en"
+type = "long"
+finds = ["lane-six"]
+
+[[query]]
+text = "film about a mouthy kid who's always in detention who gets put on the school debate team and finds out he's actually great at arguing, set in a small town in Texas I think"
+language = "en"
+type = "long"
+finds = ["rebuttal"]
+
+[[query]]
+text = "romcom where a strict tax inspector from Paris has to audit a messy family vineyard before the grape harvest and falls for the owner's son, I think it was in Bordeaux"
+language = "en"
+type = "long"
+finds = ["late-harvest"]
+
+[[query]]
+text = "historical film about a town in Germany in the 1500s where people start dancing in the street and can't stop until they drop, and a barber surgeon and a nun try to work out why"
+language = "en"
+type = "long"
+finds = ["the-jig"]
+
+[[query]]
+text = "film about a fishing village in Cornwall where everyone starts falling asleep standing up and won't wake up, and a scientist comes to investigate and the fishermen blame some weird fish they caught"
+language = "en"
+type = "long"
+finds = ["lullaby-bay"]
+
+[[query]]
+text = "animated movie about a baby dragon who sneezes bubbles instead of fire so the other dragons laugh at her and she goes on a quest with a grumpy hedgehog to find some magic fire"
+language = "en"
+type = "long"
+finds = ["pip-and-the-great-hill"]
+
+[[query]]
+text = "cartoon film about a big clumsy demolition robot that gets left behind in a destroyed city and finds a flower growing and decides to become a gardener instead, like that Pixar robot one but different"
+language = "en"
+type = "long"
+finds = ["unit-nine"]
+
+[[query]]
+text = "animated film about mice who live under a concert hall and play their own orchestra every night after the people go home, and the building is going to be knocked down so a little mouse violinist has to save it"
+language = "en"
+type = "long"
+finds = ["crescendo"]
+
+[[query]]
+text = "fantasy movie about a kingdom where music has been banned for a hundred years and a blacksmith's daughter finds a flute and plays a song that wakes up something under the castle"
+language = "en"
+type = "long"
+finds = ["silent-crown"]
+
+[[query]]
+text = "fantasy series about a young librarian in a city with canals and clockwork who looks after a secret vault of books that change the people who read them, and one goes missing"
+language = "en"
+type = "long"
+finds = ["the-locked-stacks"]
+
+[[query]]
+text = "travel series with four pensioners in their seventies who give up lawn bowls and go backpacking around Vietnam and Cambodia staying in hostels on a student budget, absolutely brilliant"
+language = "en"
+type = "long"
+finds = ["late-departures"]
+
+[[query]]
+text = "realityprogramma waarin tien vreemden samen een vervallen hostel in Lissabon of Porto moeten runnen en wie na een paar weken de meeste tevreden gasten heeft wint het hele gebouw"
+language = "nl"
+type = "long"
+finds = ["het-hostel"]
+
+[[query]]
+text = "thriller about a juror on a big murder trial in Philadelphia who starts secretly investigating the case herself at night, totally against the rules, because she thinks the guy is innocent"
+language = "en"
+type = "long"
+finds = ["voir-dire"]
+
+[[query]]
+text = "series about a surgeon from Athens who burns out and takes a job as the only doctor on a tiny Greek island, treating fishermen and tourists and even goats, and the locals don't trust her at first"
+language = "en"
+type = "long"
+finds = ["meltemi"]
+
+[[query]]
+text = "series about a young vet just out of uni who joins an old country practice in New Zealand, lots of sheep giving birth and alpacas and one crazy racehorse, I think it was the South Island"
+language = "en"
+type = "long"
+finds = ["paddock-rounds"]
+
+[[query]]
+text = "murder mystery where an avalanche traps a rich family and their staff in a fancy ski chalet in the Swiss Alps, then the grandfather is found dead and they all blame the ski instructor"
+language = "en"
+type = "long"
+finds = ["apres"]
+
+[[query]]
+text = "comedy series about a vampire who has lived for centuries and now runs an all-night pharmacy in Pittsburgh selling cough medicine to insomniacs while a health inspector keeps snooping around"
+language = "en"
+type = "long"
+finds = ["late-counter"]
+
+[[query]]
+text = "thriller about an engineer at a water company in the north of England who finds out they buried test results showing the reservoirs were poisoned, and she has to decide whether to blow the whistle"
+language = "en"
+type = "long"
+finds = ["turbid"]
+
+[[query]]
+text = "series set on election night where a young hacker who was hired to test the vote counting system realises somebody else already hacked it, and she has a few hours to prove it before the results"
+language = "en"
+type = "long"
+finds = ["precinct-zero"]
+
+[[query]]
+text = "film about a polite robot the bank sends to take back the machines on a struggling farm in Iowa, but a flood strands it there and it helps the farmer's granddaughter get the harvest in"
+language = "en"
+type = "long"
+finds = ["repossession"]
+
+[[query]]
+text = "series in a giant car factory where robots work next to the last human workers, and a mechanic notices the robots are leaving secret messages to each other and planning to go on strike"
+language = "en"
+type = "long"
+finds = ["assembly"]
+
+[[query]]
+text = "period romance in Bath in the 1800s where a bookish rich girl bets her brother she can get through the whole season of balls with no proposals, and then a rude botanist messes it all up"
+language = "en"
+type = "long"
+finds = ["lady-harcourts-wager"]
+
+[[query]]
+text = "coming of age film at a summer camp by a lake in Canada in the late eighties, a fourteen-year-old girl who never fit in makes friends with a nervous canoe teacher and the girl next door"
+language = "en"
+type = "long"
+finds = ["cabin-seven"]
+
+[[query]]
+text = "musical on a ferry crossing from Wales to Ireland in a storm with a hen party, a sad widower, a boy band on their last tour and the old captain all singing, it was so silly and fun"
+language = "en"
+type = "long"
+finds = ["four-hours-to-rosslare"]
+
+[[query]]
+text = "monster movie in Finland or Lapland where the ice melts on a lake and a fishing guide finds out the giant thing his grandpa always talked about is real and starving after winter"
+language = "en"
+type = "long"
+finds = ["icebreak"]
+
+[[query]]
+text = "horror film where workers in the tunnels under Montreal start disappearing after a flood and a sewer inspector and a biology student go down to find what's living there"
+language = "en"
+type = "long"
+finds = ["storm-drain"]
+
+[[query]]
+text = "Serie in Ost-Berlin 1961 über eine junge Technikerin, die für die Stasi Telefone im Westen abhört, aber heimlich für die Briten spioniert, und dann wird die Mauer gebaut"
+language = "de"
+type = "long"
+finds = ["leitung-61"]
+
+[[query]]
+text = "series about a Kentucky family that's been making moonshine for a hundred years and tries to go legal with a real distillery, but their old customers and a cousin in jail and a federal agent won't let them"
+language = "en"
+type = "long"
+finds = ["copper-pot"]
+
+[[query]]
+text = "film about people on one of those survival reality shows on an island in the Philippines who wake up and the TV crew has vanished with the boats and the phone is dead and nobody comes to get them"
+language = "en"
+type = "long"
+finds = ["day-thirty"]
+
+[[query]]
+text = "movie where a family's small plane makes an emergency landing in Svalbard and they have to survive the winter in an abandoned research station with a polar bear hanging around, they argue a lot"
+language = "en"
+type = "long"
+finds = ["station-kestrel"]
+
+[[query]]
+text = "人類が月に住んでいる未来のアニメで、整備士見習いの男の子が捨てられた巨大ロボットを動かしてしまって、地球と月の戦争に巻き込まれる話"
+language = "ja"
+type = "long"
+finds = ["hagane-no-yoake"]
