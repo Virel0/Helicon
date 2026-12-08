@@ -2,4 +2,4 @@ Decision: A model's weights are its `file` in `models.toml`; whatever else it ne
 
 Why: A text encoder is useless without the tokenizer it was trained with, and a server that checks the weights' checksum but not the tokenizer's could pair them wrongly. Apache-2.0 asks that redistributed weights carry a copy of the licence, any NOTICE the source has, and a statement that files were changed; listing each file with its checksum lets Melete verify all of them and show the attribution.
 
-Date: 2026-12-08
+Date: 2026-12-07
