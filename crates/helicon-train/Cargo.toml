@@ -1,0 +1,22 @@
+[package]
+name = "helicon-train"
+description = "Fine-tunes a text encoder on searches and the titles they should find."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+# Trains on a GPU through Vulkan.
+vulkan = ["burn/vulkan"]
+
+[dependencies]
+burn = { workspace = true, features = ["flex", "rayon", "simd", "autodiff", "optim"] }
+helicon-models = { path = "../helicon-models" }
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

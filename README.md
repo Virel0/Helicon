@@ -31,8 +31,7 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `crates/helicon-convert` | Turns a publisher's weights into the file Helicon publishes |
 | `crates/helicon-eval` | Checks a converted model and the tokenizer against the publishers' reference implementations, and scores and times encoders on the test set in its `data` folder |
 | `crates/helicon-teach` | Asks an open teacher model for invented training data, through files, and screens its answers against the test set |
-
-The crate that trains comes later.
+| `crates/helicon-train` | Fine-tunes a text encoder on that data, on the CPU or a GPU through Vulkan |
 
 ## Converting a published model
 
@@ -78,6 +77,17 @@ cd /path/to/work/titles && ls requests | xargs -P 16 -I{} sh -c 'test -s answers
 `collect` drops every invented title named as a test title is or described like one, and every
 search typed or phrased like a test search, so the test set still measures search after
 training. It reports what it dropped and how close what it kept comes.
+
+## Fine-tuning
+
+```sh
+helicon-train /path/to/train.json /path/to/encoder /path/to/out.bpk vulkan   # needs --features vulkan
+```
+
+The encoder folder holds `model.bpk` and `tokenizer.json`. One title in twenty is held back,
+and how well its searches find it is printed before training and after each round; the test
+set isn't read. To score the result, put `out.bpk` as `model.bpk` in a folder with the same
+`tokenizer.json` and run `helicon-eval score`.
 
 ## Licence
 

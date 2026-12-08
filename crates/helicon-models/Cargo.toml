@@ -23,7 +23,7 @@ serde_json.workspace = true
 spm_precompiled.workspace = true
 
 [dev-dependencies]
-burn = { workspace = true, features = ["flex", "rayon", "simd"] }
+burn = { workspace = true, features = ["flex", "rayon", "simd", "autodiff", "optim"] }
 
 [lints]
 workspace = true

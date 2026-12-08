@@ -177,3 +177,51 @@ fn a_16_bit_token_table_stays_16_bit_and_gives_the_same_vectors() {
     );
     assert!(a.iter().zip(&b).all(|(x, y)| close(x, y)));
 }
+
+#[test]
+fn a_saved_model_is_16_bit_and_the_same_bytes_every_time() {
+    let device = Device::flex();
+    let config = tiny(Positions::Roberta, Pooling::Cls);
+    let model = config.init(&device);
+    let folder = std::env::temp_dir().join(format!("helicon-save-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let (first, second) = (folder.join("a.bpk"), folder.join("b.bpk"));
+    model.save(&first).unwrap();
+    model.save(&second).unwrap();
+    let bytes = std::fs::read(&first).unwrap();
+    let again = std::fs::read(&second).unwrap();
+    std::fs::remove_dir_all(&folder).unwrap();
+    assert_eq!(bytes, again);
+    let loaded = config.load(bytes, &device).unwrap();
+    assert_eq!(loaded.embeddings.word.weight.val().dtype(), DType::F16);
+    let text = [vec![0, 5, 6, 2]];
+    let (a, b) = (
+        model.encode(&text, &device).unwrap(),
+        loaded.encode(&text, &device).unwrap(),
+    );
+    // 16-bit weights round a little.
+    assert!(a[0].iter().zip(&b[0]).all(|(x, y)| (x - y).abs() < 1e-2));
+}
+
+#[test]
+fn training_changes_the_layers_and_leaves_a_frozen_token_table() {
+    use burn::optim::{AdamWConfig, GradientsParams};
+    let device = Device::flex();
+    let model = tiny(Positions::Roberta, Pooling::Cls)
+        .init(&device)
+        .freeze_token_table()
+        .train();
+    assert!(model.forward_texts(&[], &device).is_none());
+    assert!(model.forward_texts(&[vec![]], &device).is_none());
+    let table = model.embeddings.word.weight.val().into_data();
+    let query = model.layers[0].query.weight.val().into_data();
+    let vectors = model
+        .forward_texts(&[vec![0, 5, 6, 2], vec![0, 7, 2]], &device)
+        .unwrap();
+    let loss = vectors.slice([0..2, 0..1]).sum();
+    let grads = GradientsParams::from_grads(loss.backward(), &model);
+    let mut optim = AdamWConfig::new().init();
+    let model = optim.step(1.0e-2, model, grads);
+    assert_eq!(model.embeddings.word.weight.val().into_data(), table);
+    assert_ne!(model.layers[0].query.weight.val().into_data(), query);
+}
