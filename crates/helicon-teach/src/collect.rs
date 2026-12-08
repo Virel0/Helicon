@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::exchange::Stage;
-use crate::prompts::SEARCHES;
+use crate::prompts::{ACROSS, SEARCHES};
 use crate::stages::{self, Invented};
 
 /// A title whose description is at least this close to a test title's is dropped, with its
@@ -92,8 +92,8 @@ pub struct Title {
 pub struct Search {
     /// The title's id.
     pub finds: String,
-    /// How it's phrased: one of the test set's types, or `other` for the one asked for in
-    /// another language.
+    /// How it's phrased: one of the test set's types, `other` for the one asked for in
+    /// another language with its own searches, or `across` for those asked for apart.
     #[serde(rename = "type")]
     pub kind: String,
     /// The language it's typed in.
@@ -192,7 +192,9 @@ pub struct Report {
 pub fn run(folder: &Path, test_set: &Path, encoder: &Path, out: &Path) -> Result<String, String> {
     let (invented, title_answers) = stages::invented(folder)?;
     let search_answers = Stage::new(folder, "searches").answers()?;
-    let (titles, searches) = candidates(&invented, &search_answers.usable);
+    let (titles, mut searches) = candidates(&invented, &search_answers.usable);
+    let across_answers = Stage::new(folder, "across").answers()?;
+    searches.extend(across_searches(&invented, &across_answers.usable));
     let test: TestSet = std::fs::read_to_string(test_set)
         .map_err(|e| format!("{}: {e}", test_set.display()))
         .and_then(|text| toml::from_str(&text).map_err(|e| e.to_string()))?;
@@ -228,9 +230,10 @@ pub fn run(folder: &Path, test_set: &Path, encoder: &Path, out: &Path) -> Result
     let json = serde_json::to_vec_pretty(&kept).map_err(|e| e.to_string())?;
     std::fs::write(out, json).map_err(|e| format!("{}: {e}", out.display()))?;
     Ok(format!(
-        "titles: {}\nsearches: {}\n{mood_rounds}\n{}\n{}\nkept {} titles, {} searches and {} moods",
+        "titles: {}\nsearches: {}\nacross: {}\n{mood_rounds}\n{}\n{}\nkept {} titles, {} searches and {} moods",
         stages::summary(&title_answers),
         stages::summary(&search_answers),
+        stages::summary(&across_answers),
         describe(&report),
         describe_moods(&mood_report),
         kept.titles.len(),
@@ -408,6 +411,35 @@ fn describe_moods(r: &MoodReport) -> String {
         buckets(&r.nearest),
         shown.join("\n"),
     )
+}
+
+/// Every search answered for a title in a language other than its own, in order, typed
+/// `across`.
+pub fn across_searches(
+    invented: &[Invented],
+    answers: &std::collections::BTreeMap<String, Value>,
+) -> Vec<Search> {
+    let mut searches = Vec::new();
+    for t in invented {
+        let Some(answer) = answers.get(&t.id) else {
+            continue;
+        };
+        let language = stages::across_language(t).code;
+        for (field, _, _) in ACROSS {
+            for text in stages::listed(answer, field) {
+                let Some(text) = text.as_str().map(str::trim).filter(|s| !s.is_empty()) else {
+                    continue;
+                };
+                searches.push(Search {
+                    finds: t.id.clone(),
+                    kind: "across".to_owned(),
+                    language: language.to_owned(),
+                    text: text.to_owned(),
+                });
+            }
+        }
+    }
+    searches
 }
 
 /// Every invented title, and every search answered for one, in order.
