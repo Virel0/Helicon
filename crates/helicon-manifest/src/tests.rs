@@ -165,3 +165,76 @@ fn unknown_fields_and_wrong_types_make_it_unreadable() {
     let negative = trained("Apache-2.0").replacen("bytes = 2048", "bytes = -1", 1);
     assert!(matches!(read(&negative), Err(Error::Unreadable(_))));
 }
+
+fn with_extras(extras: &str) -> String {
+    format!(
+        "{}{extras}",
+        made_from("Apache-2.0", Some("\"Its authors\""))
+    )
+}
+
+fn extra(file: &str, what: &str, digest: &str, bytes: u64) -> String {
+    format!(
+        "\n[[model.extra]]\nfile = {file:?}\nwhat = {what:?}\nsha256 = {digest:?}\nbytes = {bytes}\n"
+    )
+}
+
+#[test]
+fn files_beside_the_weights_are_read_and_checked_like_them() {
+    let tokenizer = extra("text-encoder-2-tokenizer.json", "Its tokenizer", DIGEST, 9);
+    let licence = extra("text-encoder-2-licence.txt", "Its licence", DIGEST, 11);
+    let text = with_extras(&format!("{tokenizer}{licence}"));
+    let manifest = read(&text).unwrap();
+    let files: Vec<&str> = manifest.models[0]
+        .extras
+        .iter()
+        .map(|e| e.file.as_str())
+        .collect();
+    assert_eq!(
+        files,
+        [
+            "text-encoder-2-tokenizer.json",
+            "text-encoder-2-licence.txt"
+        ]
+    );
+    // A model with none still reads, as before.
+    assert!(
+        read(&made_from("MIT", Some("\"Its authors\"")))
+            .unwrap()
+            .models[0]
+            .extras
+            .is_empty()
+    );
+}
+
+#[test]
+fn a_file_beside_the_weights_is_named_for_its_model_and_listed_once() {
+    for (file, why) in [
+        ("other-2-tokenizer.json", "another model's"),
+        ("text-encoder-1-tokenizer.json", "another version's"),
+        ("text-encoder-2.json", "no part"),
+        ("text-encoder-2-Tokenizer.json", "upper case"),
+        ("text-encoder-2-tokenizer.", "no extension"),
+        ("text-encoder-2-tokenizer.tar.gz", "not a plain extension"),
+    ] {
+        let found = problems(&with_extras(&extra(file, "Its tokenizer", DIGEST, 9)));
+        assert_eq!(found.len(), 1, "{why}: {found:?}");
+        assert!(found[0].contains("must be named"), "{why}: {found:?}");
+    }
+    let twice = extra("text-encoder-2-tokenizer.json", "Its tokenizer", DIGEST, 9);
+    let found = problems(&with_extras(&format!("{twice}{twice}")));
+    assert_eq!(
+        found,
+        ["text-encoder: its extra text-encoder-2-tokenizer.json is listed twice"]
+    );
+}
+
+#[test]
+fn a_file_beside_the_weights_has_a_digest_a_size_and_a_one_line_description() {
+    let file = "text-encoder-2-tokenizer.json";
+    let found = problems(&with_extras(&extra(file, "Its\ntokenizer", "ABC", 0)));
+    assert_eq!(found.len(), 3, "{found:?}");
+    assert!(found.iter().any(|p| p.contains("one line")));
+    assert!(found.iter().any(|p| p.contains("sha256")));
+    assert!(found.iter().any(|p| p.contains("0 bytes")));
+}
