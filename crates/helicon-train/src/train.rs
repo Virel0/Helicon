@@ -14,8 +14,9 @@ use crate::data::{self, Split};
 /// Searches in a batch: each one's other titles are what it learns not to find.
 pub const BATCH: usize = 64;
 
-/// Passes over the training searches.
-pub const ROUNDS: u64 = 2;
+/// Passes over the training searches: the held-back searches did best after three of two,
+/// three and two at half the learning rate.
+pub const ROUNDS: u64 = 3;
 
 /// The highest learning rate, reached after the warm-up: small, as the layers start out
 /// trained and should only be nudged.
