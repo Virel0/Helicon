@@ -11,6 +11,8 @@
 //! [`TextEncoderConfig::granite_107m_multilingual`] and
 //! [`TextEncoderConfig::e5_small_multilingual`].
 
+use std::path::Path;
+
 use burn::module::Module;
 use burn::nn::{Embedding, EmbeddingConfig, LayerNorm, LayerNormConfig, Linear, LinearConfig};
 use burn::tensor::activation::{gelu, softmax};
@@ -199,6 +201,22 @@ impl ModuleAdapter for Precisions {
     }
 }
 
+/// Leaves out each weight's parameter id. Burn draws them at random and only training needs
+/// them, so without them the same weights always save to the same bytes and checksum.
+#[derive(Clone)]
+struct NoParamIds;
+
+impl ModuleAdapter for NoParamIds {
+    fn adapt(&self, mut tensor: PackTensor, _ctx: ModuleContext<'_>) -> PackTensor {
+        tensor.param_id = None;
+        tensor
+    }
+
+    fn clone_box(&self) -> Box<dyn ModuleAdapter> {
+        Box::new(self.clone())
+    }
+}
+
 /// Token, position and type embeddings, summed and normalised.
 #[derive(Module, Debug)]
 pub struct Embeddings {
@@ -241,9 +259,24 @@ impl TextEncoder {
     /// When the vectors can't be read back from the device.
     pub fn encode(&self, texts: &[Vec<u32>], device: &Device) -> Result<Vec<Vec<f32>>, Error> {
         let batch = texts.len();
+        let Some(vectors) = self.forward_texts(texts, device) else {
+            return Ok(vec![Vec::new(); batch]);
+        };
+        let width = vectors.dims()[1];
+        let values = vectors
+            .into_data()
+            .try_to_vec::<f32>()
+            .map_err(|e| Error::Output(format!("{e:?}")))?;
+        Ok(values.chunks(width).map(<[f32]>::to_vec).collect())
+    }
+
+    /// The texts' vectors, `[batch, hidden]`, as a tensor that training can differentiate;
+    /// none when there are no texts or every one is empty.
+    pub fn forward_texts(&self, texts: &[Vec<u32>], device: &Device) -> Option<Tensor<2>> {
+        let batch = texts.len();
         let longest = texts.iter().map(Vec::len).max().unwrap_or(0);
         if batch == 0 || longest == 0 {
-            return Ok(vec![Vec::new(); batch]);
+            return None;
         }
         let padded = Padded::new(texts, longest, self.padding_id, self.roberta_positions);
         let shape = [batch, longest];
@@ -251,13 +284,31 @@ impl TextEncoder {
         let positions =
             Tensor::<2, Int>::from_data(TensorData::new(padded.positions, shape), device);
         let mask = Tensor::<2>::from_data(TensorData::new(padded.mask, shape), device);
-        let vectors = self.forward(ids, positions, mask);
-        let width = vectors.dims()[1];
-        let values = vectors
-            .into_data()
-            .try_to_vec::<f32>()
-            .map_err(|e| Error::Output(format!("{e:?}")))?;
-        Ok(values.chunks(width).map(<[f32]>::to_vec).collect())
+        Some(self.forward(ids, positions, mask))
+    }
+
+    /// The same model with its token table frozen: training leaves the table as it is and
+    /// changes only the layers above it. The table is nine tenths of the weights and holds
+    /// every language's tokens, most of which training data never shows.
+    #[must_use]
+    pub fn freeze_token_table(mut self) -> Self {
+        self.embeddings.word = self.embeddings.word.freeze();
+        self
+    }
+
+    /// Writes the model to `path` as Helicon publishes it: a Burnpack of 16-bit weights,
+    /// without the random parameter ids only training uses, so the same weights always give
+    /// the same bytes.
+    ///
+    /// # Errors
+    ///
+    /// When the file can't be written.
+    pub fn save(&self, path: &Path) -> Result<(), Error> {
+        let mut store = BurnpackStore::from_file(path)
+            .auto_extension(false)
+            .with_to_adapter(FloatCastAdapter::to(DType::F16).chain(NoParamIds));
+        self.save_into(&mut store)
+            .map_err(|e| Error::Weights(format!("{} can't be written: {e}", path.display())))
     }
 
     /// The texts' vectors, `[batch, hidden]`, from their padded ids, positions and mask (1 for

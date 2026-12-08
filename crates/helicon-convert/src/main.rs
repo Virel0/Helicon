@@ -20,10 +20,8 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use burn::tensor::{DType, Device};
-use burn_store::burn_pack::Tensor as PackTensor;
 use burn_store::{
-    BurnpackStore, FloatCastAdapter, ModuleAdapter, ModuleContext, ModuleSnapshot,
-    PyTorchToBurnAdapter, SafetensorsStore,
+    FloatCastAdapter, ModuleAdapter, ModuleSnapshot, PyTorchToBurnAdapter, SafetensorsStore,
 };
 use helicon_models::{Positions, TextEncoderConfig};
 use sha2::{Digest, Sha256};
@@ -134,12 +132,7 @@ fn convert(preset_name: &str, source: &Path, out: &Path) -> Result<(), String> {
         ));
     }
 
-    let mut saved = BurnpackStore::from_file(out)
-        .auto_extension(false)
-        .with_to_adapter(FloatCastAdapter::to(DType::F16).chain(NoParamIds));
-    model
-        .save_into(&mut saved)
-        .map_err(|e| format!("{} can't be written: {e}", out.display()))?;
+    model.save(out).map_err(|e| e.to_string())?;
     let bytes = std::fs::metadata(out)
         .map_err(|e| format!("{} can't be read back: {e}", out.display()))?
         .len();
@@ -158,22 +151,6 @@ fn convert(preset_name: &str, source: &Path, out: &Path) -> Result<(), String> {
     println!("sha256        {out_digest}");
     println!("bytes         {bytes}");
     Ok(())
-}
-
-/// Leaves out each weight's parameter id. Burn draws them at random and only training needs
-/// them, so without them the same source always converts to the same bytes and checksum.
-#[derive(Clone)]
-struct NoParamIds;
-
-impl ModuleAdapter for NoParamIds {
-    fn adapt(&self, mut tensor: PackTensor, _ctx: ModuleContext<'_>) -> PackTensor {
-        tensor.param_id = None;
-        tensor
-    }
-
-    fn clone_box(&self) -> Box<dyn ModuleAdapter> {
-        Box::new(self.clone())
-    }
 }
 
 /// The SHA-256 of the file at `path`, in lower-case hex.

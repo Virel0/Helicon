@@ -1,0 +1,5 @@
+Decision: A text encoder is fine-tuned on pairs of a search and the title it should find. Each search is pulled towards its title and away from the other titles in its batch of 64, and each title towards its search (a contrastive loss at temperature 0.05). The token table stays frozen and only the layers above it change, with AdamW at a peak learning rate of 2e-5, warmed up over the first tenth of the steps, for two passes. One title in twenty is held back and checked on as training goes; the test set is only read afterwards, by `helicon-eval score`. A batch never holds two searches for the same title.
+
+Why: The token table is nine tenths of the weights and holds the tokens of every language, most of which the training data never shows; freezing it keeps the encoder's other languages as they were and makes training several times lighter. A small learning rate nudges layers that already work rather than retraining them. Titles held back from the training data tell whether training helps without spending the test set on it. Two searches for the same title in one batch would each be taught that the other's title, their own, is wrong.
+
+Date: 2026-12-07
