@@ -21,7 +21,17 @@
 //! licence = "MIT"
 //! sha256 = "<the source weights' SHA-256>"
 //! attribution = "Copyright (c) its authors"
+//!
+//! [[model.extra]]
+//! file = "text-encoder-1-tokenizer.json"
+//! what = "Its tokenizer"
+//! sha256 = "<the file's SHA-256>"
+//! bytes = 9081382
 //! ```
+//!
+//! A model's weights are its `file`. Anything else it needs beside them, such as its tokenizer
+//! or the text of its licence, is an `extra`, named `<name>-<version>-<part>.<extension>` and
+//! checked the same way.
 //!
 //! A model with a `source` is made from published weights and is published under their
 //! licence, with their attribution. A model without one is trained by Helicon itself and is
@@ -79,6 +89,23 @@ pub struct Model {
     pub licence: String,
     /// The published weights it's made from; none when Helicon trained it.
     pub source: Option<Source>,
+    /// The files published beside its weights, such as its tokenizer.
+    #[serde(default, rename = "extra")]
+    pub extras: Vec<Extra>,
+}
+
+/// A file published beside a model's weights.
+#[derive(Debug, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Extra {
+    /// Its name: `<model name>-<version>-<part>.<extension>`.
+    pub file: String,
+    /// What it is, in one line.
+    pub what: String,
+    /// Its SHA-256, in lower-case hex.
+    pub sha256: String,
+    /// Its size in bytes.
+    pub bytes: u64,
 }
 
 /// The published weights a model is made from.
@@ -211,6 +238,37 @@ fn model_problems(model: &Model) -> Vec<String> {
         None => {}
         Some(source) => wrong.extend(source_problems(source, &model.licence)),
     }
+    let mut extras = HashSet::new();
+    for extra in &model.extras {
+        wrong.extend(extra_problems(extra, model));
+        if !extras.insert(extra.file.as_str()) {
+            wrong.push(format!("its extra {} is listed twice", extra.file));
+        }
+    }
+    wrong
+}
+
+/// What's wrong with a file published beside `model`'s weights.
+fn extra_problems(extra: &Extra, model: &Model) -> Vec<String> {
+    let mut wrong = Vec::new();
+    let file = &extra.file;
+    if !is_extra_of(file, &model.name, model.version) {
+        wrong.push(format!(
+            "its extra {file} must be named {}-{}-<part>.<extension>",
+            model.name, model.version
+        ));
+    }
+    if extra.what.trim().is_empty() || extra.what.contains('\n') {
+        wrong.push(format!("its extra {file} must say what it is in one line"));
+    }
+    if !is_sha256(&extra.sha256) {
+        wrong.push(format!(
+            "its extra {file}'s sha256 must be 64 lower-case hex digits"
+        ));
+    }
+    if extra.bytes == 0 {
+        wrong.push(format!("its extra {file} can't be 0 bytes"));
+    }
     wrong
 }
 
@@ -265,6 +323,16 @@ fn is_name(name: &str) -> bool {
 fn is_file_of(file: &str, name: &str, version: u32) -> bool {
     file.strip_prefix(&format!("{name}-{version}."))
         .is_some_and(|ext| !ext.is_empty() && ext.chars().all(|c| c.is_ascii_alphanumeric()))
+}
+
+/// Whether `file` is `<name>-<version>-<part>.<extension>`: a part of lower-case letters,
+/// digits and single hyphens, and a plain extension.
+fn is_extra_of(file: &str, name: &str, version: u32) -> bool {
+    file.strip_prefix(&format!("{name}-{version}-"))
+        .and_then(|rest| rest.split_once('.'))
+        .is_some_and(|(part, ext)| {
+            is_name(part) && !ext.is_empty() && ext.chars().all(|c| c.is_ascii_alphanumeric())
+        })
 }
 
 /// Whether `digest` is a SHA-256 in lower-case hex.

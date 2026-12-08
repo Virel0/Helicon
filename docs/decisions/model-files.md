@@ -1,0 +1,5 @@
+Decision: A model's weights are its `file` in `models.toml`; whatever else it needs beside them is an `extra`, checked the same way (name, SHA-256, size). A text encoder ships its tokenizer as `<name>-<version>-tokenizer.json`, and a model made from published weights ships the text of their licence as `<name>-<version>-licence.txt`, with its attribution in the manifest. Granite Embedding 107M Multilingual is published by IBM under Apache-2.0 with no NOTICE file (none at revision `d6cffd338414d6a1c1f5decfad5fec62eebc90d5`); its attribution names the Granite Embedding Team, IBM. A version of it changed by training here says so beside its attribution.
+
+Why: A text encoder is useless without the tokenizer it was trained with, and a server that checks the weights' checksum but not the tokenizer's could pair them wrongly. Apache-2.0 asks that redistributed weights carry a copy of the licence, any NOTICE the source has, and a statement that files were changed; listing each file with its checksum lets Melete verify all of them and show the attribution.
+
+Date: 2026-12-07
