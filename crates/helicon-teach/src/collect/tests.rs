@@ -279,3 +279,35 @@ fn a_word_is_rare_by_the_titles_in_its_own_language() {
     assert!(rare["nl"].is_empty());
     assert!(rare["en"].is_empty());
 }
+
+fn invented(id: &str, language: usize) -> Invented {
+    Invented {
+        id: id.to_owned(),
+        kind: "film",
+        topic: "topic".to_owned(),
+        language: &crate::prompts::LANGUAGES[language],
+        name: format!("Name {id}"),
+        description: "A story.".to_owned(),
+    }
+}
+
+#[test]
+fn searches_in_another_language_are_typed_across_in_the_language_asked() {
+    use serde_json::json;
+    let titles = [invented("t1", 0), invented("t2", 3)];
+    let answers: std::collections::BTreeMap<String, serde_json::Value> = [(
+        "t2".to_owned(),
+        json!({ "short": ["not asked"], "paraphrase": ["one", " "], "detail": ["two"] }),
+    )]
+    .into();
+    let found = across_searches(&titles, &answers);
+    let texts: Vec<&str> = found.iter().map(|s| s.text.as_str()).collect();
+    assert_eq!(texts, ["one", "two"]);
+    let asked = stages::across_language(&titles[1]).code;
+    assert_ne!(asked, titles[1].language.code);
+    assert!(
+        found
+            .iter()
+            .all(|s| s.finds == "t2" && s.kind == "across" && s.language == asked)
+    );
+}

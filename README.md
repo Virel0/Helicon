@@ -67,6 +67,7 @@ helicon-teach titles /path/to/work      # then post titles/requests
 helicon-teach searches /path/to/work    # then post searches/requests
 helicon-teach moods /path/to/work       # then post moods/requests
 helicon-teach judge /path/to/work       # then post judge/requests
+helicon-teach across /path/to/work      # then post across/requests
 helicon-teach collect /path/to/work crates/helicon-eval/data/text-search.toml /path/to/encoder /path/to/train.json
 ```
 
@@ -85,6 +86,10 @@ occasion or an audience) that each suit a few of them; `judge` asks again, witho
 answer, which titles each mood suits. `collect` keeps a mood when both answers agree on at least
 two titles, and also drops one that repeats a word of a title's description that few titles
 use.
+
+`across` asks, for each title, for a paraphrase and a detail typed in a language other than
+the title's own; `collect` keeps them as searches of their own kind, `across`, screened like
+every other search.
 
 ## Fine-tuning
 

@@ -305,6 +305,48 @@ pub fn judge_schema(count: usize, searches: usize) -> Value {
     )])
 }
 
+/// The searches asked for each title in a language other than its own, with how many of
+/// each. Short searches aren't asked for: one naming a genre for a single title pulls against
+/// moods, which name what several titles share.
+pub const ACROSS: &[(&str, usize, &str)] = &[
+    (
+        "paraphrase",
+        1,
+        "search retelling its premise in other words",
+    ),
+    (
+        "detail",
+        1,
+        "search naming one specific detail of its story",
+    ),
+];
+
+/// The prompt asking for searches for one title typed by someone who speaks `language`, which
+/// isn't the language of its name and description.
+pub fn across(kind: &str, name: &str, description: &str, language: &str) -> String {
+    let mut prompt = format!(
+        "Here is a {kind} in a home media library.\n\
+         Name: {name}\n\
+         Description: {description}\n\n\
+         Write the searches someone who speaks {language} might type into the library's search \
+         box to find it, in {language}, as people really type them. None may contain its \
+         name.\n"
+    );
+    for (field, count, what) in ACROSS {
+        prompt.push_str(&format!("- {field}: {count} {what}\n"));
+    }
+    prompt
+}
+
+/// The shape of a title's searches in another language.
+pub fn across_schema() -> Value {
+    let fields: Vec<(&str, Value)> = ACROSS
+        .iter()
+        .map(|(field, count, _)| (*field, strings(*count)))
+        .collect();
+    object(&fields)
+}
+
 /// A list of between `fewest` and `most` numbers from 1 to `count`. That they differ isn't
 /// part of the schema, which the teacher's grammar can't hold; a repeat is read once.
 fn numbers(count: usize, fewest: usize, most: usize) -> Value {

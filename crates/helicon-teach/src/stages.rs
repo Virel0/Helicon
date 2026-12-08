@@ -1,6 +1,7 @@
-//! The three rounds of requests: the topics within each group, invented titles about each
-//! topic, and the searches that should find each title. Each round is written from the answers
-//! to the round before, the same way every time.
+//! The rounds of requests: the topics within each group, invented titles about each topic,
+//! the searches that should find each title, the same in another language, and the moods that
+//! suit several titles. Each round is written from the answers to the rounds before, the same
+//! way every time.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -27,6 +28,9 @@ const JUDGE_TOKENS: u32 = 400;
 
 /// How many groups each title is shown in when asking for moods.
 const MOOD_PASSES: u64 = 3;
+
+/// The most tokens one title's searches in another language take.
+const ACROSS_TOKENS: u32 = 800;
 
 /// The kinds of title invented about each topic.
 const KINDS: [&str; 2] = ["film", "series"];
@@ -118,6 +122,34 @@ pub fn ask_judge(folder: &Path) -> Result<String, String> {
         summary(&answers),
         requests.len()
     ))
+}
+
+/// Writes the requests for each title's searches in a language other than its own.
+pub fn ask_across(folder: &Path) -> Result<String, String> {
+    let (titles, answers) = invented(folder)?;
+    let requests: Vec<(String, Value)> = titles
+        .iter()
+        .map(|t| {
+            let prompt = prompts::across(t.kind, &t.name, &t.description, across_language(t).name);
+            let body = exchange::request(&t.id, &prompt, prompts::across_schema(), ACROSS_TOKENS);
+            (t.id.clone(), body)
+        })
+        .collect();
+    Stage::new(folder, "across").write(&requests)?;
+    Ok(format!(
+        "titles: {}\n{} requests for searches in another language",
+        summary(&answers),
+        requests.len()
+    ))
+}
+
+/// The language a title's searches in another language are typed in: picked apart from the
+/// one its own searches round asked for.
+pub fn across_language(title: &Invented) -> &'static Language {
+    other_language(
+        title.language,
+        exchange::seed(&format!("{} across", title.id)),
+    )
 }
 
 /// The groups of titles moods are asked for, the same way every time: each pass deals every
