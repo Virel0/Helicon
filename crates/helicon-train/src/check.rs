@@ -6,21 +6,32 @@ use std::collections::BTreeMap;
 use burn::tensor::Device;
 use helicon_models::TextEncoder;
 
-use crate::data::Part;
+use crate::data::{Links, Part};
 
 /// Texts encoded at once.
 const CHUNK: usize = 64;
 
-/// The share of held-back searches that rank their title first, and the mean reciprocal rank
-/// of their title in the first ten, by how the search is phrased and overall.
-pub fn held_back(model: &TextEncoder, part: &Part, device: &Device) -> Result<String, String> {
+/// The share of held-back searches that rank a title they suit first, and the mean reciprocal
+/// rank of the first such title in the first ten, by how the search is phrased and overall.
+/// `links` holds each search's other titles, as the training set gives them (none past its
+/// end).
+pub fn held_back(
+    model: &TextEncoder,
+    part: &Part,
+    links: &[Links],
+    device: &Device,
+) -> Result<String, String> {
     let titles = encode(model, &part.titles, device)?;
     let queries: Vec<Vec<u32>> = part.searches.iter().map(|s| s.0.clone()).collect();
     let queries = encode(model, &queries, device)?;
     // (searches, ranked first, reciprocal ranks summed) per kind.
     let mut tally: BTreeMap<&str, (usize, usize, f64)> = BTreeMap::new();
-    for ((_, title, kind), query) in part.searches.iter().zip(&queries) {
-        let rank = rank_of(query, &titles, *title);
+    let none = Links::default();
+    for (i, ((_, title, kind), query)) in part.searches.iter().zip(&queries).enumerate() {
+        let l = links.get(i).unwrap_or(&none);
+        let mut right = vec![*title];
+        right.extend(&l.also);
+        let rank = rank_among(query, &titles, &right, &l.unsure);
         for key in [kind.as_str(), "all"] {
             let entry = tally.entry(key).or_default();
             entry.0 += 1;
@@ -63,15 +74,26 @@ fn encode(
 }
 
 /// Where `right` ranks among `titles` for `query`, from 1; a tie counts against it.
+#[cfg(test)]
 fn rank_of(query: &[f32], titles: &[Vec<f32>], right: usize) -> usize {
+    rank_among(query, titles, &[right], &[])
+}
+
+/// Where the best of `right` ranks among `titles` for `query`, from 1, leaving out the titles
+/// in `unsure`; a tie counts against it. `usize::MAX` when none of `right` is a title.
+fn rank_among(query: &[f32], titles: &[Vec<f32>], right: &[usize], unsure: &[usize]) -> usize {
     let score = |t: &Vec<f32>| t.iter().zip(query).map(|(a, b)| a * b).sum::<f32>();
-    let Some(mine) = titles.get(right).map(score) else {
+    let Some(best) = right
+        .iter()
+        .filter_map(|&r| titles.get(r).map(score))
+        .reduce(f32::max)
+    else {
         return usize::MAX;
     };
     1 + titles
         .iter()
         .enumerate()
-        .filter(|&(i, t)| i != right && score(t) >= mine)
+        .filter(|&(i, t)| !right.contains(&i) && !unsure.contains(&i) && score(t) >= best)
         .count()
 }
 

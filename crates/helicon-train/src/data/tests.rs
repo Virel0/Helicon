@@ -40,3 +40,35 @@ fn about_one_title_in_twenty_is_held_back_by_its_id() {
     assert!((400..600).contains(&held_back), "{held_back}");
     assert_eq!(held("g01-t3-film-0"), held("g01-t3-film-0"));
 }
+
+#[test]
+fn a_mood_goes_with_its_first_title_and_links_only_titles_on_its_side() {
+    let placed: std::collections::HashMap<&str, (bool, usize)> = [
+        ("a", (false, 0)),
+        ("b", (false, 1)),
+        ("c", (true, 0)),
+        ("d", (false, 2)),
+        ("e", (false, 3)),
+    ]
+    .into();
+    let ids = |list: &[&str]| -> Vec<String> { list.iter().map(|&s| s.to_owned()).collect() };
+    let (back, at, links) = mood_links(&placed, &ids(&["b", "c", "a"]), &ids(&["d"]), &ids(&["e"]))
+        .unwrap()
+        .unwrap();
+    assert_eq!((back, at), (false, 1));
+    assert_eq!(
+        links,
+        Links {
+            also: vec![0],
+            unsure: vec![2],
+            not: vec![3]
+        }
+    );
+    let (back, _, links) = mood_links(&placed, &ids(&["c", "a"]), &[], &[])
+        .unwrap()
+        .unwrap();
+    assert!(back);
+    assert!(links.also.is_empty());
+    assert!(mood_links(&placed, &[], &[], &[]).unwrap().is_none());
+    assert!(mood_links(&placed, &ids(&["a", "zz"]), &[], &[]).is_err());
+}

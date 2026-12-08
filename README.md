@@ -65,6 +65,8 @@ one-line `curl` posts them, and the next round reads the answers.
 helicon-teach topics /path/to/work      # then post topics/requests
 helicon-teach titles /path/to/work      # then post titles/requests
 helicon-teach searches /path/to/work    # then post searches/requests
+helicon-teach moods /path/to/work       # then post moods/requests
+helicon-teach judge /path/to/work       # then post judge/requests
 helicon-teach collect /path/to/work crates/helicon-eval/data/text-search.toml /path/to/encoder /path/to/train.json
 ```
 
@@ -77,6 +79,12 @@ cd /path/to/work/titles && ls requests | xargs -P 16 -I{} sh -c 'test -s answers
 `collect` drops every invented title named as a test title is or described like one, and every
 search typed or phrased like a test search, so the test set still measures search after
 training. It reports what it dropped and how close what it kept comes.
+
+`moods` shows the teacher twelve invented titles at a time and asks for moods (a feeling, an
+occasion or an audience) that each suit a few of them; `judge` asks again, without the first
+answer, which titles each mood suits. `collect` keeps a mood when both answers agree on at least
+two titles, and also drops one that repeats a word of a title's description that few titles
+use.
 
 ## Fine-tuning
 

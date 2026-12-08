@@ -16,6 +16,8 @@ const HELD_BACK_ONE_IN: u64 = 20;
 struct File {
     titles: Vec<FileTitle>,
     searches: Vec<FileSearch>,
+    #[serde(default)]
+    moods: Vec<FileMood>,
 }
 
 #[derive(Deserialize)]
@@ -33,6 +35,39 @@ struct FileSearch {
     text: String,
 }
 
+#[derive(Deserialize)]
+struct FileMood {
+    text: String,
+    fits: Vec<String>,
+    unsure: Vec<String>,
+    not: Vec<String>,
+}
+
+/// What a search is to titles besides the one it finds, by their place in its part: for a
+/// mood that suits several, the others it suits, those neither right nor wrong for it, and
+/// those shown with it that don't suit it. Empty for a search that finds one title.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Links {
+    /// Other titles it finds as rightly as its own.
+    pub also: Vec<usize>,
+    /// Titles that are neither right nor wrong for it.
+    pub unsure: Vec<usize>,
+    /// Titles judged not to suit it.
+    pub not: Vec<usize>,
+}
+
+/// Each search's links, in the order of its part's searches.
+#[derive(Debug, Default)]
+pub struct Linked {
+    /// One per training search.
+    pub train: Vec<Links>,
+    /// One per held-back search.
+    pub held_back: Vec<Links>,
+}
+
+/// A search: its tokens, the title it should find, and how it's phrased.
+pub type Search = (Vec<u32>, usize, String);
+
 /// Titles and searches, as token ids.
 pub struct Part {
     /// Each title's tokens: its name and description, as the test set's are encoded.
@@ -49,8 +84,8 @@ pub struct Split {
     pub held_back: Part,
 }
 
-/// Reads the training set at `path`, cut into tokens by `tokens`.
-pub fn read(path: &Path, tokens: &Tokens) -> Result<Split, String> {
+/// Reads the training set at `path`, cut into tokens by `tokens`, with each search's links.
+pub fn read(path: &Path, tokens: &Tokens) -> Result<(Split, Linked), String> {
     let text = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let file: File = serde_json::from_slice(&text).map_err(|e| e.to_string())?;
     let mut train = Part {
@@ -61,6 +96,7 @@ pub fn read(path: &Path, tokens: &Tokens) -> Result<Split, String> {
         titles: Vec::new(),
         searches: Vec::new(),
     };
+    let mut linked = Linked::default();
     // Where each title went: held back or not, and its place there.
     let mut placed = std::collections::HashMap::new();
     for title in &file.titles {
@@ -82,8 +118,67 @@ pub fn read(path: &Path, tokens: &Tokens) -> Result<Split, String> {
         let ids = tokens.ids(&search.text).map_err(|e| e.to_string())?;
         let part = if back { &mut held_back } else { &mut train };
         part.searches.push((ids, at, search.kind.clone()));
+        let links = if back {
+            &mut linked.held_back
+        } else {
+            &mut linked.train
+        };
+        links.push(Links::default());
     }
-    Ok(Split { train, held_back })
+    // A mood goes where the first title it suits went; the titles it names on the other
+    // side of the split are left out of its links, so training never sees a held-back one.
+    for mood in &file.moods {
+        let Some((back, at, links)) = mood_links(&placed, &mood.fits, &mood.unsure, &mood.not)?
+        else {
+            continue;
+        };
+        let ids = tokens.ids(&mood.text).map_err(|e| e.to_string())?;
+        let part = if back { &mut held_back } else { &mut train };
+        part.searches.push((ids, at, "mood".to_owned()));
+        let all = if back {
+            &mut linked.held_back
+        } else {
+            &mut linked.train
+        };
+        all.push(links);
+    }
+    Ok((Split { train, held_back }, linked))
+}
+
+/// Where a mood goes, by where `placed` put the first title in `fits`, and its links there:
+/// titles on the other side of the split are left out of them. None when it suits no title.
+fn mood_links(
+    placed: &std::collections::HashMap<&str, (bool, usize)>,
+    fits: &[String],
+    unsure: &[String],
+    not: &[String],
+) -> Result<Option<(bool, usize, Links)>, String> {
+    let place = |id: &String| {
+        placed
+            .get(id.as_str())
+            .copied()
+            .ok_or_else(|| format!("a mood names {id:?}, which isn't a title"))
+    };
+    let Some(first) = fits.first() else {
+        return Ok(None);
+    };
+    let (back, at) = place(first)?;
+    let same_side = |ids: &[String]| -> Result<Vec<usize>, String> {
+        let mut out = Vec::new();
+        for id in ids {
+            let (side, i) = place(id)?;
+            if side == back {
+                out.push(i);
+            }
+        }
+        Ok(out)
+    };
+    let links = Links {
+        also: same_side(fits.get(1..).unwrap_or_default())?,
+        unsure: same_side(unsure)?,
+        not: same_side(not)?,
+    };
+    Ok(Some((back, at, links)))
 }
 
 /// Whether the title with `id` is held back.

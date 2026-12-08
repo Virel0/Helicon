@@ -5,11 +5,14 @@
 //! helicon-teach topics <folder>
 //! helicon-teach titles <folder>
 //! helicon-teach searches <folder>
+//! helicon-teach moods <folder>
+//! helicon-teach judge <folder>
 //! helicon-teach collect <folder> <test set> <encoder folder> <out.json>
 //! ```
 //!
-//! `topics`, `titles` and `searches` each write one round of requests into
-//! `<folder>/<round>/requests`, from the answers to the round before. Something outside
+//! `topics`, `titles`, `searches`, `moods` and `judge` each write one round of requests into
+//! `<folder>/<round>/requests`, from the answers to the rounds before: `moods` from the titles,
+//! and `judge`, a second opinion on the moods, from the moods. Something outside
 //! Helicon posts each request to the teacher and saves the reply in `<folder>/<round>/answers`
 //! under the same name (see the README). `collect` gathers every answer, drops what comes
 //! close to the test set, and writes the training set.
@@ -35,6 +38,8 @@ fn main() -> ExitCode {
         [command, folder] if command == "topics" => stages::ask_topics(Path::new(folder)),
         [command, folder] if command == "titles" => stages::ask_titles(Path::new(folder)),
         [command, folder] if command == "searches" => stages::ask_searches(Path::new(folder)),
+        [command, folder] if command == "moods" => stages::ask_moods(Path::new(folder)),
+        [command, folder] if command == "judge" => stages::ask_judge(Path::new(folder)),
         [command, folder, test_set, encoder, out] if command == "collect" => collect::run(
             Path::new(folder),
             Path::new(test_set),
@@ -45,6 +50,8 @@ fn main() -> ExitCode {
             eprintln!("usage: helicon-teach topics <folder>");
             eprintln!("       helicon-teach titles <folder>");
             eprintln!("       helicon-teach searches <folder>");
+            eprintln!("       helicon-teach moods <folder>");
+            eprintln!("       helicon-teach judge <folder>");
             eprintln!(
                 "       helicon-teach collect <folder> <test set> <encoder folder> <out.json>"
             );

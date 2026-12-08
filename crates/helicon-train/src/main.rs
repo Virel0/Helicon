@@ -64,8 +64,8 @@ fn run(set: &Path, encoder: &Path, out: &Path, device: &Device) -> Result<(), St
     let model = config
         .load(read("model.bpk")?, device)
         .map_err(|e| e.to_string())?;
-    let split = data::read(set, &tokens)?;
-    let trained = train::run(model, &split, device)?;
+    let (split, linked) = data::read(set, &tokens)?;
+    let trained = train::run(model, &split, &linked, device)?;
     trained.save(out).map_err(|e| e.to_string())?;
     println!("written to {}", out.display());
     Ok(())

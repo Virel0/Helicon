@@ -29,6 +29,45 @@ pub struct TrainingSet {
     pub titles: Vec<Title>,
     /// The searches, each naming the title it should find.
     pub searches: Vec<Search>,
+    /// Moods that each suit several titles.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub moods: Vec<MoodSet>,
+}
+
+/// A mood, and which titles shown with it suit it, as both the teacher's answers agree.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MoodSet {
+    /// The language it's typed in.
+    pub language: String,
+    /// What someone types.
+    pub text: String,
+    /// The titles both answers said suit it.
+    pub fits: Vec<String>,
+    /// The titles one answer said suit it and the other didn't: neither right nor wrong.
+    pub unsure: Vec<String>,
+    /// The titles shown with it that neither answer said suit it.
+    pub not: Vec<String>,
+}
+
+/// Why moods were dropped, and how close the kept ones came to the test set.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct MoodReport {
+    /// Moods the two answers agreed on fewer than two kept titles for.
+    pub too_few: usize,
+    /// Moods typed as a test search is.
+    pub same_search: usize,
+    /// Moods too like a test search.
+    pub close_search: usize,
+    /// Moods containing the name of a title they suit.
+    pub naming: usize,
+    /// Moods repeating a word rare among the titles from the description of one they suit.
+    pub telling: usize,
+    /// Moods typed as an earlier one is.
+    pub repeated: usize,
+    /// Kept moods by their closest test search: below 0.6, then by tenths of cosine.
+    pub nearest: [usize; 5],
+    /// The first few moods dropped for a rare word, and the word, to check the screen by eye.
+    pub telling_shown: Vec<(String, String)>,
 }
 
 /// An invented title.
@@ -175,17 +214,200 @@ pub fn run(folder: &Path, test_set: &Path, encoder: &Path, out: &Path) -> Result
             .collect(),
         shown_searches: test.queries.iter().map(|q| q.text.clone()).collect(),
     };
-    let (kept, report) = screen(titles, searches, &vectors, &test_texts);
+    let (mut kept, report) = screen(titles, searches, &vectors, &test_texts);
+    let (sets, mood_rounds) = mood_sets(folder, &invented)?;
+    let set_vectors = texts(sets.iter().map(|m| m.text.as_str()).collect())?;
+    let (moods, mood_report) = screen_moods(
+        sets,
+        &set_vectors,
+        &vectors.test_searches,
+        &kept.titles,
+        &test_texts,
+    );
+    kept.moods = moods;
     let json = serde_json::to_vec_pretty(&kept).map_err(|e| e.to_string())?;
     std::fs::write(out, json).map_err(|e| format!("{}: {e}", out.display()))?;
     Ok(format!(
-        "titles: {}\nsearches: {}\n{}\nkept {} titles and {} searches",
+        "titles: {}\nsearches: {}\n{mood_rounds}\n{}\n{}\nkept {} titles, {} searches and {} moods",
         stages::summary(&title_answers),
         stages::summary(&search_answers),
         describe(&report),
+        describe_moods(&mood_report),
         kept.titles.len(),
         kept.searches.len(),
+        kept.moods.len(),
     ))
+}
+
+/// Every mood the moods and judging rounds answered, with the titles of its group sorted by
+/// the two answers: suiting it in both, in one, or in neither. With a line on the rounds.
+pub fn mood_sets(folder: &Path, invented: &[Invented]) -> Result<(Vec<MoodSet>, String), String> {
+    let moods = Stage::new(folder, "moods").answers()?;
+    let judged = Stage::new(folder, "judge").answers()?;
+    let mut sets = Vec::new();
+    for group in stages::mood_groups(invented) {
+        let (Some(first), Some(second)) =
+            (moods.usable.get(&group.id), judged.usable.get(&group.id))
+        else {
+            continue;
+        };
+        let count = group.titles.len();
+        let second = stages::listed(second, "fits");
+        for (i, (text, fits)) in stages::moods_of(first, count).into_iter().enumerate() {
+            let Some(again) = second.get(i).map(|list| stages::places(list, count)) else {
+                continue;
+            };
+            let id = |place: &usize| {
+                group
+                    .titles
+                    .get(*place)
+                    .and_then(|&t| invented.get(t))
+                    .map(|t| t.id.clone())
+            };
+            let pick = |keep: &dyn Fn(bool, bool) -> bool| -> Vec<String> {
+                (0..count)
+                    .filter(|p| keep(fits.contains(p), again.contains(p)))
+                    .filter_map(|p| id(&p))
+                    .collect()
+            };
+            sets.push(MoodSet {
+                language: group.language.code.to_owned(),
+                text,
+                fits: pick(&|a, b| a && b),
+                unsure: pick(&|a, b| a != b),
+                not: pick(&|a, b| !a && !b),
+            });
+        }
+    }
+    let line = format!(
+        "moods: {}\njudged: {}",
+        stages::summary(&moods),
+        stages::summary(&judged)
+    );
+    Ok((sets, line))
+}
+
+/// The moods kept: each with at least two kept titles both answers say suit it, none
+/// searching like a test search, none naming a title it suits or repeating a word of one's
+/// description that few titles in the mood's language use, and no repeats. Dropped titles leave every list.
+/// `vectors` holds one vector per mood, `test_vectors` one per test search.
+pub fn screen_moods(
+    sets: Vec<MoodSet>,
+    vectors: &[Vec<f32>],
+    test_vectors: &[Vec<f32>],
+    kept_titles: &[Title],
+    test: &TestTexts,
+) -> (Vec<MoodSet>, MoodReport) {
+    let mut report = MoodReport::default();
+    let titles: std::collections::HashMap<&str, &Title> =
+        kept_titles.iter().map(|t| (t.id.as_str(), t)).collect();
+    let rare = rare_words(kept_titles);
+    let mut typed = HashSet::new();
+    let mut kept = Vec::new();
+    for (mut set, vector) in sets.into_iter().zip(vectors) {
+        for list in [&mut set.fits, &mut set.unsure, &mut set.not] {
+            list.retain(|id| titles.contains_key(id.as_str()));
+        }
+        let text = normal(&set.text);
+        let (nearest, _) = nearest(vector, test_vectors);
+        let suited: Vec<&Title> = set
+            .fits
+            .iter()
+            .filter_map(|id| titles.get(id.as_str()).copied())
+            .collect();
+        let rare_here = rare.get(&set.language);
+        let telling = text.split(' ').find(|w| {
+            rare_here.is_some_and(|r| r.contains(*w))
+                && suited
+                    .iter()
+                    .any(|t| words(&format!("{} {}", t.name, t.description)).contains(*w))
+        });
+        if suited.len() < 2 {
+            report.too_few += 1;
+        } else if test.searches.contains(&text) {
+            report.same_search += 1;
+        } else if nearest >= SEARCH_LIMIT {
+            report.close_search += 1;
+        } else if suited.iter().any(|t| names_title(&text, &normal(&t.name))) {
+            report.naming += 1;
+        } else if let Some(word) = telling {
+            report.telling += 1;
+            if report.telling_shown.len() < CLOSEST * 2 {
+                report
+                    .telling_shown
+                    .push((set.text.clone(), word.to_owned()));
+            }
+        } else if !typed.insert(text) {
+            report.repeated += 1;
+        } else {
+            tally(&mut report.nearest, nearest);
+            kept.push(set);
+        }
+    }
+    (kept, report)
+}
+
+/// A word in fewer than one title in this many tells which titles it comes from.
+const RARE: usize = 100;
+
+/// By language, the words of four or more letters fewer than one title in [`RARE`] in that
+/// language uses, in its name or description: counted within a language, so that a common word
+/// of a language few titles are in doesn't look rare.
+fn rare_words(titles: &[Title]) -> std::collections::HashMap<String, HashSet<String>> {
+    let mut uses: std::collections::HashMap<
+        &str,
+        (usize, std::collections::HashMap<String, usize>),
+    > = std::collections::HashMap::new();
+    for t in titles {
+        let (count, words_used) = uses.entry(t.language.as_str()).or_default();
+        *count += 1;
+        for word in words(&format!("{} {}", t.name, t.description)) {
+            *words_used.entry(word).or_default() += 1;
+        }
+    }
+    uses.into_iter()
+        .map(|(language, (count, words_used))| {
+            let rare = words_used
+                .into_iter()
+                .filter(|(_, n)| n.saturating_mul(RARE) < count)
+                .map(|(word, _)| word)
+                .collect();
+            (language.to_owned(), rare)
+        })
+        .collect()
+}
+
+/// The normalised words of `text` with four or more letters, each once.
+fn words(text: &str) -> HashSet<String> {
+    normal(text)
+        .split(' ')
+        .filter(|w| w.chars().count() >= 4)
+        .map(str::to_owned)
+        .collect()
+}
+
+/// The mood report as lines of text.
+fn describe_moods(r: &MoodReport) -> String {
+    let shown: Vec<String> = r
+        .telling_shown
+        .iter()
+        .map(|(text, word)| format!("  {text}  ({word})"))
+        .collect();
+    format!(
+        "dropped moods: {} with fewer than 2 titles agreed, {} typed as a test search, {} like \
+         a test search (cosine >= {SEARCH_LIMIT}), {} naming a title, {} with a rare word of a \
+         title's, {} repeated\n\
+         closest test search, kept moods (<0.6 / 0.6 / 0.7 / 0.8 / 0.9+): {}\n\
+         moods dropped for a rare word:\n{}",
+        r.too_few,
+        r.same_search,
+        r.close_search,
+        r.naming,
+        r.telling,
+        r.repeated,
+        buckets(&r.nearest),
+        shown.join("\n"),
+    )
 }
 
 /// Every invented title, and every search answered for one, in order.
@@ -297,6 +519,7 @@ pub fn screen(
     let kept = TrainingSet {
         titles: kept_titles,
         searches: kept_searches,
+        moods: Vec::new(),
     };
     (kept, report)
 }

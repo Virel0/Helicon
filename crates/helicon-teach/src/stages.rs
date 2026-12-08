@@ -19,6 +19,15 @@ const TITLES_TOKENS: u32 = 3_000;
 /// The most tokens one title's searches take.
 const SEARCHES_TOKENS: u32 = 2_000;
 
+/// The most tokens a group's moods take.
+const MOODS_TOKENS: u32 = 1_000;
+
+/// The most tokens the judgements on a group's moods take.
+const JUDGE_TOKENS: u32 = 400;
+
+/// How many groups each title is shown in when asking for moods.
+const MOOD_PASSES: u64 = 3;
+
 /// The kinds of title invented about each topic.
 const KINDS: [&str; 2] = ["film", "series"];
 
@@ -48,6 +57,136 @@ pub struct Invented {
     pub name: String,
     /// Its catalogue description.
     pub description: String,
+}
+
+/// Titles shown together when asking for moods: which, and the language the moods are asked
+/// in.
+pub struct MoodGroup {
+    /// Its id, the same in the moods round and the judging round.
+    pub id: String,
+    /// Its titles, by their place among the invented titles.
+    pub titles: Vec<usize>,
+    /// The language its moods are typed in.
+    pub language: &'static Language,
+}
+
+/// Writes the requests for moods that each suit several titles of a group.
+pub fn ask_moods(folder: &Path) -> Result<String, String> {
+    let (titles, answers) = invented(folder)?;
+    let requests: Vec<(String, Value)> = mood_groups(&titles)
+        .iter()
+        .map(|g| {
+            let prompt = prompts::moods(&shown(&titles, g), g.language.name);
+            let schema = prompts::moods_schema(g.titles.len());
+            let body = exchange::request(&g.id, &prompt, schema, MOODS_TOKENS);
+            (g.id.clone(), body)
+        })
+        .collect();
+    Stage::new(folder, "moods").write(&requests)?;
+    Ok(format!(
+        "titles: {}\n{} requests for moods",
+        summary(&answers),
+        requests.len()
+    ))
+}
+
+/// Writes the requests for a second opinion on each group's moods: which of its titles each
+/// suits, asked without the first answer.
+pub fn ask_judge(folder: &Path) -> Result<String, String> {
+    let (titles, _) = invented(folder)?;
+    let answers = Stage::new(folder, "moods").answers()?;
+    let mut requests = Vec::new();
+    for g in mood_groups(&titles) {
+        let Some(answer) = answers.usable.get(&g.id) else {
+            continue;
+        };
+        let moods = moods_of(answer, g.titles.len());
+        if moods.is_empty() {
+            continue;
+        }
+        let texts: Vec<&str> = moods.iter().map(|(text, _)| text.as_str()).collect();
+        let prompt = prompts::judge(&shown(&titles, &g), &texts);
+        let schema = prompts::judge_schema(g.titles.len(), texts.len());
+        requests.push((
+            g.id.clone(),
+            exchange::request(&g.id, &prompt, schema, JUDGE_TOKENS),
+        ));
+    }
+    Stage::new(folder, "judge").write(&requests)?;
+    Ok(format!(
+        "moods: {}\n{} requests for judging",
+        summary(&answers),
+        requests.len()
+    ))
+}
+
+/// The groups of titles moods are asked for, the same way every time: each pass deals every
+/// title into groups of [`prompts::MOOD_GROUP`] in a shuffled order, so a title meets
+/// different others in each, and titles of every topic are mixed.
+pub fn mood_groups(titles: &[Invented]) -> Vec<MoodGroup> {
+    let mut groups = Vec::new();
+    for pass in 0..MOOD_PASSES {
+        let mut order: Vec<usize> = (0..titles.len()).collect();
+        let mut state = exchange::seed(&format!("moods {pass}"));
+        for i in (1..order.len()).rev() {
+            state = mix(state);
+            let j = usize::try_from(state % (i as u64 + 1)).unwrap_or(0);
+            order.swap(i, j);
+        }
+        for (k, chunk) in order.chunks(prompts::MOOD_GROUP).enumerate() {
+            // Too few left over to suit a few each and not the rest.
+            if chunk.len() < prompts::MOOD_GROUP / 2 {
+                continue;
+            }
+            let id = format!("m{pass}-{k:04}");
+            let language = language(exchange::seed(&id));
+            groups.push(MoodGroup {
+                id,
+                titles: chunk.to_vec(),
+                language,
+            });
+        }
+    }
+    groups
+}
+
+/// A group's titles as the prompts show them: kind, name and description.
+fn shown<'a>(titles: &'a [Invented], group: &MoodGroup) -> Vec<(&'a str, &'a str, &'a str)> {
+    group
+        .titles
+        .iter()
+        .filter_map(|&i| titles.get(i))
+        .map(|t| (t.kind, t.name.as_str(), t.description.as_str()))
+        .collect()
+}
+
+/// The moods in an answer: each one's text, and the titles it suits by their place in the
+/// group (from 0), each once.
+pub fn moods_of(answer: &Value, count: usize) -> Vec<(String, Vec<usize>)> {
+    listed(answer, "moods")
+        .iter()
+        .filter_map(|mood| {
+            let text = mood.get("text")?.as_str()?.trim();
+            let fits = places(mood.get("fits")?, count);
+            (!text.is_empty()).then(|| (text.to_owned(), fits))
+        })
+        .collect()
+}
+
+/// The numbers in `list` (from 1, up to `count`) as places from 0, each once, in order.
+pub fn places(list: &Value, count: usize) -> Vec<usize> {
+    let mut out: Vec<usize> = list
+        .as_array()
+        .map_or(&[][..], Vec::as_slice)
+        .iter()
+        .filter_map(Value::as_u64)
+        .filter_map(|n| usize::try_from(n).ok())
+        .filter(|&n| (1..=count).contains(&n))
+        .map(|n| n - 1)
+        .collect();
+    out.sort_unstable();
+    out.dedup();
+    out
 }
 
 /// Writes the requests for the topics within each group.
