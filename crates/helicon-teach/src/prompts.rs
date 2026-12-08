@@ -216,6 +216,106 @@ pub fn searches_schema() -> Value {
     object(&fields)
 }
 
+/// Titles shown together when asking for moods, so that each mood can suit several of them.
+pub const MOOD_GROUP: usize = 12;
+
+/// Moods asked for from each group of titles.
+pub const MOODS_PER_GROUP: usize = 4;
+
+/// The fewest and most titles of a group a mood should suit.
+pub const MOOD_FITS: (usize, usize) = (2, 4);
+
+/// `titles` as a numbered list, from 1, each with its kind, name and description.
+fn numbered(titles: &[(&str, &str, &str)]) -> String {
+    titles
+        .iter()
+        .enumerate()
+        .map(|(i, (kind, name, description))| {
+            format!("{}. [{kind}] {name}: {description}\n", i + 1)
+        })
+        .collect()
+}
+
+/// The prompt asking for moods that each suit a few of `titles` (kind, name, description), in
+/// `language`.
+pub fn moods(titles: &[(&str, &str, &str)], language: &str) -> String {
+    let (fewest, most) = MOOD_FITS;
+    format!(
+        "Here are {} titles in a home media library.\n\n{}\n\
+         Write {MOODS_PER_GROUP} searches someone might type into the library's search box when \
+         in the mood for something, in {language}, as people really type them. Each asks for a \
+         feeling, an occasion or an audience, such as something cozy for a rainy night or a \
+         film to watch with grandparents; none names a place, a period, a character, a plot \
+         or a title. Each must suit between {fewest} and {most} of these titles clearly better \
+         than the others, and the {MOODS_PER_GROUP} must differ from one another. For each, \
+         give the search and the numbers of the titles it suits.",
+        titles.len(),
+        numbered(titles)
+    )
+}
+
+/// The shape of a group's moods.
+pub fn moods_schema(count: usize) -> Value {
+    let (fewest, most) = MOOD_FITS;
+    let mood = object(&[
+        ("text", json!({ "type": "string" })),
+        ("fits", numbers(count, fewest, most)),
+    ]);
+    object(&[(
+        "moods",
+        json!({
+            "type": "array",
+            "items": mood,
+            "minItems": MOODS_PER_GROUP,
+            "maxItems": MOODS_PER_GROUP,
+        }),
+    )])
+}
+
+/// The prompt asking, for each of `searches`, which of `titles` suit it: a second opinion on
+/// the moods, which doesn't see the first.
+pub fn judge(titles: &[(&str, &str, &str)], searches: &[&str]) -> String {
+    let asked: String = searches
+        .iter()
+        .enumerate()
+        .map(|(i, s)| format!("{}. {s}\n", i + 1))
+        .collect();
+    format!(
+        "Here are {} titles in a home media library.\n\n{}\n\
+         Here are {} searches people typed into its search box.\n\n{asked}\n\
+         For each search, in order, give the numbers of every title that suits it well: one \
+         someone typing it would be glad to find. A title may suit several searches, or none; \
+         a search may be suited by none.",
+        titles.len(),
+        numbered(titles),
+        searches.len()
+    )
+}
+
+/// The shape of the judgements on `searches` searches over `count` titles.
+pub fn judge_schema(count: usize, searches: usize) -> Value {
+    object(&[(
+        "fits",
+        json!({
+            "type": "array",
+            "items": numbers(count, 0, count),
+            "minItems": searches,
+            "maxItems": searches,
+        }),
+    )])
+}
+
+/// A list of between `fewest` and `most` numbers from 1 to `count`. That they differ isn't
+/// part of the schema, which the teacher's grammar can't hold; a repeat is read once.
+fn numbers(count: usize, fewest: usize, most: usize) -> Value {
+    json!({
+        "type": "array",
+        "items": { "type": "integer", "minimum": 1, "maximum": count },
+        "minItems": fewest,
+        "maxItems": most,
+    })
+}
+
 /// A JSON object with exactly these fields.
 fn object(fields: &[(&str, Value)]) -> Value {
     let properties: serde_json::Map<String, Value> = fields

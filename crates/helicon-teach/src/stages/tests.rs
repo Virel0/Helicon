@@ -87,3 +87,56 @@ fn titles_and_searches_follow_from_the_answers() {
     assert_eq!(written, ["g00-t00-film-0.json"]);
     assert!(report.contains("1 of 4 answered, 3 not yet"), "{report}");
 }
+
+fn invented_titles(count: usize) -> Vec<Invented> {
+    (0..count)
+        .map(|i| Invented {
+            id: format!("g00-t{i:02}-film-0"),
+            kind: "film",
+            topic: "topic".to_owned(),
+            language: &LANGUAGES[0],
+            name: format!("Title {i}"),
+            description: "A story.".to_owned(),
+        })
+        .collect()
+}
+
+#[test]
+fn each_title_is_shown_in_three_groups_with_different_others() {
+    let titles = invented_titles(24);
+    let groups = mood_groups(&titles);
+    assert_eq!(groups.len(), 6);
+    for title in 0..24 {
+        let with: Vec<&MoodGroup> = groups
+            .iter()
+            .filter(|g| g.titles.contains(&title))
+            .collect();
+        assert_eq!(with.len(), 3, "title {title}");
+    }
+    assert!(groups.iter().all(|g| g.titles.len() == prompts::MOOD_GROUP));
+    // Two passes don't deal the same groups.
+    let first: Vec<&Vec<usize>> = groups.iter().take(2).map(|g| &g.titles).collect();
+    let second: Vec<&Vec<usize>> = groups.iter().skip(2).take(2).map(|g| &g.titles).collect();
+    assert_ne!(first, second);
+    // The same titles give the same groups every time.
+    let again: Vec<Vec<usize>> = mood_groups(&titles).into_iter().map(|g| g.titles).collect();
+    let once: Vec<Vec<usize>> = groups.into_iter().map(|g| g.titles).collect();
+    assert_eq!(again, once);
+    // Too few left over to make a group are left out of it: 29 is two groups and five left.
+    assert_eq!(mood_groups(&invented_titles(29)).len(), 6);
+    assert_eq!(mood_groups(&invented_titles(30)).len(), 9);
+}
+
+#[test]
+fn a_moods_answer_gives_each_mood_its_titles_once_and_in_range() {
+    let answer = json!({ "moods": [
+        { "text": " something cozy ", "fits": [3, 1, 3, 13, 0] },
+        { "text": "", "fits": [1, 2] },
+        { "text": "for a rainy day" },
+    ] });
+    assert_eq!(
+        moods_of(&answer, 12),
+        [("something cozy".to_owned(), vec![0, 2])]
+    );
+    assert_eq!(places(&json!([12, 2, "3"]), 12), [1, 11]);
+}
