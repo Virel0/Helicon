@@ -126,3 +126,23 @@ fn a_file_with_a_missing_weight_is_refused() {
         Err(Error::Weights(_))
     ));
 }
+
+#[test]
+fn a_saved_file_has_no_parameter_ids_and_saves_again_the_same() {
+    let device = Device::flex();
+    let folder = std::env::temp_dir().join(format!("helicon-image-again-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let (first, second) = (folder.join("a.bpk"), folder.join("b.bpk"));
+    ImageEncoder::init(&device).save(&first).unwrap();
+    let bytes = std::fs::read(&first).unwrap();
+    ImageEncoder::load(bytes.clone(), &device)
+        .unwrap()
+        .save(&second)
+        .unwrap();
+    let again = std::fs::read(&second).unwrap();
+    std::fs::remove_dir_all(&folder).unwrap();
+    // Burn draws parameter ids at random: a file with them differs from one conversion to the
+    // next.
+    assert!(!bytes.windows(8).any(|w| w == b"param_id"));
+    assert!(bytes == again, "the same weights saved to other bytes");
+}

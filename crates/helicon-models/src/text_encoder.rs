@@ -20,7 +20,7 @@ use burn::tensor::{Bytes, DType, Device, Int, Tensor, TensorData};
 use burn_store::burn_pack::Tensor as PackTensor;
 use burn_store::{BurnpackStore, FloatCastAdapter, ModuleAdapter, ModuleContext, ModuleSnapshot};
 
-use crate::Error;
+use crate::{Error, NoParamIds};
 
 /// How a model numbers positions in a text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -194,22 +194,6 @@ impl ModuleAdapter for Precisions {
             return tensor;
         }
         FloatCastAdapter::to(DType::F32).adapt(tensor, ctx)
-    }
-
-    fn clone_box(&self) -> Box<dyn ModuleAdapter> {
-        Box::new(self.clone())
-    }
-}
-
-/// Leaves out each weight's parameter id. Burn draws them at random and only training needs
-/// them, so without them the same weights always save to the same bytes and checksum.
-#[derive(Clone)]
-struct NoParamIds;
-
-impl ModuleAdapter for NoParamIds {
-    fn adapt(&self, mut tensor: PackTensor, _ctx: ModuleContext<'_>) -> PackTensor {
-        tensor.param_id = None;
-        tensor
     }
 
     fn clone_box(&self) -> Box<dyn ModuleAdapter> {

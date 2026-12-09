@@ -16,7 +16,7 @@ use burn::tensor::activation::{relu, sigmoid, tanh};
 use burn::tensor::{Bytes, DType, Device, Tensor, TensorData};
 use burn_store::{BurnpackStore, FloatCastAdapter, ModuleSnapshot};
 
-use crate::Error;
+use crate::{Error, NoParamIds};
 
 /// Samples a second the model reads.
 pub const SAMPLE_RATE: u32 = 16_000;
@@ -102,7 +102,9 @@ impl VoiceActivity {
     ///
     /// The file can't be written.
     pub fn save(&self, path: &Path) -> Result<(), Error> {
-        let mut store = BurnpackStore::from_file(path).auto_extension(false);
+        let mut store = BurnpackStore::from_file(path)
+            .auto_extension(false)
+            .with_to_adapter(NoParamIds);
         self.save_into(&mut store)
             .map_err(|e| Error::Weights(format!("{} can't be written: {e}", path.display())))
     }

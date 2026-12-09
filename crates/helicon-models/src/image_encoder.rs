@@ -16,9 +16,11 @@ use burn::nn::conv::{Conv2d, Conv2dConfig};
 use burn::nn::{BatchNorm, BatchNormConfig, Linear, LinearConfig, PaddingConfig2d};
 use burn::tensor::activation::relu;
 use burn::tensor::{Bytes, DType, Device, Tensor, TensorData};
-use burn_store::{BurnpackStore, FloatCastAdapter, HalfPrecisionAdapter, ModuleSnapshot};
+use burn_store::{
+    BurnpackStore, FloatCastAdapter, HalfPrecisionAdapter, ModuleAdapter, ModuleSnapshot,
+};
 
-use crate::Error;
+use crate::{Error, NoParamIds};
 
 /// The width and height of the pictures the model was trained on.
 pub const SIZE: usize = 224;
@@ -310,7 +312,7 @@ impl ImageEncoder {
     pub fn save(&self, path: &Path) -> Result<(), Error> {
         let mut store = BurnpackStore::from_file(path)
             .auto_extension(false)
-            .with_to_adapter(HalfPrecisionAdapter::new());
+            .with_to_adapter(HalfPrecisionAdapter::new().chain(NoParamIds));
         self.save_into(&mut store)
             .map_err(|e| Error::Weights(format!("{} can't be written: {e}", path.display())))
     }
