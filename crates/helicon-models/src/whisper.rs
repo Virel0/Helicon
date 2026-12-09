@@ -32,6 +32,7 @@ use burn_store::{BurnpackStore, FloatCastAdapter, ModuleAdapter, ModuleSnapshot}
 use crate::{Error, NoParamIds};
 
 pub mod mel;
+pub mod segments;
 pub mod text;
 
 /// The languages every multilingual Whisper knows, in the order of their tokens, the first being
