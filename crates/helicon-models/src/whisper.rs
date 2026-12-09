@@ -9,6 +9,9 @@
 //! next token against its own token table. Its first step, after the start-of-transcript token,
 //! scores the language tokens: that is how Whisper names the language.
 //!
+//! [`Whisper::transcribe`] decodes greedily, one token at a time, after the start, language,
+//! transcribe and no-timestamps tokens; [`text`] turns the tokens into text.
+//!
 //! [`WhisperConfig::tiny`] is the preset Helicon uses.
 
 use std::path::Path;
@@ -18,13 +21,14 @@ use burn::nn::conv::{Conv1d, Conv1dConfig};
 use burn::nn::{
     Embedding, EmbeddingConfig, LayerNorm, LayerNormConfig, Linear, LinearConfig, PaddingConfig1d,
 };
-use burn::tensor::activation::{gelu, softmax};
+use burn::tensor::activation::{gelu, gelu_approximate, softmax};
 use burn::tensor::{Bytes, DType, Device, Int, Tensor, TensorData};
 use burn_store::{BurnpackStore, FloatCastAdapter, ModuleSnapshot};
 
 use crate::Error;
 
 pub mod mel;
+pub mod text;
 
 /// The languages Whisper knows, in the order of their tokens, the first being
 /// [`FIRST_LANGUAGE`].
@@ -43,6 +47,33 @@ pub const FIRST_LANGUAGE: u32 = 50_259;
 
 /// The token a transcript starts with.
 pub const START: u32 = 50_258;
+
+/// The token a transcript ends with; every token from it on is special.
+pub const END: u32 = 50_257;
+
+/// The token asking for a transcript in the language spoken.
+pub const TRANSCRIBE: u32 = 50_359;
+
+/// The token asking for text without timestamps.
+pub const NO_TIMESTAMPS: u32 = 50_363;
+
+/// A space alone, never the first token written.
+pub const BLANK: u32 = 220;
+
+/// The most tokens written for one 30 seconds: half the decoder's positions, as OpenAI's
+/// decoder allows.
+pub const LONGEST: usize = 224;
+
+/// Tokens Whisper never writes in a transcript: symbols and marks that aren't speech, and the
+/// task tokens, as the multilingual models' `suppress_tokens` list them.
+pub const NON_SPEECH: [u32; 88] = [
+    1, 2, 7, 8, 9, 10, 14, 25, 26, 27, 28, 29, 31, 58, 59, 60, 61, 62, 63, 90, 91, 92, 93, 359,
+    503, 522, 542, 873, 893, 902, 918, 922, 931, 1350, 1853, 1982, 2460, 2627, 3246, 3253, 3268,
+    3536, 3846, 3961, 4183, 4667, 6585, 6647, 7273, 9061, 9383, 10428, 10929, 11938, 12033, 12331,
+    12562, 13793, 14157, 14635, 15265, 15618, 16553, 16604, 18362, 18956, 20075, 21675, 22520,
+    26130, 26161, 26435, 28279, 29464, 31650, 32302, 32470, 36865, 42863, 47425, 49870, 50254,
+    50258, 50358, 50359, 50360, 50361, 50362,
+];
 
 /// A Whisper model's shape, as its published `config.json` gives it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -65,6 +96,9 @@ pub struct WhisperConfig {
     pub audio_positions: usize,
     /// The decoder's positions.
     pub text_positions: usize,
+    /// Whether GELU is the tanh approximation rather than exact. Whisper was trained with the
+    /// exact one; the approximation is there to compare with implementations that use it.
+    pub approximate_gelu: bool,
 }
 
 /// The layer norms' epsilon.
@@ -84,6 +118,7 @@ impl WhisperConfig {
             vocab_size: 51_865,
             audio_positions: 1500,
             text_positions: 448,
+            approximate_gelu: false,
         }
     }
 
@@ -121,6 +156,8 @@ impl WhisperConfig {
             },
             heads: self.heads,
             mel_bands: self.mel_bands,
+            text_positions: self.text_positions,
+            approximate_gelu: self.approximate_gelu,
         }
     }
 
@@ -211,6 +248,8 @@ pub struct Whisper {
     decoder: Decoder,
     heads: usize,
     mel_bands: usize,
+    text_positions: usize,
+    approximate_gelu: bool,
 }
 
 impl Whisper {
@@ -222,7 +261,11 @@ impl Whisper {
     /// The probabilities can't be read back from the device.
     pub fn languages(&self, samples: &[f32], device: &Device) -> Result<Vec<f32>, Error> {
         let spectrogram = mel::Front::new(self.mel_bands, device).spectrogram(samples, device);
-        let audio = self.encode(spectrogram);
+        self.languages_of(self.encode(spectrogram), device)
+    }
+
+    /// The probability of each language for `audio`, the encoder's output for one recording.
+    fn languages_of(&self, audio: Tensor<3>, device: &Device) -> Result<Vec<f32>, Error> {
         let start =
             Tensor::<2, Int>::from_data(TensorData::new(vec![i64::from(START)], [1, 1]), device);
         let hidden = self.decode(start, audio);
@@ -240,12 +283,87 @@ impl Whisper {
             .map_err(|e| Error::Output(format!("{e:?}")))
     }
 
+    /// The tokens of what is said in `samples` (16 kHz, from -1 to 1; only the first 30 seconds
+    /// are read), in `language` (its place in [`LANGUAGES`]) or else the most likely one, by
+    /// greedy decoding: each step writes the token scored highest, leaving out
+    /// [`NON_SPEECH`] and every special token but [`END`], and at the first step also
+    /// [`BLANK`] and [`END`]. It stops at [`END`], after [`LONGEST`] tokens, or at the
+    /// decoder's last position. The tokens given
+    /// back are the text's alone, without the ones it started from or the end.
+    ///
+    /// # Errors
+    ///
+    /// The scores can't be read back from the device.
+    pub fn transcribe(
+        &self,
+        samples: &[f32],
+        language: Option<usize>,
+        device: &Device,
+    ) -> Result<Vec<u32>, Error> {
+        let spectrogram = mel::Front::new(self.mel_bands, device).spectrogram(samples, device);
+        let audio = self.encode(spectrogram);
+        let language = match language {
+            Some(language) => language,
+            None => most_likely(&self.languages_of(audio.clone(), device)?),
+        };
+        let language = FIRST_LANGUAGE + u32::try_from(language).unwrap_or(0);
+        let mut tokens = vec![START, language, TRANSCRIBE, NO_TIMESTAMPS];
+        let prompt = tokens.len();
+        let table = self.decoder.embed_tokens.weight.val().transpose();
+        let [width, vocab] = table.dims();
+        let left_out = |first: bool| {
+            let values: Vec<f32> = (0..vocab)
+                .map(|id| {
+                    let id = u32::try_from(id).unwrap_or(u32::MAX);
+                    let barred = (id > END)
+                        || NON_SPEECH.contains(&id)
+                        || (first && (id == BLANK || id == END));
+                    if barred { f32::NEG_INFINITY } else { 0.0 }
+                })
+                .collect();
+            Tensor::<2>::from_data(TensorData::new(values, [1, vocab]), device)
+        };
+        let (at_first, after) = (left_out(true), left_out(false));
+        let room = self.text_positions.saturating_sub(prompt).min(LONGEST);
+        for step in 0..room {
+            let count = tokens.len();
+            let ids: Vec<i64> = tokens.iter().map(|&t| i64::from(t)).collect();
+            let ids = Tensor::<2, Int>::from_data(TensorData::new(ids, [1, count]), device);
+            let last = self
+                .decode(ids, audio.clone())
+                .narrow(1, count - 1, 1)
+                .reshape([1, width]);
+            let barred = if step == 0 {
+                at_first.clone()
+            } else {
+                after.clone()
+            };
+            let scores = last.matmul(table.clone()) + barred;
+            let next = scores
+                .argmax(1)
+                .into_data()
+                .convert::<i64>()
+                .try_to_vec::<i64>()
+                .map_err(|e| Error::Output(format!("{e:?}")))?;
+            let next = next
+                .first()
+                .and_then(|&t| u32::try_from(t).ok())
+                .unwrap_or(END);
+            if next == END {
+                break;
+            }
+            tokens.push(next);
+        }
+        Ok(tokens.split_off(prompt))
+    }
+
     /// The encoder's output for a batch of spectrograms (`[batch, mel bands, 3000]`):
     /// `[batch, 1500, width]`.
     pub fn encode(&self, spectrogram: Tensor<3>) -> Tensor<3> {
         let e = &self.encoder;
-        let x = gelu(e.conv1.forward(spectrogram));
-        let x = gelu(e.conv2.forward(x)).swap_dims(1, 2);
+        let act = |x| activation(x, self.approximate_gelu);
+        let x = act(e.conv1.forward(spectrogram));
+        let x = act(e.conv2.forward(x)).swap_dims(1, 2);
         let [batch, frames, width] = x.dims();
         let positions = e
             .embed_positions
@@ -255,7 +373,7 @@ impl Whisper {
             .reshape([1, frames, width]);
         let mut x = x + positions.expand([batch, frames, width]);
         for layer in &e.layers {
-            x = layer.forward(x, None, false, self.heads);
+            x = layer.forward(x, None, false, self);
         }
         e.layer_norm.forward(x)
     }
@@ -272,7 +390,7 @@ impl Whisper {
             .expand([batch, count]);
         let mut x = d.embed_tokens.forward(tokens) + d.embed_positions.forward(positions);
         for layer in &d.layers {
-            x = layer.forward(x, Some(audio.clone()), true, self.heads);
+            x = layer.forward(x, Some(audio.clone()), true, self);
         }
         d.layer_norm.forward(x)
     }
@@ -291,14 +409,24 @@ impl Whisper {
     }
 }
 
+/// The place of the highest of `probabilities`.
+fn most_likely(probabilities: &[f32]) -> usize {
+    probabilities
+        .iter()
+        .enumerate()
+        .max_by(|a, b| a.1.total_cmp(b.1))
+        .map_or(0, |(at, _)| at)
+}
+
 impl Block {
     fn forward(
         &self,
         x: Tensor<3>,
         audio: Option<Tensor<3>>,
         causal: bool,
-        heads: usize,
+        model: &Whisper,
     ) -> Tensor<3> {
+        let heads = model.heads;
         let normed = self.self_attn_layer_norm.forward(x.clone());
         let mut x = x + self
             .self_attn
@@ -310,7 +438,17 @@ impl Block {
             x = x + attention.forward(normed, audio, false, heads);
         }
         let normed = self.final_layer_norm.forward(x.clone());
-        x + self.fc2.forward(gelu(self.fc1.forward(normed)))
+        let fed = activation(self.fc1.forward(normed), model.approximate_gelu);
+        x + self.fc2.forward(fed)
+    }
+}
+
+/// GELU, exact or by the tanh approximation.
+fn activation<const D: usize>(x: Tensor<D>, approximate: bool) -> Tensor<D> {
+    if approximate {
+        gelu_approximate(x)
+    } else {
+        gelu(x)
     }
 }
 
