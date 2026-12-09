@@ -347,6 +347,109 @@ pub fn across_schema() -> Value {
     object(&fields)
 }
 
+/// The genres a catalogue lists for films, as TMDB names them.
+pub const FILM_GENRES: &[&str] = &[
+    "Action",
+    "Adventure",
+    "Animation",
+    "Comedy",
+    "Crime",
+    "Documentary",
+    "Drama",
+    "Family",
+    "Fantasy",
+    "History",
+    "Horror",
+    "Music",
+    "Mystery",
+    "Romance",
+    "Science Fiction",
+    "TV Movie",
+    "Thriller",
+    "War",
+    "Western",
+];
+
+/// The genres a catalogue lists for series, as TMDB names them.
+pub const SERIES_GENRES: &[&str] = &[
+    "Action & Adventure",
+    "Animation",
+    "Comedy",
+    "Crime",
+    "Documentary",
+    "Drama",
+    "Family",
+    "Kids",
+    "Mystery",
+    "News",
+    "Reality",
+    "Sci-Fi & Fantasy",
+    "Soap",
+    "Talk",
+    "War & Politics",
+    "Western",
+];
+
+/// The genres a title of `kind` may have.
+pub fn genres_for(kind: &str) -> &'static [&'static str] {
+    if kind == "film" {
+        FILM_GENRES
+    } else {
+        SERIES_GENRES
+    }
+}
+
+/// The fewest and most genres a title is given.
+pub const GENRES: (usize, usize) = (1, 3);
+
+/// The fewest and most keywords a title is given.
+pub const KEYWORDS: (usize, usize) = (4, 8);
+
+/// The prompt asking for a title's genres and keywords as a catalogue lists them.
+pub fn facts(kind: &str, name: &str, description: &str) -> String {
+    let (fewest_genres, most_genres) = GENRES;
+    let (fewest_keywords, most_keywords) = KEYWORDS;
+    format!(
+        "Here is a {kind} in a home media library.\n\
+         Name: {name}\n\
+         Description: {description}\n\n\
+         List it as a movie database would.\n\
+         - genres: {fewest_genres} to {most_genres} of: {}; most fitting first\n\
+         - keywords: {fewest_keywords} to {most_keywords} keywords in lowercase English, the way a \
+         catalogue's keyword list reads: subjects, settings and places, periods, professions, plot \
+         elements, source material. At most one tone or style keyword, and only when an editor \
+         plainly would add one. None may contain its name, and each must be supported by the \
+         description.",
+        genres_for(kind).join(", ")
+    )
+}
+
+/// The shape of a title's genres and keywords, its genres from those of `kind`.
+pub fn facts_schema(kind: &str) -> Value {
+    let (fewest_genres, most_genres) = GENRES;
+    let (fewest_keywords, most_keywords) = KEYWORDS;
+    object(&[
+        (
+            "genres",
+            json!({
+                "type": "array",
+                "items": { "type": "string", "enum": genres_for(kind) },
+                "minItems": fewest_genres,
+                "maxItems": most_genres,
+            }),
+        ),
+        (
+            "keywords",
+            json!({
+                "type": "array",
+                "items": { "type": "string" },
+                "minItems": fewest_keywords,
+                "maxItems": most_keywords,
+            }),
+        ),
+    ])
+}
+
 /// A list of between `fewest` and `most` numbers from 1 to `count`. That they differ isn't
 /// part of the schema, which the teacher's grammar can't hold; a repeat is read once.
 fn numbers(count: usize, fewest: usize, most: usize) -> Value {

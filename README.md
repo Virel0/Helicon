@@ -68,6 +68,7 @@ helicon-teach searches /path/to/work    # then post searches/requests
 helicon-teach moods /path/to/work       # then post moods/requests
 helicon-teach judge /path/to/work       # then post judge/requests
 helicon-teach across /path/to/work      # then post across/requests
+helicon-teach facts /path/to/work       # then post facts/requests
 helicon-teach collect /path/to/work crates/helicon-eval/data/text-search.toml /path/to/encoder /path/to/train.json
 ```
 
@@ -90,6 +91,10 @@ use.
 `across` asks, for each title, for a paraphrase and a detail typed in a language other than
 the title's own; `collect` keeps them as searches of their own kind, `across`, screened like
 every other search.
+
+`facts` asks, for each title, for one to three genres from TMDB's list for its kind and four to
+eight keywords; `collect` keeps only listed genres and keywords that don't name the title, and
+the encoder reads them between a title's name and its description.
 
 ## Fine-tuning
 

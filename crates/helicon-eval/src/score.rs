@@ -182,7 +182,7 @@ pub fn run(name: &str, folder: &Path, device: Device) -> Result<(), String> {
     let passages: Vec<String> = set
         .titles
         .iter()
-        .map(|t| format!("{}. {}", t.name, t.description))
+        .map(|t| helicon_models::title_text(&t.name, &t.genres, &t.keywords, &t.description))
         .collect();
     let passages: Vec<&str> = passages.iter().map(String::as_str).collect();
     // Once to warm up (a GPU compiles its kernels on first use), then timed.
@@ -283,6 +283,8 @@ mod tests {
             cluster: cluster.map(str::to_owned),
             name: id.to_owned(),
             language: "en".to_owned(),
+            genres: Vec::new(),
+            keywords: Vec::new(),
             description: String::new(),
         };
         let set = TestSet {

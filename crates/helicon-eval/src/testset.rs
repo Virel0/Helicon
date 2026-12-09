@@ -35,6 +35,12 @@ pub struct Title {
     pub name: String,
     /// The language of its name and description.
     pub language: String,
+    /// Its genres, from the catalogue's list for its kind.
+    #[serde(default)]
+    pub genres: Vec<String>,
+    /// Its keywords, as a catalogue lists them.
+    #[serde(default)]
+    pub keywords: Vec<String>,
     /// What it's about.
     pub description: String,
 }

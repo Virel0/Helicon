@@ -83,6 +83,12 @@ pub struct Title {
     pub language: String,
     /// Its name.
     pub name: String,
+    /// Its genres, from the catalogue's list for its kind.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub genres: Vec<String>,
+    /// Its keywords, as a catalogue lists them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub keywords: Vec<String>,
     /// Its catalogue description.
     pub description: String,
 }
@@ -192,7 +198,9 @@ pub struct Report {
 pub fn run(folder: &Path, test_set: &Path, encoder: &Path, out: &Path) -> Result<String, String> {
     let (invented, title_answers) = stages::invented(folder)?;
     let search_answers = Stage::new(folder, "searches").answers()?;
-    let (titles, mut searches) = candidates(&invented, &search_answers.usable);
+    let (mut titles, mut searches) = candidates(&invented, &search_answers.usable);
+    let facts_answers = Stage::new(folder, "facts").answers()?;
+    let facts_report = add_facts(&mut titles, &facts_answers.usable);
     let across_answers = Stage::new(folder, "across").answers()?;
     searches.extend(across_searches(&invented, &across_answers.usable));
     let test: TestSet = std::fs::read_to_string(test_set)
@@ -230,10 +238,12 @@ pub fn run(folder: &Path, test_set: &Path, encoder: &Path, out: &Path) -> Result
     let json = serde_json::to_vec_pretty(&kept).map_err(|e| e.to_string())?;
     std::fs::write(out, json).map_err(|e| format!("{}: {e}", out.display()))?;
     Ok(format!(
-        "titles: {}\nsearches: {}\nacross: {}\n{mood_rounds}\n{}\n{}\nkept {} titles, {} searches and {} moods",
+        "titles: {}\nsearches: {}\nacross: {}\nfacts: {}\n{}\n{mood_rounds}\n{}\n{}\nkept {} titles, {} searches and {} moods",
         stages::summary(&title_answers),
         stages::summary(&search_answers),
         stages::summary(&across_answers),
+        stages::summary(&facts_answers),
+        describe_facts(&facts_report),
         describe(&report),
         describe_moods(&mood_report),
         kept.titles.len(),
@@ -442,6 +452,76 @@ pub fn across_searches(
     searches
 }
 
+/// What [`add_facts`] did.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct FactsReport {
+    /// Titles given genres or keywords.
+    pub titles: usize,
+    /// Genres dropped as not on the list for the title's kind, or repeated.
+    pub genres_dropped: usize,
+    /// Keywords dropped as naming the title, or repeated.
+    pub keywords_dropped: usize,
+}
+
+/// Gives each title the genres and keywords answered for it: genres only from the list for
+/// its kind, keywords lower-cased and none containing its name, each once and no more than
+/// asked for.
+pub fn add_facts(
+    titles: &mut [Title],
+    answers: &std::collections::BTreeMap<String, Value>,
+) -> FactsReport {
+    let mut report = FactsReport::default();
+    for title in titles {
+        let Some(answer) = answers.get(&title.id) else {
+            continue;
+        };
+        let allowed = crate::prompts::genres_for(&title.kind);
+        let name = normal(&title.name);
+        for text in stages::listed(answer, "genres") {
+            let Some(genre) = text.as_str().map(str::trim) else {
+                continue;
+            };
+            if allowed.contains(&genre)
+                && !title.genres.iter().any(|g| g == genre)
+                && title.genres.len() < crate::prompts::GENRES.1
+            {
+                title.genres.push(genre.to_owned());
+            } else {
+                report.genres_dropped += 1;
+            }
+        }
+        for text in stages::listed(answer, "keywords") {
+            let Some(keyword) = text.as_str().map(|k| k.trim().to_lowercase()) else {
+                continue;
+            };
+            if keyword.is_empty() {
+                continue;
+            }
+            if names_title(&normal(&keyword), &name)
+                || title.keywords.contains(&keyword)
+                || title.keywords.len() >= crate::prompts::KEYWORDS.1
+            {
+                report.keywords_dropped += 1;
+            } else {
+                title.keywords.push(keyword);
+            }
+        }
+        if !title.genres.is_empty() || !title.keywords.is_empty() {
+            report.titles += 1;
+        }
+    }
+    report
+}
+
+/// The genres and keywords report as a line of text.
+fn describe_facts(r: &FactsReport) -> String {
+    format!(
+        "genres and keywords for {} titles; dropped {} genres not on the list or repeated, {} \
+         keywords naming the title or repeated",
+        r.titles, r.genres_dropped, r.keywords_dropped
+    )
+}
+
 /// Every invented title, and every search answered for one, in order.
 pub fn candidates(
     invented: &[Invented],
@@ -456,6 +536,8 @@ pub fn candidates(
             topic: t.topic.clone(),
             language: t.language.code.to_owned(),
             name: t.name.clone(),
+            genres: Vec::new(),
+            keywords: Vec::new(),
             description: t.description.clone(),
         });
         let Some(answer) = answers.get(&t.id) else {

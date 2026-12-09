@@ -24,6 +24,10 @@ struct File {
 struct FileTitle {
     id: String,
     name: String,
+    #[serde(default)]
+    genres: Vec<String>,
+    #[serde(default)]
+    keywords: Vec<String>,
     description: String,
 }
 
@@ -101,7 +105,12 @@ pub fn read(path: &Path, tokens: &Tokens) -> Result<(Split, Linked), String> {
     let mut placed = std::collections::HashMap::new();
     for title in &file.titles {
         let ids = tokens
-            .ids(&format!("{}. {}", title.name, title.description))
+            .ids(&helicon_models::title_text(
+                &title.name,
+                &title.genres,
+                &title.keywords,
+                &title.description,
+            ))
             .map_err(|e| e.to_string())?;
         let back = held(&title.id);
         let part = if back { &mut held_back } else { &mut train };
