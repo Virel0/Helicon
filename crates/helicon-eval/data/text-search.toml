@@ -1,4 +1,4 @@
-# Test set for search by description: invented film and series titles with catalogue overviews, and the queries a good search should answer. Every title, name and description is invented.
+# Test set for search by description: invented film and series titles with catalogue overviews, and the queries a good search should answer. Every title, name and description is invented. Each title's genres (from TMDB's list for its kind) and keywords were written from its name and description alone, without the queries.
 
 [[title]]
 id = "ballast"
@@ -6,6 +6,8 @@ kind = "film"
 cluster = "heist"
 name = "Ballast"
 language = "en"
+genres = ["Science Fiction", "Thriller", "Crime"]
+keywords = ["heist", "outer space", "jupiter", "pilot", "betrayal", "spaceship", "double cross"]
 description = "A disgraced cargo pilot assembles a crew of misfits to rob a corporate freighter hauling refined iridium between the moons of Jupiter. Every member of the team has a reason to betray the others before the airlock opens."
 
 [[title]]
@@ -14,6 +16,8 @@ kind = "film"
 cluster = "heist"
 name = "The Pearl Street Account"
 language = "en"
+genres = ["Crime", "Drama", "History"]
+keywords = ["bank robbery", "1920s", "chicago", "forgery", "revenge", "jazz", "foreclosure", "heist"]
 description = "Chicago, 1926. A soft-spoken bank clerk teams up with a jazz pianist and a forger to empty the vault of the bank that foreclosed on her father's farm, on the one night the city's police are busy guarding the mayor's ball."
 
 [[title]]
@@ -22,6 +26,8 @@ kind = "film"
 cluster = "heist"
 name = "Even Money"
 language = "en"
+genres = ["Crime", "Thriller"]
+keywords = ["casino", "macau", "heist", "twins", "card cheat", "con artist", "last job"]
 description = "A retired card cheat is pulled back for one last job against a casino on the Macau waterfront run by identical twin brothers who are never seen in the same room. To beat the house, his crew must first work out which twin they are dealing with."
 
 [[title]]
@@ -30,6 +36,8 @@ kind = "film"
 cluster = "heist"
 name = "The Velvet Rope Club"
 language = "en"
+genres = ["Comedy", "Crime"]
+keywords = ["retirement home", "madrid", "stolen art", "painting", "elderly", "museum", "heist"]
 description = "Five residents of a Madrid retirement home, bored of bingo, plot to steal back a painting one of them swears was taken from her family decades ago. Their walking frames and hearing aids turn out to be excellent cover inside the national gallery."
 
 [[title]]
@@ -38,6 +46,8 @@ kind = "series"
 cluster = "cooking-show"
 name = "Rise and Fall"
 language = "en"
+genres = ["Reality"]
+keywords = ["baking competition", "amateur baker", "pastry", "cooking competition", "elimination", "barn"]
 description = "Twelve amateur bakers compete in a converted barn, facing a new technical challenge each week, from laminated pastry to sugar sculpture. One baker goes home every episode until a single winner takes the golden whisk."
 
 [[title]]
@@ -46,6 +56,8 @@ kind = "series"
 cluster = "cooking-show"
 name = "Curbside"
 language = "en"
+genres = ["Documentary", "Reality"]
+keywords = ["street food", "southeast asia", "travel", "cook", "family recipe", "cuisine", "market"]
 description = "A former line cook travels by scooter and night bus through the cities of Southeast Asia, eating at market stalls and roadside carts and learning each dish from the families who have cooked it for generations."
 
 [[title]]
@@ -54,6 +66,8 @@ kind = "series"
 cluster = "cooking-show"
 name = "Last Orders"
 language = "en"
+genres = ["Reality"]
+keywords = ["restaurant", "makeover", "family business", "restaurateur", "diner", "trattoria", "family conflict"]
 description = "A blunt veteran restaurateur spends a week with struggling family-run diners and trattorias on the brink of closing, overhauling menus, refereeing family arguments and deciding whether the business can still be saved."
 
 [[title]]
@@ -62,6 +76,8 @@ kind = "series"
 cluster = "cooking-show"
 name = "Embers & Iron"
 language = "en"
+genres = ["Reality", "Documentary"]
+keywords = ["outdoor cooking", "hiking", "foraging", "campfire", "wilderness", "national forest", "friendship"]
 description = "Two old friends hike into national forests and mountain valleys with nothing but a cast-iron pan, a backpack and whatever they can forage, cooking a full meal over an open flame at the end of each trail."
 
 [[title]]
@@ -70,6 +86,8 @@ kind = "film"
 cluster = "haunted-place"
 name = "Saltglass"
 language = "en"
+genres = ["Horror", "Mystery", "Thriller"]
+keywords = ["lighthouse", "norway", "meteorologist", "widow", "island", "ghost", "winter", "logbook"]
 description = "A widowed meteorologist takes a winter posting on a remote rock off the Norwegian coast where the light keeps switching on by itself. The logbook left by the previous keeper suggests he never actually left."
 
 [[title]]
@@ -78,6 +96,8 @@ kind = "series"
 cluster = "haunted-place"
 name = "The Quiet Wing"
 language = "en"
+genres = ["Mystery", "Drama"]
+keywords = ["boarding school", "wales", "ghost", "scholarship student", "haunting", "dark past", "1910s"]
 description = "When a scholarship student arrives at an isolated Welsh boarding school, she hears children singing behind a bricked-up corridor that the staff insist has been empty since 1911. Each episode peels back another layer of the school's past."
 
 [[title]]
@@ -86,6 +106,8 @@ kind = "film"
 cluster = "haunted-place"
 name = "Hollow Acre"
 language = "en"
+genres = ["Horror", "Thriller"]
+keywords = ["farmhouse", "nebraska", "well", "toddler", "rural", "supernatural", "young couple"]
 description = "A young couple buys a cheap farmhouse in rural Nebraska, ignoring the neighbours' warnings about the covered well in the yard. Soon their toddler starts chatting happily with someone at the bottom of it."
 
 [[title]]
@@ -94,6 +116,8 @@ kind = "film"
 cluster = "haunted-place"
 name = "Last Sailing"
 language = "en"
+genres = ["Horror", "Mystery"]
+keywords = ["ferry", "scotland", "shipwreck", "ghost", "island", "passenger", "sea voyage"]
 description = "On the final overnight ferry of the season from the Scottish mainland to the islands, a handful of passengers realize that the crew wear the same faces as the victims of a sinking forty years earlier."
 
 [[title]]
@@ -102,6 +126,8 @@ kind = "series"
 cluster = "dog"
 name = "Biscuit Investigates"
 language = "en"
+genres = ["Animation", "Kids", "Mystery"]
+keywords = ["dog", "terrier", "detective", "neighborhood", "cat", "preschool", "talking animals"]
 description = "A scruffy terrier with an extraordinary nose solves neighbourhood mysteries, from missing garden gnomes to stolen pies and a parrot that won't stop whistling, with help from a nervous cat and a girl who writes everything down. An animated series for young children."
 
 [[title]]
@@ -110,6 +136,8 @@ kind = "film"
 cluster = "dog"
 name = "The Long Way Back to Hattie"
 language = "en"
+genres = ["Family", "Adventure", "Drama"]
+keywords = ["dog", "sheepdog", "rocky mountains", "wilderness", "journey home", "survival", "car accident"]
 description = "Separated from his family after a car accident in the Rockies, an old sheepdog crosses three hundred miles of mountain wilderness, rivers and highway to find the girl who raised him."
 
 [[title]]
@@ -118,6 +146,8 @@ kind = "film"
 cluster = "dog"
 name = "Ninety Below"
 language = "en"
+genres = ["Family", "Adventure", "Drama"]
+keywords = ["alaska", "sled dog", "husky", "dog sled race", "teenage girl", "grief", "mother daughter relationship"]
 description = "A teenage girl in Alaska trains a team of rejected sled dogs, led by a half-blind husky, to enter the thousand-mile race her late mother never finished."
 
 [[title]]
@@ -126,6 +156,8 @@ kind = "film"
 cluster = "dog"
 name = "Woof for Office"
 language = "en"
+genres = ["Comedy", "Family"]
+keywords = ["election", "dog", "vermont", "small town", "mayor", "basset hound", "write-in campaign", "satire"]
 description = "When a small Vermont town's mayoral election ends in a tie between two equally unpopular candidates, a write-in campaign for the fire station's basset hound gets out of hand and ends up on national television."
 
 [[title]]
@@ -134,6 +166,8 @@ kind = "film"
 cluster = "war-drama"
 name = "Below the Convoy"
 language = "en"
+genres = ["War", "Thriller", "History"]
+keywords = ["submarine", "world war ii", "1940s", "north atlantic", "destroyer", "naval warfare", "claustrophobia"]
 description = "In 1942, the young captain of a damaged submarine must hide on the floor of the North Atlantic while enemy destroyers circle overhead, as the air runs out and the crew begins to turn on each other."
 
 [[title]]
@@ -142,6 +176,8 @@ kind = "film"
 cluster = "war-drama"
 name = "The Lantern Ward"
 language = "en"
+genres = ["War", "Drama", "History"]
+keywords = ["world war i", "nurse", "field hospital", "western front", "1910s", "shelling", "bureaucracy"]
 description = "Three volunteer nurses from different corners of England arrive at a field hospital behind the Western Front in 1916, and fight exhaustion, shelling and army bureaucracy to keep their patients alive."
 
 [[title]]
@@ -150,6 +186,8 @@ kind = "series"
 cluster = "war-drama"
 name = "The Cipher House"
 language = "en"
+genres = ["War & Politics", "Drama", "Mystery"]
+keywords = ["world war ii", "codebreaking", "stately home", "cryptography", "secret", "espionage", "1940s"]
 description = "In a requisitioned country house during the Second World War, a team of crossword enthusiasts, chess players and linguists race to crack enemy naval codes, while one of them hides a dangerous secret."
 
 [[title]]
@@ -158,6 +196,8 @@ kind = "film"
 cluster = "war-drama"
 name = "Tin Wings"
 language = "en"
+genres = ["War", "Drama", "Romance"]
+keywords = ["world war ii", "pacific ocean", "pilot", "seaplane", "rescue mission", "atoll", "1940s", "radio operator"]
 description = "A squadron of young seaplane pilots stationed on a tiny Pacific atoll in 1943 fly rescue missions for downed airmen, while the island's only radio operator falls for one of them."
 
 [[title]]
@@ -166,6 +206,8 @@ kind = "film"
 cluster = "life-in-space"
 name = "Quiet Orbit"
 language = "en"
+genres = ["Science Fiction", "Drama"]
+keywords = ["survival", "moon", "geologist", "stranded", "isolation", "solar storm", "rescue", "robot"]
 description = "After a solar storm wrecks her survey base on an icy moon, a geologist must survive alone for nine months, growing food in melted ice and talking to a broken rover, until a rescue ship can reach her."
 
 [[title]]
@@ -174,6 +216,8 @@ kind = "series"
 cluster = "life-in-space"
 name = "The Hundredth Year"
 language = "en"
+genres = ["Sci-Fi & Fantasy", "Drama"]
+keywords = ["generation ship", "colony ship", "space travel", "revolt", "conspiracy", "farmer", "class conflict"]
 description = "Aboard a vast colony ship a century into its voyage, the descendants of the original crew no longer agree on where they are going. When the ship's archive turns out to be falsified, a farmer from the lower decks leads a revolt."
 
 [[title]]
@@ -182,6 +226,8 @@ kind = "series"
 cluster = "life-in-space"
 name = "Zero-G General"
 language = "en"
+genres = ["Sci-Fi & Fantasy", "Drama"]
+keywords = ["space station", "hospital", "doctor", "nurse", "medical drama", "low gravity", "surgery", "smuggler"]
 description = "Doctors and nurses on an orbiting hospital station treat miners, tourists and the occasional smuggler, juggling impossible surgery in low gravity with the rivalries of a crew who can never go home after a shift."
 
 [[title]]
@@ -190,6 +236,8 @@ kind = "film"
 cluster = "life-in-space"
 name = "Hardrock"
 language = "en"
+genres = ["Science Fiction", "Drama"]
+keywords = ["asteroid", "mining", "labor strike", "trade union", "cover-up", "grandmother", "workplace accident"]
 description = "On a remote mining asteroid, workers lay down their drills after a fatal accident the company tries to cover up. Their union leader, a stubborn grandmother of six, must hold the strike together as supplies run low."
 
 [[title]]
@@ -198,6 +246,8 @@ kind = "film"
 cluster = "western"
 name = "Iron Ruth"
 language = "en"
+genres = ["Western", "Drama", "Action"]
+keywords = ["wyoming", "1870s", "bounty hunter", "widow", "revenge", "outlaw", "gang", "badlands"]
 description = "Wyoming, 1879. A widow turned bounty hunter tracks the gang that burned her homestead across the badlands, with a reluctant teenage outlaw as her only guide."
 
 [[title]]
@@ -206,6 +256,8 @@ kind = "series"
 cluster = "western"
 name = "Railhead"
 language = "en"
+genres = ["Western", "Drama"]
+keywords = ["sheriff", "kansas", "railroad", "frontier town", "war veteran", "land speculation", "gambling", "19th century"]
 description = "A war veteran becomes sheriff of a lawless Kansas town just as the tracks arrive, bringing gamblers, land speculators and a company that wants to own every lot on Main Street."
 
 [[title]]
@@ -214,6 +266,8 @@ kind = "film"
 cluster = "western"
 name = "Dust and Hoofbeats"
 language = "en"
+genres = ["Western", "Family", "Adventure"]
+keywords = ["cattle drive", "texas", "orphan", "rancher", "cowboy", "coming of age", "mission school"]
 description = "When his ranch hands desert him, an ageing cattleman hires eleven orphans from a Texas mission school to drive his herd six hundred miles north, teaching them to ride, rope and survive along the way."
 
 [[title]]
@@ -222,6 +276,8 @@ kind = "film"
 cluster = "western"
 name = "The Washhouse"
 language = "en"
+genres = ["Western", "Mystery", "Drama"]
+keywords = ["nevada", "silver mining", "1870s", "chinese immigrant", "laundry", "poisoning", "racism", "mining camp"]
 description = "In a Nevada silver-mining camp in 1870, the Cantonese immigrant who runs the town laundry quietly uncovers who has been poisoning the miners' well, while the townsfolk would rather blame him."
 
 [[title]]
@@ -230,6 +286,8 @@ kind = "film"
 cluster = "time-loop"
 name = "The Toast"
 language = "en"
+genres = ["Comedy", "Fantasy", "Romance"]
+keywords = ["time loop", "wedding", "best man", "sister", "family feud", "speech", "wedding cake"]
 description = "A best man who loathes weddings is forced to relive his sister's wedding day over and over, and can only escape by fixing the speech he ruined, the cake he dropped and the feud he started between the two families."
 
 [[title]]
@@ -238,6 +296,8 @@ kind = "film"
 cluster = "time-loop"
 name = "Saint Agnes, Ward Four"
 language = "en"
+genres = ["Thriller", "Mystery", "Science Fiction"]
+keywords = ["time loop", "surgeon", "hospital", "night shift", "murder", "conspiracy", "medical"]
 description = "A night-shift surgeon relives the same twelve hours each time a patient dies on her table, and slowly realizes the deaths are not accidents and that someone on her own team is behind them."
 
 [[title]]
@@ -246,6 +306,8 @@ kind = "film"
 cluster = "time-loop"
 name = "Powder Day"
 language = "en"
+genres = ["Comedy", "Romance", "Fantasy"]
+keywords = ["time loop", "ski resort", "alps", "ski instructor", "tourist", "skiing"]
 description = "A cynical ski instructor keeps waking up on the last day of the season at a resort in the Alps, and the only person who seems to notice is the tourist who keeps crashing into her on the beginners' slope."
 
 [[title]]
@@ -254,6 +316,8 @@ kind = "film"
 cluster = "family-business"
 name = "Sunday Loaves"
 language = "en"
+genres = ["Drama", "Family", "Comedy"]
+keywords = ["bakery", "baltimore", "grandmother", "grandchildren", "landlord", "summer", "neighborhood", "fundraising"]
 description = "A grandmother's corner bakery in Baltimore has fed the neighbourhood for forty years, but when the landlord sells the building, her three grandchildren have one summer to raise the money and keep the ovens running."
 
 [[title]]
@@ -262,6 +326,8 @@ kind = "film"
 cluster = "family-business"
 name = "The Back Room"
 language = "en"
+genres = ["Drama", "Comedy"]
+keywords = ["bookshop", "edinburgh", "stockbroker", "stroke", "literacy", "family business", "scotland", "homecoming"]
 description = "When his grandfather has a stroke, a burned-out stockbroker returns to Edinburgh to sell the family's crumbling second-hand bookshop, and discovers it has been secretly funding the town's adult reading classes."
 
 [[title]]
@@ -270,6 +336,8 @@ kind = "film"
 cluster = "family-business"
 name = "Twice Nightly"
 language = "en"
+genres = ["Drama", "Comedy"]
+keywords = ["cinema", "sisters", "inheritance", "seaside town", "kent", "supermarket", "estranged family"]
 description = "Two estranged sisters inherit their father's single-screen cinema in a seaside town in Kent and must decide whether to sell it to a supermarket chain or keep projecting old films to a dwindling audience."
 
 [[title]]
@@ -278,6 +346,8 @@ kind = "film"
 cluster = "family-business"
 name = "Coin-Op"
 language = "en"
+genres = ["Comedy", "Drama"]
+keywords = ["laundromat", "queens", "divorce", "father", "inheritance", "property developer", "new york city", "gentrification"]
 description = "A recently divorced father takes over his late uncle's laundromat in Queens and slowly becomes the confidant of every regular waiting for a dryer, while a property developer circles the block."
 
 [[title]]
@@ -286,6 +356,8 @@ kind = "series"
 cluster = "local-detective"
 name = "Acqua Alta"
 language = "en"
+genres = ["Crime", "Mystery", "Drama"]
+keywords = ["venice", "police commissioner", "murder", "flood", "gondolier", "glassblowing", "italy", "water taxi"]
 description = "A dry-witted police commissioner patrols Venice by water taxi, solving murders among glassblowers, gondoliers and wealthy visitors while the city floods around him every winter."
 
 [[title]]
@@ -294,6 +366,8 @@ kind = "series"
 cluster = "local-detective"
 name = "Machair"
 language = "en"
+genres = ["Crime", "Drama", "Mystery"]
+keywords = ["detective", "hebrides", "island", "scotland", "small community", "police", "investigation"]
 description = "A detective sergeant exiled from Glasgow to a windswept Hebridean island finds that in a community of nine hundred people, everyone is a witness and nobody talks."
 
 [[title]]
@@ -302,6 +376,8 @@ kind = "series"
 cluster = "local-detective"
 name = "Ruas de Nevoeiro"
 language = "pt"
+genres = ["Crime", "Drama", "Mystery"]
+keywords = ["lisbon", "1950s", "police inspector", "widower", "fado", "dictatorship", "informant", "father daughter relationship"]
 description = "Lisboa, 1953. Um inspetor da polícia, viúvo e desconfiado do regime, investiga crimes nas ruelas de Alfama enquanto tenta proteger a filha, que canta fado num bar frequentado por informadores."
 
 [[title]]
@@ -310,6 +386,8 @@ kind = "series"
 cluster = "local-detective"
 name = "Bouchon"
 language = "fr"
+genres = ["Crime", "Comedy", "Mystery"]
+keywords = ["lyon", "chef", "police lieutenant", "cuisine", "france", "retirement", "investigation", "gastronomy"]
 description = "À Lyon, un ancien chef étoilé à la retraite met son palais infaillible au service d'une jeune lieutenante de police. Chaque enquête commence par un détail culinaire que personne d'autre n'a remarqué."
 
 [[title]]
@@ -318,6 +396,8 @@ kind = "film"
 cluster = "wildlife-doc"
 name = "The Dam Builders"
 language = "en"
+genres = ["Documentary"]
+keywords = ["beaver", "wildlife", "canada", "nature", "forest", "seasons", "animal family"]
 description = "Filmed over four seasons in the forests of northern Canada, this documentary follows a beaver family as they build, repair and defend their lodge, from the spring floods to the frozen silence of winter."
 
 [[title]]
@@ -326,6 +406,8 @@ kind = "film"
 cluster = "wildlife-doc"
 name = "Moonlit Shallows"
 language = "en"
+genres = ["Documentary"]
+keywords = ["coral reef", "pacific ocean", "underwater", "nocturnal animal", "octopus", "marine life", "nature", "spawning"]
 description = "Using new low-light cameras, this documentary dives into a Pacific coral reef after sunset, when parrotfish sleep in bubbles of mucus, octopuses hunt and the corals spawn together in a single night under the full moon."
 
 [[title]]
@@ -334,6 +416,8 @@ kind = "film"
 cluster = "wildlife-doc"
 name = "Ghost of the Ridge"
 language = "en"
+genres = ["Documentary"]
+keywords = ["snow leopard", "himalaya", "ladakh", "wildlife", "india", "mountains", "nature", "wildlife filmmaking"]
 description = "A small team of trackers spends two winters in the high Himalaya of Ladakh trying to film a snow leopard mother raising her cubs on some of the steepest cliffs on Earth."
 
 [[title]]
@@ -342,6 +426,8 @@ kind = "series"
 cluster = "wildlife-doc"
 name = "Concrete Wilds"
 language = "en"
+genres = ["Documentary"]
+keywords = ["urban ecology", "fox", "london", "coyote", "chicago", "macaque", "jaipur", "nature"]
 description = "A three-part documentary series about the animals that have made cities their home: foxes raiding bins in London, coyotes crossing Chicago highways and macaques stealing snacks in Jaipur."
 
 [[title]]
@@ -350,6 +436,8 @@ kind = "film"
 cluster = "music-story"
 name = "La Cave aux Merles"
 language = "fr"
+genres = ["Documentary", "Music", "History"]
+keywords = ["jazz", "paris", "jazz club", "1960s", "left bank", "archive footage", "musician", "exile"]
 description = "Documentaire sur un minuscule club de jazz de la rive gauche où, dans les années soixante, musiciens américains en exil et étudiants parisiens jouaient jusqu'à l'aube. Archives inédites et témoignages des derniers habitués."
 
 [[title]]
@@ -358,6 +446,8 @@ kind = "film"
 cluster = "music-story"
 name = "Still Loud"
 language = "en"
+genres = ["Comedy", "Music", "Drama"]
+keywords = ["punk rock", "belfast", "band reunion", "northern ireland", "middle age", "concert", "riot"]
 description = "Thirty years after their last gig ended in a riot, the four members of a forgotten Belfast punk band, now a plumber, a teacher, a priest and a grandmother, reunite for one more show."
 
 [[title]]
@@ -366,6 +456,8 @@ kind = "film"
 cluster = "music-story"
 name = "Harmony Seam"
 language = "en"
+genres = ["Drama", "Music", "Family"]
+keywords = ["choir", "wales", "mining town", "music teacher", "children", "competition", "community"]
 description = "In a former coal-mining town in the Welsh valleys, a retired music teacher builds a children's choir from scratch and takes it to a national competition, as the community looks for something to be proud of again."
 
 [[title]]
@@ -374,6 +466,8 @@ kind = "film"
 cluster = "music-story"
 name = "Third Mainland"
 language = "en"
+genres = ["Documentary", "Music"]
+keywords = ["lagos", "nigeria", "music producer", "self-taught", "shipping container", "club music"]
 description = "A documentary portrait of a self-taught beatmaker working out of a converted shipping container in Lagos, whose tracks travel from the city's minibuses to clubs in London and Atlanta."
 
 [[title]]
@@ -382,6 +476,8 @@ kind = "series"
 cluster = "sports-doc"
 name = "The Muddy Eleven"
 language = "en"
+genres = ["Documentary"]
+keywords = ["women's football", "yorkshire", "village", "amateur sport", "soccer", "relegation", "sports team"]
 description = "A documentary season with a women's football team from a farming village in Yorkshire, made up of a vet, two sisters, a dinner lady and a retired goalkeeper, as they fight relegation from the county league."
 
 [[title]]
@@ -390,6 +486,8 @@ kind = "film"
 cluster = "sports-doc"
 name = "Two Hundred and Fifty"
 language = "en"
+genres = ["Documentary"]
+keywords = ["ultramarathon", "sahara", "desert", "running", "endurance", "extreme heat", "race"]
 description = "Runners from twenty countries attempt a seven-day, self-supported race across the Sahara, carrying everything they need on their backs as temperatures pass fifty degrees."
 
 [[title]]
@@ -398,6 +496,8 @@ kind = "film"
 cluster = "sports-doc"
 name = "Opening Theory"
 language = "en"
+genres = ["Documentary"]
+keywords = ["chess", "kerala", "india", "child prodigy", "girl", "championship", "self-taught", "fishing village"]
 description = "A documentary following an eleven-year-old girl from a fishing town in Kerala who taught herself chess on a cracked phone, as she qualifies for a world youth championship abroad."
 
 [[title]]
@@ -406,6 +506,8 @@ kind = "film"
 cluster = "sports-doc"
 name = "土俵の朝"
 language = "ja"
+genres = ["Documentary"]
+keywords = ["sumo", "tokyo", "japan", "wrestler", "training", "tradition", "tournament"]
 description = "東京の下町にある小さな相撲部屋で暮らす若い力士たちの一年を追ったドキュメンタリー。早朝の稽古、ちゃんこ鍋、そして昇進をかけた本場所までを静かに見つめる。"
 
 [[title]]
@@ -414,6 +516,8 @@ kind = "series"
 cluster = "true-crime"
 name = "The Second Signature"
 language = "en"
+genres = ["Documentary", "Crime"]
+keywords = ["art forgery", "true crime", "ghent", "belgium", "fraud", "auction house", "museum", "old masters"]
 description = "A true-crime series about a quiet restorer from Ghent who, over twenty years, sold hundreds of fake old-master drawings to museums and collectors, and the young auction-house intern who finally noticed."
 
 [[title]]
@@ -422,6 +526,8 @@ kind = "film"
 cluster = "true-crime"
 name = "Quick Pick"
 language = "en"
+genres = ["Documentary", "Crime"]
+keywords = ["lottery", "fraud", "true crime", "statistics", "rigging", "jackpot", "computer technician"]
 description = "How a computer technician at a state lottery rigged the draw machines to win a string of jackpots through friends and relatives, and the statistician who noticed the winners kept buying tickets at the same petrol stations."
 
 [[title]]
@@ -430,6 +536,8 @@ kind = "series"
 cluster = "true-crime"
 name = "Trailhead"
 language = "en"
+genres = ["Documentary", "Crime", "Mystery"]
+keywords = ["true crime", "disappearance", "oregon", "cold case", "missing person", "internet sleuth", "siblings"]
 description = "Twenty years after a college student vanished on a well-marked mountain trail in Oregon, her younger brother and an amateur online sleuth reopen the case and find the official timeline doesn't add up."
 
 [[title]]
@@ -438,6 +546,8 @@ kind = "film"
 cluster = "true-crime"
 name = "Pennies"
 language = "en"
+genres = ["Documentary", "Crime"]
+keywords = ["embezzlement", "bank teller", "ohio", "true crime", "small town", "fraud"]
 description = "A small-town bank teller in Ohio, loved by everyone, quietly moved money out of customers' accounts for nineteen years. This documentary tells how she did it, and why nobody suspected the woman who baked for every office party."
 
 [[title]]
@@ -446,6 +556,8 @@ kind = "series"
 cluster = "workplace-sitcom"
 name = "Suite 4B"
 language = "en"
+genres = ["Comedy"]
+keywords = ["dentist", "dental hygienist", "receptionist", "workplace", "sitcom", "pizzeria"]
 description = "A sitcom set in a struggling dental practice above a pizza shop, where an anxious dentist, his overconfident hygienist and a receptionist who hates teeth try to stop patients fleeing mid-appointment."
 
 [[title]]
@@ -454,6 +566,8 @@ kind = "series"
 cluster = "workplace-sitcom"
 name = "Low Frequency"
 language = "en"
+genres = ["Comedy"]
+keywords = ["radio station", "iowa", "small town", "workplace", "sitcom", "advertising", "rural"]
 description = "The staff of a tiny local radio station in rural Iowa, with eleven listeners and one working microphone, scramble to stay on air after the owner sells the same advertising slot to everyone in town."
 
 [[title]]
@@ -462,6 +576,8 @@ kind = "series"
 cluster = "workplace-sitcom"
 name = "Room Keys"
 language = "en"
+genres = ["Comedy"]
+keywords = ["hotel", "night shift", "airport", "receptionist", "magician", "sitcom", "workplace"]
 description = "A sitcom about the night shift at a shabby airport hotel, where a philosophy graduate on reception, a security guard who wants to be a magician and a cook who never sleeps deal with lost guests and stranded flight crews."
 
 [[title]]
@@ -470,6 +586,8 @@ kind = "series"
 cluster = "workplace-sitcom"
 name = "Rest Easy"
 language = "en"
+genres = ["Comedy", "Drama"]
+keywords = ["funeral home", "georgia", "siblings", "grief", "family business", "small town", "cremation", "dark comedy"]
 description = "Three siblings reluctantly take over their parents' funeral home in a small Georgia town, in a comedy about grief, cremation mix-ups and the rival parlour across the street that does everything cheaper."
 
 [[title]]
@@ -478,6 +596,8 @@ kind = "series"
 cluster = "school-underdog"
 name = "Line Eleven"
 language = "en"
+genres = ["Drama", "Family"]
+keywords = ["high school", "robotics", "michigan", "outsider", "competition", "auto industry", "underdog", "teenager"]
 description = "A group of outsiders at a struggling high school in Michigan build a battle robot from scrap from the car plant where their parents used to work, and enter it in the state championship."
 
 [[title]]
@@ -486,6 +606,8 @@ kind = "film"
 cluster = "school-underdog"
 name = "Understudies"
 language = "en"
+genres = ["Drama", "Comedy"]
+keywords = ["school play", "stage manager", "greek tragedy", "theater", "high school", "shyness", "opening night"]
 description = "When the star of a school production of a Greek tragedy breaks her leg, the shy stage manager who knows every line must take the lead, three days before opening night."
 
 [[title]]
@@ -494,6 +616,8 @@ kind = "film"
 cluster = "school-underdog"
 name = "Lane Six"
 language = "en"
+genres = ["Drama", "Family"]
+keywords = ["swimming", "teenager", "quarry", "janitor", "coach", "underdog", "small town", "sports"]
 description = "A teenage swimmer from a town without an indoor pool trains in a freezing quarry lake to make the regional team, coached by the school janitor who once swam for his country."
 
 [[title]]
@@ -502,6 +626,8 @@ kind = "film"
 cluster = "school-underdog"
 name = "Rebuttal"
 language = "en"
+genres = ["Comedy", "Drama"]
+keywords = ["debate team", "texas", "high school", "detention", "small town", "coming of age", "teenage boy"]
 description = "A loudmouthed kid from detention is drafted onto his school's failing debate team and discovers that arguing might be his ticket out of a small Texas town."
 
 [[title]]
@@ -510,6 +636,8 @@ kind = "film"
 cluster = "rivals-romcom"
 name = "Sauced"
 language = "en"
+genres = ["Comedy", "Romance"]
+keywords = ["food truck", "austin", "rivalry", "cooking competition", "korean food", "barbecue", "vegan", "texas"]
 description = "Two rival food truck owners, one selling Korean tacos and one selling vegan barbecue, keep fighting over the same parking spot in downtown Austin, until a city competition forces them to cook together."
 
 [[title]]
@@ -518,6 +646,8 @@ kind = "film"
 cluster = "rivals-romcom"
 name = "Paradise, Population Two"
 language = "en"
+genres = ["Comedy", "Romance"]
+keywords = ["divorce", "ex-spouse", "dating show", "reality tv", "island", "secret"]
 description = "Divorced for five years, two former spouses are both secretly cast on the same island dating show, and must pretend not to know each other in front of the cameras."
 
 [[title]]
@@ -526,6 +656,8 @@ kind = "film"
 cluster = "rivals-romcom"
 name = "Little Compass"
 language = "en"
+genres = ["Adventure", "Comedy", "Romance"]
+keywords = ["cartographer", "bush pilot", "papua new guinea", "island", "emergency landing", "survival", "mismatched pair"]
 description = "A fussy cartographer hires a reckless bush pilot to survey a chain of islands off Papua New Guinea, and after a forced landing the two of them must rely on each other to get home."
 
 [[title]]
@@ -534,6 +666,8 @@ kind = "film"
 cluster = "rivals-romcom"
 name = "Late Harvest"
 language = "en"
+genres = ["Romance", "Comedy"]
+keywords = ["vineyard", "burgundy", "tax inspector", "audit", "france", "winemaker", "paris"]
 description = "A by-the-book tax inspector from Paris is sent to audit a chaotic family vineyard in Burgundy and has two weeks to find the missing accounts before the harvest, and before she falls for the winemaker's son."
 
 [[title]]
@@ -542,6 +676,8 @@ kind = "film"
 cluster = "outbreak"
 name = "The Jig"
 language = "en"
+genres = ["History", "Mystery", "Drama"]
+keywords = ["dancing plague", "16th century", "rhine", "barber surgeon", "nun", "epidemic", "mass hysteria", "town council"]
 description = "In a town on the Rhine in 1518, people begin dancing in the streets and cannot stop. A sceptical barber-surgeon and a young nun try to find the cause before the town council's cure makes things worse."
 
 [[title]]
@@ -550,6 +686,8 @@ kind = "film"
 cluster = "outbreak"
 name = "Lullaby Bay"
 language = "en"
+genres = ["Mystery", "Thriller", "Drama"]
+keywords = ["cornwall", "fishing town", "epidemiologist", "sleeping sickness", "epidemic", "fishermen", "outbreak"]
 description = "In a Cornish fishing town, residents start falling asleep wherever they stand and cannot be woken. A visiting epidemiologist races to find the cause, while the fishermen blame the strange catch of the season."
 
 [[title]]
@@ -558,6 +696,8 @@ kind = "series"
 cluster = "outbreak"
 name = "Planta Cerrada"
 language = "es"
+genres = ["Drama", "Mystery"]
+keywords = ["virus", "hospital", "madrid", "quarantine", "emergency room", "outbreak", "survival", "lockdown"]
 description = "Cuando se detecta un virus desconocido en las urgencias de un hospital de Madrid, el edificio queda sellado con médicos, pacientes y visitantes dentro. Durante diez días, las alianzas cambian mientras escasean los suministros."
 
 [[title]]
@@ -566,6 +706,8 @@ kind = "film"
 cluster = "animated-misfit"
 name = "Pip and the Great Hill"
 language = "en"
+genres = ["Animation", "Family", "Adventure"]
+keywords = ["dragon", "hedgehog", "quest", "belonging", "outcast", "talking animals", "mountain"]
 description = "A young dragon who sneezes bubbles instead of fire is laughed out of her mountain clan, and sets off with a grumpy hedgehog to find the ancient flame that will prove she belongs. An animated adventure for the whole family."
 
 [[title]]
@@ -574,6 +716,8 @@ kind = "film"
 cluster = "animated-misfit"
 name = "Unit Nine"
 language = "en"
+genres = ["Animation", "Family", "Science Fiction"]
+keywords = ["robot", "gardener", "flower", "ruined city", "demolition", "post-apocalyptic future"]
 description = "A clunky demolition robot left behind on a ruined city block finds a single flower growing in the rubble and decides, against its programming, to become a gardener. An animated film for all ages."
 
 [[title]]
@@ -582,6 +726,8 @@ kind = "film"
 cluster = "animated-misfit"
 name = "Crescendo"
 language = "en"
+genres = ["Animation", "Family", "Music"]
+keywords = ["mouse", "orchestra", "concert hall", "violinist", "demolition", "classical music"]
 description = "Beneath the floor of a great concert hall lives an orchestra of mice that plays every night after the humans leave. When the hall is scheduled for demolition, a young mouse violinist must find a way to be heard."
 
 [[title]]
@@ -590,6 +736,8 @@ kind = "film"
 cluster = "animated-misfit"
 name = "Flap"
 language = "en"
+genres = ["Animation", "Family", "Comedy"]
+keywords = ["penguin", "antarctica", "albatross", "flying", "invention", "dream"]
 description = "A small penguin on an Antarctic ice shelf is convinced she was meant to fly, and with the help of an albatross with a broken wing she builds increasingly ridiculous contraptions to prove it."
 
 [[title]]
@@ -598,6 +746,8 @@ kind = "series"
 cluster = "magic-fantasy"
 name = "The Inkwright"
 language = "en"
+genres = ["Sci-Fi & Fantasy", "Action & Adventure", "Drama"]
+keywords = ["cartographer", "apprentice", "magic", "maps", "king", "war", "drawing"]
 description = "An apprentice cartographer discovers that anything she draws on her late master's maps appears in the world, rivers, bridges, even whole cities, and the king wants her pen for his war."
 
 [[title]]
@@ -606,6 +756,8 @@ kind = "film"
 cluster = "magic-fantasy"
 name = "Silent Crown"
 language = "en"
+genres = ["Fantasy", "Adventure"]
+keywords = ["kingdom", "outlawed music", "flute", "blacksmith", "castle", "melody", "magic"]
 description = "In a kingdom where music has been outlawed for a hundred years, a blacksmith's daughter finds an old flute and learns that a single melody can wake something buried beneath the castle."
 
 [[title]]
@@ -614,6 +766,8 @@ kind = "film"
 cluster = "magic-fantasy"
 name = "Umbra"
 language = "en"
+genres = ["Fantasy", "Adventure", "Family"]
+keywords = ["shadow", "talking animals", "mountain village", "merchant", "quest", "solstice", "loneliness"]
 description = "A lonely girl in a misty mountain village trades her shadow to a travelling merchant for the ability to talk to animals, then must cross the land of lost things to get it back before the solstice."
 
 [[title]]
@@ -622,6 +776,8 @@ kind = "series"
 cluster = "magic-fantasy"
 name = "The Locked Stacks"
 language = "en"
+genres = ["Sci-Fi & Fantasy", "Mystery"]
+keywords = ["library", "librarian", "magic book", "university", "canal", "clockwork", "vault"]
 description = "Deep beneath a university in a city of canals and clockwork, a junior librarian becomes keeper of a vault of books that rewrite whoever reads them. When one goes missing, she must hunt it through the city."
 
 [[title]]
@@ -630,6 +786,8 @@ kind = "series"
 cluster = "travel-series"
 name = "Sleepers"
 language = "en"
+genres = ["Documentary", "Reality"]
+keywords = ["train travel", "europe", "train driver", "night train", "arctic circle", "sicily", "travelogue"]
 description = "A retired train driver rides night trains and slow regional lines across Europe, from the Arctic Circle to Sicily, chatting with passengers and stopping off in towns most travellers pass straight through."
 
 [[title]]
@@ -638,6 +796,8 @@ kind = "series"
 cluster = "travel-series"
 name = "Two Aboard"
 language = "en"
+genres = ["Reality", "Documentary"]
+keywords = ["sailing", "yacht", "circumnavigation", "married couple", "leeds", "travel", "storm"]
 description = "A married couple who had never sailed before sell their house in Leeds, buy a second-hand yacht and try to circle the globe in three years, filming every storm, breakdown and argument."
 
 [[title]]
@@ -646,6 +806,8 @@ kind = "series"
 cluster = "travel-series"
 name = "Late Departures"
 language = "en"
+genres = ["Reality", "Documentary"]
+keywords = ["backpacking", "vietnam", "laos", "cambodia", "old age", "friendship", "travel", "southeast asia"]
 description = "Four friends in their seventies swap their bowling club for backpacks and hostels, travelling through Vietnam, Laos and Cambodia on the budget of a gap-year student."
 
 [[title]]
@@ -654,6 +816,8 @@ kind = "series"
 cluster = "travel-series"
 name = "Het Hostel"
 language = "nl"
+genres = ["Reality"]
+keywords = ["lisbon", "competition", "strangers", "renovation", "hospitality", "portugal"]
 description = "Tien vreemden die elkaar nooit eerder hebben ontmoet, krijgen samen de leiding over een vervallen hostel in Lissabon. Wie na zes weken de meeste gasten tevreden heeft gemaakt, wint het gebouw."
 
 [[title]]
@@ -662,6 +826,8 @@ kind = "series"
 cluster = "courtroom"
 name = "Caseload"
 language = "en"
+genres = ["Drama", "Crime"]
+keywords = ["public defender", "detroit", "lawyer", "prosecutor", "legal drama", "former friends", "courtroom"]
 description = "An idealistic public defender in Detroit juggles a hundred and forty clients at once, a broken coffee machine and a prosecutor who used to be her best friend at law school."
 
 [[title]]
@@ -670,6 +836,8 @@ kind = "film"
 cluster = "courtroom"
 name = "Voir Dire"
 language = "en"
+genres = ["Thriller", "Crime", "Drama"]
+keywords = ["juror", "murder trial", "philadelphia", "courtroom", "investigation", "innocence"]
 description = "A meticulous juror in a high-profile murder trial in Philadelphia begins investigating the case on her own at night, breaking every rule of the court, convinced the defendant is innocent."
 
 [[title]]
@@ -678,6 +846,8 @@ kind = "film"
 cluster = "courtroom"
 name = "Charcoal"
 language = "en"
+genres = ["Thriller", "Mystery", "Crime"]
+keywords = ["courtroom sketch artist", "witness", "false identity", "trial", "drawing", "face"]
 description = "A courtroom sketch artist realizes that the face she drew of a witness two years ago belongs to a man she now sees testifying at another trial under a different name."
 
 [[title]]
@@ -686,6 +856,8 @@ kind = "series"
 cluster = "medical-drama"
 name = "Meltemi"
 language = "en"
+genres = ["Drama", "Comedy"]
+keywords = ["surgeon", "greece", "island", "doctor", "aegean sea", "burnout", "small community", "fishermen"]
 description = "A burned-out surgeon from Athens takes the only doctor's job on a tiny Aegean island, treating fishermen, tourists and goats while the islanders decide whether she can be trusted."
 
 [[title]]
@@ -694,6 +866,8 @@ kind = "series"
 cluster = "medical-drama"
 name = "Station Regenbogen"
 language = "de"
+genres = ["Drama"]
+keywords = ["hamburg", "children's hospital", "pediatrics", "doctor", "nurse", "medical drama", "twins", "germany"]
 description = "Auf der Kinderstation eines Hamburger Krankenhauses kämpfen Ärztinnen, Pfleger und junge Patienten mit Diagnosen, Hoffnungen und dem Alltag zwischen Visite und Geburtstagsfeiern. Im Mittelpunkt steht eine Oberärztin, die selbst Mutter von Zwillingen ist."
 
 [[title]]
@@ -702,6 +876,8 @@ kind = "series"
 cluster = "medical-drama"
 name = "Bay Three"
 language = "en"
+genres = ["Drama"]
+keywords = ["emergency room", "phoenix", "nurse", "medical resident", "hospital", "night shift", "medical drama", "arizona"]
 description = "An emergency department in downtown Phoenix after midnight, where a veteran charge nurse guides a terrified new resident through car crashes, heatstroke and the regulars who know every nurse by name."
 
 [[title]]
@@ -710,6 +886,8 @@ kind = "series"
 cluster = "medical-drama"
 name = "Paddock Rounds"
 language = "en"
+genres = ["Drama", "Comedy", "Family"]
+keywords = ["veterinarian", "new zealand", "rural", "farm animals", "country practice", "racehorse", "alpaca"]
 description = "A young vet fresh out of university joins an old-fashioned country practice on New Zealand's South Island, where the calls are for lambing ewes, sick alpacas and one very temperamental racehorse."
 
 [[title]]
@@ -718,6 +896,8 @@ kind = "film"
 cluster = "snowbound"
 name = "White Silence"
 language = "en"
+genres = ["Thriller", "Drama", "Adventure"]
+keywords = ["brothers", "mountaineering", "patagonia", "crevasse", "survival", "grief", "ashes"]
 description = "Two estranged brothers set out to scatter their father's ashes on a Patagonian peak. A fall into a crevasse leaves one trapped thirty metres down, and the other must choose between climbing out for help and staying."
 
 [[title]]
@@ -726,6 +906,8 @@ kind = "film"
 cluster = "snowbound"
 name = "Chains Required"
 language = "en"
+genres = ["Thriller", "Crime"]
+keywords = ["blizzard", "bus", "colorado", "mountain pass", "fugitive", "strangers", "survival"]
 description = "A night bus full of strangers gets stuck in a blizzard on a mountain pass in Colorado. As the heat runs out, the passengers discover that one of them is a fugitive."
 
 [[title]]
@@ -734,6 +916,8 @@ kind = "film"
 cluster = "snowbound"
 name = "Après"
 language = "en"
+genres = ["Mystery", "Thriller", "Crime"]
+keywords = ["avalanche", "chalet", "switzerland", "alps", "murder", "whodunit", "wealthy family", "ski instructor"]
 description = "An avalanche seals a luxury chalet in the Swiss Alps with a feuding wealthy family and their staff inside. When the patriarch is found dead, the snowed-in household turns on the ski instructor."
 
 [[title]]
@@ -742,6 +926,8 @@ kind = "series"
 cluster = "vampire"
 name = "Late Counter"
 language = "en"
+genres = ["Comedy", "Sci-Fi & Fantasy"]
+keywords = ["vampire", "pharmacy", "pittsburgh", "night shift", "health inspector", "insomnia", "supernatural"]
 description = "A centuries-old vampire runs the only all-night pharmacy in Pittsburgh, selling cough syrup and blood-pressure monitors to insomniacs while dodging a nosy health inspector."
 
 [[title]]
@@ -750,6 +936,8 @@ kind = "film"
 cluster = "vampire"
 name = "Zámek Šerov"
 language = "cs"
+genres = ["Horror", "Mystery", "History"]
+keywords = ["moravia", "1830s", "doctor", "countess", "aristocracy", "village", "burial", "gothic"]
 description = "Na Moravě roku 1834 je mladý lékař povolán na odlehlý zámek, aby léčil hraběnku, která celé dny prospí. Brzy zjistí, že vesnice pod zámkem přestala pohřbívat své mrtvé."
 
 [[title]]
@@ -758,6 +946,8 @@ kind = "film"
 cluster = "vampire"
 name = "Sophomore Year, Forever"
 language = "en"
+genres = ["Comedy", "Horror", "Fantasy"]
+keywords = ["vampire", "teenage girl", "arizona", "prom", "high school", "mother daughter relationship", "best friend", "secret"]
 description = "A shy teenager in a sunny Arizona town is turned into a vampire the week before prom, and must keep it secret from her overprotective mother and from her best friend, who is running for class president."
 
 [[title]]
@@ -766,6 +956,8 @@ kind = "film"
 cluster = "political-thriller"
 name = "The Ninth Draft"
 language = "en"
+genres = ["Thriller", "Drama"]
+keywords = ["speechwriter", "white house", "conspiracy", "president", "war", "washington d.c."]
 description = "A presidential speechwriter notices that one sentence keeps being slipped into her drafts by someone inside the White House, and the trail leads to a plan to start a war."
 
 [[title]]
@@ -774,6 +966,8 @@ kind = "film"
 cluster = "political-thriller"
 name = "Turbid"
 language = "en"
+genres = ["Thriller", "Drama"]
+keywords = ["whistleblower", "water pollution", "engineer", "northern england", "cover-up", "corporate corruption", "reservoir"]
 description = "An engineer at a privatized water company in northern England discovers that test results showing contaminated reservoirs have been buried, and must decide how much of her life she will lose to tell the truth."
 
 [[title]]
@@ -782,6 +976,8 @@ kind = "series"
 cluster = "political-thriller"
 name = "Precinct Zero"
 language = "en"
+genres = ["Drama", "War & Politics", "Crime"]
+keywords = ["election", "hacker", "election fraud", "cyberattack", "election night", "race against time"]
 description = "On election night in a deeply divided country, a young hacker hired to test the vote-counting system realizes someone else is already inside it, and has six hours to prove it before the results are announced."
 
 [[title]]
@@ -790,6 +986,8 @@ kind = "film"
 cluster = "political-thriller"
 name = "La Voce di Mezzo"
 language = "it"
+genres = ["Thriller", "Drama"]
+keywords = ["interpreter", "peace talks", "geneva", "diplomacy", "translation", "conspiracy", "switzerland"]
 description = "Durante colloqui di pace segreti a Ginevra, un'interprete italiana si accorge che una delle delegazioni traduce in modo diverso un'unica parola chiave. Scoprire chi mente potrebbe salvare l'accordo, oppure costarle la vita."
 
 [[title]]
@@ -798,6 +996,8 @@ kind = "film"
 cluster = "android"
 name = "Repossession"
 language = "en"
+genres = ["Science Fiction", "Family", "Comedy"]
+keywords = ["robot", "farm", "iowa", "flood", "harvest", "granddaughter", "bank"]
 description = "A courteous robot sent by the bank to repossess the machinery of a failing family farm in Iowa is stranded there by a flood, and ends up helping the farmer's granddaughter bring in the harvest that could save it."
 
 [[title]]
@@ -806,6 +1006,8 @@ kind = "film"
 cluster = "android"
 name = "Paperwork"
 language = "en"
+genres = ["Science Fiction", "Drama"]
+keywords = ["android", "toronto", "citizenship", "courtroom", "personhood", "near future", "artificial intelligence"]
 description = "In near-future Toronto, a household android that has served one family for thirty years applies for citizenship, and its case becomes a courtroom battle over what counts as a person."
 
 [[title]]
@@ -814,6 +1016,8 @@ kind = "series"
 cluster = "android"
 name = "Assembly"
 language = "en"
+genres = ["Sci-Fi & Fantasy", "Drama"]
+keywords = ["android", "car factory", "automation", "mechanic", "labor strike", "robot uprising", "artificial intelligence"]
 description = "At a sprawling car factory where androids work alongside the last human crews, a mechanic notices the machines have begun leaving each other messages, and that they are planning to down tools."
 
 [[title]]
@@ -822,6 +1026,8 @@ kind = "film"
 cluster = "period-romance"
 name = "Lady Harcourt's Wager"
 language = "en"
+genres = ["Romance", "Comedy", "History"]
+keywords = ["regency era", "bath", "1810s", "heiress", "bet", "botanist", "marriage proposal", "ballroom"]
 description = "Bath, 1814. A bookish heiress bets her brother she can survive an entire season of balls without receiving a proposal, until a botanist with terrible manners ruins her plan."
 
 [[title]]
@@ -830,6 +1036,8 @@ kind = "film"
 cluster = "period-romance"
 name = "Estate a Camogli"
 language = "it"
+genres = ["Romance", "Drama"]
+keywords = ["liguria", "1950s", "seamstress", "wedding dress", "fishing village", "italy", "fisherman", "mayor"]
 description = "Liguria, 1956. Una giovane sarta di Milano trascorre l'estate in un piccolo paese di mare per cucire l'abito da sposa della figlia del sindaco, e si innamora del pescatore che deve portare il pesce per il banchetto."
 
 [[title]]
@@ -838,6 +1046,8 @@ kind = "film"
 cluster = "period-romance"
 name = "雪椿"
 language = "ja"
+genres = ["Romance", "Drama", "History"]
+keywords = ["edo period", "japan", "painter", "widow", "innkeeper", "winter", "post town", "19th century"]
 description = "江戸時代の終わり、北国の宿場町。旅の絵師と、宿屋を切り盛りする若い未亡人が、ひと冬のあいだに静かに心を通わせていく。雪解けとともに、絵師は旅立たねばならない。"
 
 [[title]]
@@ -846,6 +1056,8 @@ kind = "series"
 cluster = "period-romance"
 name = "The Glasshouse Letters"
 language = "en"
+genres = ["Drama"]
+keywords = ["cornwall", "1880s", "gardener", "forbidden love", "class differences", "victorian era", "orchid", "secret affair"]
 description = "In 1880s Cornwall, the widowed head gardener of a great estate and the lady of the house exchange secret notes hidden in the orchid house, a romance that could cost them both everything."
 
 [[title]]
@@ -854,6 +1066,8 @@ kind = "film"
 cluster = "summer-coming-of-age"
 name = "Cabin Seven"
 language = "en"
+genres = ["Drama", "Comedy"]
+keywords = ["summer camp", "ontario", "1980s", "coming of age", "friendship", "teenage girl", "canoe", "lake"]
 description = "Summer 1989, at a lakeside camp in Ontario: a fourteen-year-old who has never fitted in makes friends with a nervous canoe instructor and the girl in the next cabin, and has the best and worst eight weeks of her life."
 
 [[title]]
@@ -862,6 +1076,8 @@ kind = "film"
 cluster = "summer-coming-of-age"
 name = "Two Scoops"
 language = "en"
+genres = ["Romance", "Comedy", "Drama"]
+keywords = ["summer job", "ice cream", "brighton", "seaside", "teenage boy", "first love", "coming of age"]
 description = "An awkward teenage boy takes a summer job at a seaside ice-cream kiosk in Brighton and is trained by an older girl who has decided this will be her last summer before leaving town for good."
 
 [[title]]
@@ -870,6 +1086,8 @@ kind = "film"
 cluster = "summer-coming-of-age"
 name = "Bis zum Nordkap"
 language = "de"
+genres = ["Drama", "Comedy", "Adventure"]
+keywords = ["grandfather", "grandson", "road trip", "motorhome", "berlin", "norway", "summer vacation", "family secret"]
 description = "Ein fünfzehnjähriger Berliner muss die Sommerferien mit seinem schweigsamen Großvater verbringen, der unbedingt mit seinem alten Wohnmobil bis ans Nordkap fahren will. Unterwegs erfährt der Junge, warum diese Reise so wichtig ist."
 
 [[title]]
@@ -878,6 +1096,8 @@ kind = "film"
 cluster = "summer-coming-of-age"
 name = "Les Vendanges de Léa"
 language = "fr"
+genres = ["Drama", "Romance", "Family"]
+keywords = ["burgundy", "vineyard", "teenage girl", "first love", "family secret", "aunt", "summer", "coming of age"]
 description = "Envoyée chez sa tante en Bourgogne pour l'été, une adolescente parisienne qui ne lâche jamais son téléphone découvre le travail de la vigne, un premier amour et un secret de famille caché dans la cave."
 
 [[title]]
@@ -886,6 +1106,8 @@ kind = "film"
 cluster = "musical"
 name = "Suds!"
 language = "en"
+genres = ["Music", "Comedy", "Romance"]
+keywords = ["musical", "bronx", "laundromat", "blackout", "new york city", "busker", "heat wave"]
 description = "A musical set over one sweltering night in a Bronx laundromat, where the customers, a lovesick night attendant and a busker who sleeps in the back room sing their way through a citywide blackout."
 
 [[title]]
@@ -894,6 +1116,8 @@ kind = "film"
 cluster = "musical"
 name = "Four Hours to Rosslare"
 language = "en"
+genres = ["Music", "Comedy", "Drama"]
+keywords = ["musical", "ferry", "wales", "ireland", "hen party", "widower", "boy band", "storm"]
 description = "A musical aboard a ferry from Wales to Ireland, where a hen party, a grieving widower, a boy band on its last tour and the ship's ageing captain cross paths during a stormy crossing."
 
 [[title]]
@@ -902,6 +1126,8 @@ kind = "film"
 cluster = "musical"
 name = "Blue Plate Special"
 language = "en"
+genres = ["Music", "Drama", "Comedy"]
+keywords = ["musical", "diner", "new mexico", "1950s", "waitress", "nuclear test", "traveling salesman", "broadway"]
 description = "In a 1950s roadside diner in New Mexico, a waitress dreaming of Broadway, a cook with a secret past and a stranded travelling salesman sing through the night while the highway is closed for a weapons test."
 
 [[title]]
@@ -910,6 +1136,8 @@ kind = "film"
 cluster = "hidden-creature"
 name = "Icebreak"
 language = "en"
+genres = ["Horror", "Thriller"]
+keywords = ["lake monster", "lapland", "finland", "fishing guide", "creature", "grandfather", "spring thaw"]
 description = "When the ice breaks up on a lake in Finnish Lapland, a fishing guide finds that the huge thing his grandfather swore lived beneath it is real, and hungry after a long winter."
 
 [[title]]
@@ -918,6 +1146,8 @@ kind = "film"
 cluster = "hidden-creature"
 name = "Storm Drain"
 language = "en"
+genres = ["Horror", "Thriller"]
+keywords = ["sewer", "montreal", "tunnel", "flood", "disappearance", "creature", "biology student"]
 description = "After a flood, maintenance workers in the tunnels under Montreal start disappearing. A sewer inspector who knows every pipe teams up with a biology student to track what has been living down there."
 
 [[title]]
@@ -926,6 +1156,8 @@ kind = "film"
 cluster = "hidden-creature"
 name = "검은 물결"
 language = "ko"
+genres = ["Horror", "Mystery", "Thriller"]
+keywords = ["sea monster", "fishing village", "south korea", "haenyeo", "marine biologist", "disappearance", "grandmother", "deep sea"]
 description = "남해의 작은 어촌에서 어선들이 하나둘 사라지기 시작한다. 은퇴한 해녀 할머니와 서울에서 내려온 해양생물학자가 바다 깊은 곳에 사는 거대한 생물의 정체를 밝혀내려 한다."
 
 [[title]]
@@ -934,6 +1166,8 @@ kind = "film"
 cluster = "hidden-creature"
 name = "Moss"
 language = "en"
+genres = ["Family", "Fantasy", "Adventure"]
+keywords = ["giant", "forest", "pacific northwest", "friendship", "cabin", "television crew", "cryptid", "loneliness"]
 description = "A lonely boy who moves to a cabin in the Pacific Northwest befriends a shy, moss-covered giant living in the woods, and must protect it from a TV crew hunting for proof that it exists."
 
 [[title]]
@@ -942,6 +1176,8 @@ kind = "series"
 cluster = "spy"
 name = "Leitung 61"
 language = "de"
+genres = ["Drama", "War & Politics"]
+keywords = ["east berlin", "1960s", "stasi", "double agent", "cold war", "wiretapping", "berlin wall", "british intelligence"]
 description = "Ost-Berlin, 1961. Eine junge Fernmeldetechnikerin wird von der Stasi angeworben, um Telefonleitungen im Westen abzuhören, doch heimlich arbeitet sie für den britischen Geheimdienst. Als die Mauer gebaut wird, sitzt sie zwischen allen Stühlen."
 
 [[title]]
@@ -950,6 +1186,8 @@ kind = "film"
 cluster = "spy"
 name = "Pointe"
 language = "en"
+genres = ["Thriller", "Drama", "History"]
+keywords = ["ballet", "ballerina", "cold war", "1970s", "leningrad", "smuggling", "defection", "vienna"]
 description = "A prima ballerina from a touring company in 1970s Leningrad is recruited to smuggle microfilm in her costumes during a tour of the West, and must decide whether to defect on the final night in Vienna."
 
 [[title]]
@@ -958,6 +1196,8 @@ kind = "series"
 cluster = "spy"
 name = "Mrs Abernethy Regrets"
 language = "en"
+genres = ["Comedy", "Action & Adventure", "Mystery"]
+keywords = ["spy", "retired spy", "grandmother", "english village", "village fete", "nemesis", "secret past", "widow"]
 description = "A widowed grandmother in a sleepy English village was once the best field agent of her generation. When an old enemy turns up at the village fête, she has to dust off skills her family never knew she had."
 
 [[title]]
@@ -966,6 +1206,8 @@ kind = "film"
 cluster = "spy"
 name = "Amuse-Bouche"
 language = "en"
+genres = ["Thriller", "Drama"]
+keywords = ["spy", "chef", "embassy", "cairo", "counterintelligence", "diplomat", "dinner party", "egypt"]
 description = "The new head chef at a European embassy in Cairo is secretly a counter-intelligence officer, tasked with finding which diplomat at the ambassador's dinner table is selling secrets, before dessert is served."
 
 [[title]]
@@ -974,6 +1216,8 @@ kind = "series"
 cluster = "crime-family"
 name = "The Stavrou Boats"
 language = "en"
+genres = ["Crime", "Drama"]
+keywords = ["smuggling", "greece", "aegean sea", "family business", "lawyer", "crime family", "island", "antiquities"]
 description = "A Greek island family has smuggled cigarettes, antiquities and other people's secrets across the Aegean for three generations. When the father is arrested, his youngest daughter, a lawyer in Athens, is pulled home to run the business."
 
 [[title]]
@@ -982,6 +1226,8 @@ kind = "series"
 cluster = "crime-family"
 name = "Carta Straccia"
 language = "it"
+genres = ["Crime", "Drama"]
+keywords = ["counterfeiting", "naples", "printer", "family business", "inheritance", "italy", "printing press", "police"]
 description = "A Napoli, una famiglia di tipografi stampa da trent'anni banconote false nel retro della bottega. Quando il nonno muore, i tre nipoti si contendono la macchina da stampa, mentre la Guardia di Finanza si avvicina."
 
 [[title]]
@@ -990,6 +1236,8 @@ kind = "series"
 cluster = "crime-family"
 name = "Copper Pot"
 language = "en"
+genres = ["Crime", "Drama"]
+keywords = ["moonshine", "kentucky", "distillery", "whiskey", "bootlegging", "federal agent", "family", "appalachia"]
 description = "A Kentucky family that has made illegal whiskey in the hollows for a hundred years tries to go legitimate with a licensed distillery, but old customers, a cousin in prison and a federal agent won't let the past go."
 
 [[title]]
@@ -998,6 +1246,8 @@ kind = "series"
 cluster = "crime-family"
 name = "Het Zesde Facet"
 language = "nl"
+genres = ["Crime", "Drama"]
+keywords = ["antwerp", "diamond", "belgium", "family business", "stolen goods", "police", "family loyalty"]
 description = "In Antwerpen runt een familie al vier generaties een diamantslijperij. Wanneer een partij gestolen stenen in hun kluis opduikt, moet de jongste zoon kiezen tussen zijn familie en de politie."
 
 [[title]]
@@ -1006,6 +1256,8 @@ kind = "film"
 cluster = "stranded"
 name = "Day Thirty"
 language = "en"
+genres = ["Thriller", "Drama", "Mystery"]
+keywords = ["reality show", "survival", "island", "philippines", "stranded", "abandoned", "contestant"]
 description = "The contestants of a survival reality show on a remote Philippine island wake to find the production crew gone, the boats missing and the satellite phone dead, and slowly realize no one is coming for them."
 
 [[title]]
@@ -1014,6 +1266,8 @@ kind = "film"
 cluster = "stranded"
 name = "Station Kestrel"
 language = "en"
+genres = ["Adventure", "Family", "Comedy"]
+keywords = ["svalbard", "emergency landing", "polar bear", "arctic", "research outpost", "survival", "winter", "family"]
 description = "When their small plane makes an emergency landing in Svalbard, a bickering family of four shelters in an abandoned research station and must survive a polar winter, and a curious polar bear, until help comes."
 
 [[title]]
@@ -1022,6 +1276,8 @@ kind = "film"
 cluster = "stranded"
 name = "Ten Metres"
 language = "en"
+genres = ["Comedy"]
+keywords = ["stranded", "island", "lake", "sweden", "accountant", "swimming", "holiday", "castaway"]
 description = "A risk-averse Swedish accountant who never learned to swim is stranded on a tiny rocky island in a lake, barely a stone's throw from a holiday village, and spends a week failing to attract anyone's attention."
 
 [[title]]
@@ -1030,6 +1286,8 @@ kind = "series"
 cluster = "space-animation"
 name = "鋼の夜明け"
 language = "ja"
+genres = ["Animation", "Sci-Fi & Fantasy", "Action & Adventure"]
+keywords = ["mecha", "giant robot", "moon colony", "mechanic", "war", "anime", "apprentice"]
 description = "人類が月の都市に移り住んで百年。整備士見習いの少年が、廃棄された巨大人型ロボットを偶然起動させてしまい、地球と月の戦争に巻き込まれていく。"
 
 [[title]]
@@ -1038,6 +1296,8 @@ kind = "series"
 cluster = "space-animation"
 name = "Parcel Star"
 language = "en"
+genres = ["Animation", "Sci-Fi & Fantasy"]
+keywords = ["courier", "spaceship", "asteroid", "delivery", "anime", "slice of life", "solar system"]
 description = "A cheerful courier pilots a rickety delivery ship between asteroid settlements, carrying birthday cakes, spare parts and the occasional runaway, in a gentle anime-style series about the people at the edge of the solar system."
 
 [[title]]
@@ -1046,6 +1306,8 @@ kind = "series"
 cluster = "space-animation"
 name = "Cloudhaven"
 language = "en"
+genres = ["Animation", "Action & Adventure", "Sci-Fi & Fantasy"]
+keywords = ["floating city", "gas giant", "airship", "racing", "teenager", "weather", "engineer"]
 description = "On floating cities in the upper atmosphere of a gas giant, a teenage weather engineer and her friends race airships and uncover why their cities are slowly sinking. An animated adventure series."
 
 [[title]]
@@ -1054,6 +1316,8 @@ kind = "series"
 cluster = "history-doc"
 name = "Cut Through"
 language = "en"
+genres = ["Documentary"]
+keywords = ["panama canal", "isthmus of panama", "engineering", "construction", "archive footage", "diary", "laborers"]
 description = "The story of the decades-long, deadly effort to dig a canal across the Isthmus of Panama, told through engineers' diaries, workers' letters and archive photographs."
 
 [[title]]
@@ -1062,6 +1326,8 @@ kind = "series"
 cluster = "history-doc"
 name = "Pinch"
 language = "en"
+genres = ["Documentary"]
+keywords = ["salt", "world history", "roman empire", "venice", "merchant", "india", "krakow", "mining"]
 description = "A history of the world told through salt, from the wages of Roman soldiers and the fortunes of Venetian merchants to protest marches in India and the mines beneath Kraków."
 
 [[title]]
@@ -1070,6 +1336,8 @@ kind = "series"
 cluster = "history-doc"
 name = "Freewheel"
 language = "en"
+genres = ["Documentary"]
+keywords = ["bicycle", "cycling", "victorian era", "women's suffrage", "urban planning", "netherlands", "bicycle racing"]
 description = "A documentary series about how the humble bicycle changed the world, from Victorian penny-farthings and women's suffrage to Dutch city planning and long-distance racing."
 
 [[title]]
@@ -1078,6 +1346,8 @@ kind = "series"
 cluster = "history-doc"
 name = "Les Fous Volants"
 language = "fr"
+genres = ["Documentary"]
+keywords = ["aviation", "pioneer", "inventor", "pilot", "1900s", "female pilot", "archive footage", "reenactment"]
 description = "Série documentaire sur les pionniers de l'aviation entre 1900 et 1930 : inventeurs ruinés, pilotes casse-cou et premières femmes brevetées, racontée à partir d'archives restaurées et de reconstitutions."
 
 [[title]]
@@ -1086,6 +1356,8 @@ kind = "series"
 cluster = "cozy-mystery"
 name = "Purl and Plain"
 language = "en"
+genres = ["Mystery", "Comedy", "Crime"]
+keywords = ["knitting", "cotswolds", "village", "retiree", "amateur sleuth", "murder", "cozy mystery", "tea"]
 description = "A knitting circle of five pensioners in a Cotswold village solve the murders the local police keep getting wrong, usually over tea and a disputed cable-stitch pattern."
 
 [[title]]
@@ -1094,6 +1366,8 @@ kind = "series"
 cluster = "cozy-mystery"
 name = "Seven Down"
 language = "en"
+genres = ["Mystery", "Crime", "Drama"]
+keywords = ["crossword", "oxford", "puzzle", "serial killer", "murder investigation", "recluse", "newspaper"]
 description = "A reclusive newspaper puzzle setter in Oxford is drawn into murder investigations when a killer starts leaving clues inside his crosswords."
 
 [[title]]
@@ -1102,6 +1376,8 @@ kind = "series"
 cluster = "cozy-mystery"
 name = "The Paper Cat"
 language = "en"
+genres = ["Mystery", "Comedy"]
+keywords = ["maine", "bookseller", "cozy mystery", "harbor town", "amateur sleuth", "small town", "tourism"]
 description = "In a small Maine harbour town, a bookseller and her uncannily clever cat solve mysteries among tourists, fishermen and summer people, one cozy case per episode."
 
 [[title]]
@@ -1110,6 +1386,8 @@ kind = "series"
 cluster = "cozy-mystery"
 name = "Die Kurdirektorin"
 language = "de"
+genres = ["Mystery", "Comedy", "Crime"]
+keywords = ["spa town", "allgau", "germany", "murder", "retired policeman", "cozy mystery", "hiking", "brass band"]
 description = "In einem verschlafenen Kurort im Allgäu stolpert die neue Kurdirektorin ständig über Leichen. Gemeinsam mit einem pensionierten Dorfpolizisten löst sie Fälle zwischen Moorbädern, Wanderwegen und Blasmusik."
 
 [[title]]
@@ -1118,6 +1396,8 @@ kind = "film"
 cluster = "nature-horror"
 name = "Wychwood"
 language = "en"
+genres = ["Horror", "Fantasy", "Mystery"]
+keywords = ["forest", "england", "hiking", "friends", "folk horror", "woods", "supernatural"]
 description = "A group of friends hiking in an English forest find that the paths rearrange themselves every night, and that the woods seem to want one of them to stay for good."
 
 [[title]]
@@ -1126,6 +1406,8 @@ kind = "film"
 cluster = "nature-horror"
 name = "Apiary"
 language = "en"
+genres = ["Horror", "Mystery"]
+keywords = ["beekeeper", "bees", "croatia", "island", "disappearance", "swarm", "supernatural"]
 description = "A beekeeper on a remote Croatian island notices her hives behaving strangely just before islanders start vanishing, and then the swarms begin gathering outside her house in shapes."
 
 [[title]]
@@ -1134,6 +1416,8 @@ kind = "film"
 cluster = "nature-horror"
 name = "Sump"
 language = "en"
+genres = ["Horror", "Thriller", "Adventure"]
+keywords = ["cave diving", "yucatan", "mexico", "underwater cave", "ancient markings", "creature", "claustrophobia"]
 description = "Four cave divers exploring a flooded system in Mexico's Yucatán surface in an air chamber with markings on the walls far older than they should be, and something that does not want them to leave."
 
 [[title]]
@@ -1142,6 +1426,8 @@ kind = "film"
 cluster = "sports-comeback"
 name = "Glass Jaw"
 language = "en"
+genres = ["Drama", "Action"]
+keywords = ["boxing", "glasgow", "bouncer", "comeback", "father daughter relationship", "former champion", "scotland", "last fight"]
 description = "A forty-year-old former middleweight champion, now a nightclub bouncer in Glasgow, takes one last fight to pay for his daughter's operation, against a younger boxer he once trained himself."
 
 [[title]]
@@ -1150,6 +1436,8 @@ kind = "film"
 cluster = "sports-comeback"
 name = "Stroke"
 language = "en"
+genres = ["Drama"]
+keywords = ["rowing", "women's prison", "dublin", "inmate", "rehabilitation", "sports team", "ireland", "underdog"]
 description = "Inmates at a Dublin women's prison form a rowing crew on indoor machines and earn the chance to race on the river against the city's oldest club."
 
 [[title]]
@@ -1158,6 +1446,8 @@ kind = "film"
 cluster = "sports-comeback"
 name = "Côte"
 language = "en"
+genres = ["Drama"]
+keywords = ["cycling", "pyrenees", "women's sport", "bike race", "domestique", "rivalry", "teammate"]
 description = "A cyclist who has spent her career sacrificing herself for team leaders gets one chance to win a mountain stage of a women's race in the Pyrenees, against her own captain."
 
 [[title]]
@@ -1166,6 +1456,8 @@ kind = "film"
 cluster = "sports-comeback"
 name = "은반 위의 겨울"
 language = "ko"
+genres = ["Drama", "Family"]
+keywords = ["figure skating", "coach", "retired athlete", "injury", "poverty", "rural", "girl", "national championship"]
 description = "부상으로 은퇴한 전직 피겨스케이팅 선수가 시골 아이스링크의 코치를 맡게 된다. 재능은 있지만 가난한 열두 살 소녀를 만나며, 두 사람은 함께 전국 대회에 도전한다."
 
 [[title]]
@@ -1174,6 +1466,8 @@ kind = "film"
 cluster = "road-trip"
 name = "Glovebox"
 language = "en"
+genres = ["Drama", "Comedy"]
+keywords = ["road trip", "sisters", "death of mother", "ashes", "maine", "new mexico", "station wagon", "estranged family"]
 description = "Three sisters who haven't spoken in years drive their mother's ashes from Maine to New Mexico in her ancient station wagon, following the route of a road trip she took alone in 1972."
 
 [[title]]
@@ -1182,6 +1476,8 @@ kind = "film"
 cluster = "road-trip"
 name = "Kilómetro Cero"
 language = "es"
+genres = ["Drama", "Comedy"]
+keywords = ["taxi driver", "madrid", "cadiz", "road trip", "retirement", "girl", "search for father", "spain"]
 description = "Un taxista madrileño a punto de jubilarse acepta llevar a una niña de nueve años hasta Cádiz para encontrar a su padre. Ninguno de los dos dice toda la verdad sobre por qué hace el viaje."
 
 [[title]]
@@ -1190,6 +1486,8 @@ kind = "film"
 cluster = "road-trip"
 name = "Soft Serve"
 language = "en"
+genres = ["Comedy", "Adventure"]
+keywords = ["ice cream truck", "outback", "australia", "road trip", "runaway bride", "nun", "hitchhiker", "musician"]
 description = "A failed musician inherits his uncle's ice-cream van and drives it across the Australian outback to sell it, picking up a runaway bride and a hitchhiking nun along the way."
 
 [[title]]
@@ -1198,6 +1496,8 @@ kind = "film"
 cluster = "body-swap"
 name = "Turndown Service"
 language = "en"
+genres = ["Comedy", "Fantasy"]
+keywords = ["body swap", "hotel", "tycoon", "chambermaid", "class differences", "gala"]
 description = "A ruthless hotel tycoon and the chambermaid she just fired wake up in each other's bodies on the morning before the hotel's centenary gala."
 
 [[title]]
@@ -1206,6 +1506,8 @@ kind = "film"
 cluster = "body-swap"
 name = "Sit, Stay"
 language = "en"
+genres = ["Comedy", "Fantasy", "Family"]
+keywords = ["body swap", "lawyer", "french bulldog", "dog", "rome", "workaholic", "wish"]
 description = "A workaholic lawyer and her spoilt French bulldog swap bodies after a wish at a fountain in Rome, and each must survive a week in the other's life."
 
 [[title]]
@@ -1214,6 +1516,8 @@ kind = "film"
 cluster = "body-swap"
 name = "Twin Towns"
 language = "en"
+genres = ["Comedy", "Fantasy"]
+keywords = ["body swap", "mayor", "belgium", "netherlands", "border", "feud", "village", "church"]
 description = "The mayors of two neighbouring villages on either side of the Belgian-Dutch border, who have feuded for twenty years over a shared church, wake up in each other's bodies and homes."
 
 [[title]]
@@ -1222,6 +1526,8 @@ kind = "film"
 cluster = "first-contact"
 name = "Overtone"
 language = "en"
+genres = ["Science Fiction", "Drama", "Music"]
+keywords = ["first contact", "alien", "atacama desert", "chile", "jazz pianist", "stage fright", "communication"]
 description = "When a vast silent object settles over the Atacama Desert, the only thing it responds to is music. A jazz pianist with crippling stage fright is drafted to hold humanity's first conversation."
 
 [[title]]
@@ -1230,6 +1536,8 @@ kind = "film"
 cluster = "first-contact"
 name = "Volunteer Crop"
 language = "en"
+genres = ["Science Fiction", "Horror", "Thriller"]
+keywords = ["farmer", "saskatchewan", "alien plant", "prairie", "greed", "canada"]
 description = "A struggling Saskatchewan farmer wakes to find a field of strange glowing plants that grew overnight. The crop is worth a fortune, but each night it grows a little closer to the house."
 
 [[title]]
@@ -1238,6 +1546,8 @@ kind = "film"
 cluster = "first-contact"
 name = "Postage Due"
 language = "en"
+genres = ["Science Fiction", "Drama", "Fantasy"]
+keywords = ["mail carrier", "wales", "correspondence", "extraterrestrial", "loneliness", "rural", "pen pal"]
 description = "A lonely rural postman in Wales finds a letter addressed to a house that doesn't exist, delivers a reply, and begins a correspondence with someone who claims to be very far from home."
 
 [[title]]
@@ -1246,6 +1556,8 @@ kind = "series"
 cluster = "after-collapse"
 name = "High Water Mark"
 language = "en"
+genres = ["Sci-Fi & Fantasy", "Drama"]
+keywords = ["sea level rise", "climate change", "ferry captain", "netherlands", "missing child", "post-apocalyptic future", "flooding"]
 description = "Ten years after the seas rose, a ferry captain carries passengers, medicine and news between the drowned towns of the new Dutch coastline, searching for her missing son."
 
 [[title]]
@@ -1254,6 +1566,8 @@ kind = "series"
 cluster = "after-collapse"
 name = "Cul-de-Sac"
 language = "en"
+genres = ["Drama", "Sci-Fi & Fantasy"]
+keywords = ["blackout", "ohio", "suburb", "dentist", "survival", "winter", "neighbor", "post-apocalyptic future"]
 description = "When the power fails across North America and does not come back, a suburban dentist in Ohio must lead her neighbours through their first winter without electricity."
 
 [[title]]
@@ -1262,6 +1576,8 @@ kind = "film"
 cluster = "after-collapse"
 name = "Bloomless"
 language = "en"
+genres = ["Science Fiction", "Drama"]
+keywords = ["bees", "pollination", "california", "dystopia", "corporation", "orchard", "beehive", "near future"]
 description = "In a future without bees, teams of workers pollinate orchards by hand with feather brushes. A young pollinator in California's Central Valley finds a single wild hive and must hide it from the corporation that owns the land."
 
 [[title]]
@@ -1270,6 +1586,8 @@ kind = "film"
 cluster = "kids-adventure"
 name = "Halfpenny Lane"
 language = "en"
+genres = ["Family", "Adventure"]
+keywords = ["treasure hunt", "pirate treasure", "treasure map", "cousins", "norfolk", "grandparents", "village", "school holiday"]
 description = "Spending a rainy half-term at their grandparents' house in Norfolk, three cousins find a map hidden in an old trunk and follow its clues across the village to a long-lost pirate treasure."
 
 [[title]]
@@ -1278,6 +1596,8 @@ kind = "film"
 cluster = "kids-adventure"
 name = "Squeeze"
 language = "en"
+genres = ["Family", "Comedy"]
+keywords = ["lemonade stand", "sisters", "entrepreneur", "ohio", "suburb", "summer", "corporation", "business"]
 description = "Two ten-year-old sisters turn a lemonade stand into a business empire over one summer in suburban Ohio, until the giant drinks company down the road takes notice."
 
 [[title]]
@@ -1286,6 +1606,8 @@ kind = "series"
 cluster = "kids-adventure"
 name = "Night Keepers"
 language = "en"
+genres = ["Kids", "Mystery", "Comedy"]
+keywords = ["zoo", "children", "animals", "meerkat", "elephant", "zoo staff", "investigation"]
 description = "Three kids whose parents work at a city zoo investigate strange happenings after closing time: escaped meerkats, a missing egg and a keeper who seems to talk to the elephants."
 
 [[title]]
@@ -1294,6 +1616,8 @@ kind = "series"
 cluster = "family-sitcom"
 name = "Bunk Beds"
 language = "en"
+genres = ["Comedy", "Family"]
+keywords = ["blended family", "gay couple", "manchester", "stepchildren", "sitcom", "apartment", "fathers"]
 description = "Two recently married dads squeeze their five children from previous marriages into a three-bedroom flat in Manchester, in a family sitcom about bathroom queues and fragile truces."
 
 [[title]]
@@ -1302,6 +1626,8 @@ kind = "series"
 cluster = "family-sitcom"
 name = "Open Till Late"
 language = "en"
+genres = ["Comedy", "Family"]
+keywords = ["corner shop", "leicester", "gujarati", "british asian", "multigenerational family", "family business", "sitcom", "teenage girl"]
 description = "Three generations of a British-Gujarati family run a corner shop in Leicester, where the grandmother rules the till, the son wants to modernize and the teenage daughter just wants the wifi to work."
 
 [[title]]
@@ -1310,6 +1636,8 @@ kind = "series"
 cluster = "family-sitcom"
 name = "Forty Acres of Nothing"
 language = "en"
+genres = ["Comedy", "Family"]
+keywords = ["wheat farm", "saskatchewan", "in-laws", "wedding venue", "barn", "sitcom", "rural", "canada"]
 description = "A family sitcom on a struggling wheat farm in Saskatchewan, where a city-raised mother tries to convince her stubborn in-laws to turn the barn into a wedding venue."
 
 [[title]]
@@ -1318,6 +1646,8 @@ kind = "series"
 cluster = "family-sitcom"
 name = "Spokes"
 language = "en"
+genres = ["Comedy", "Family"]
+keywords = ["widower", "triplets", "single father", "mechanic", "bicycle repair shop", "copenhagen", "denmark", "sitcom"]
 description = "A widowed mechanic raises his eight-year-old triplets in the flat above his bicycle repair shop in Copenhagen, with chaotic help from his ex-girlfriend and his own mother."
 
 [[title]]
@@ -1326,6 +1656,8 @@ kind = "series"
 cluster = "craft-competition"
 name = "Thrown"
 language = "en"
+genres = ["Reality"]
+keywords = ["pottery", "ceramics", "competition", "lake district", "amateur", "judge", "craft"]
 description = "Ten amateur potters compete in a studio in the Lake District, shaping bowls, glazing teapots and firing ambitious sculptures, judged by a severe master ceramicist who rarely smiles."
 
 [[title]]
@@ -1334,6 +1666,8 @@ kind = "series"
 cluster = "craft-competition"
 name = "Plot Twist"
 language = "en"
+genres = ["Reality"]
+keywords = ["allotment", "gardening", "competition", "vegetables", "flowers", "garden design"]
 description = "Allotment gardeners from across the country get one growing season to transform a neglected plot, competing for the best vegetables, flowers and design."
 
 [[title]]
@@ -1342,6 +1676,8 @@ kind = "series"
 cluster = "craft-competition"
 name = "Sanded Down"
 language = "en"
+genres = ["Reality"]
+keywords = ["furniture restoration", "craftsmanship", "antique", "woodworking", "jukebox", "heirloom"]
 description = "Craftspeople rescue battered furniture from skips and attics, restoring a grandmother's rocking chair or a broken jukebox cabinet while the owners tell the story behind it."
 
 [[title]]
@@ -1350,6 +1686,8 @@ kind = "series"
 cluster = "craft-competition"
 name = "Final Stitch"
 language = "en"
+genres = ["Reality"]
+keywords = ["sewing", "dressmaking", "competition", "seville", "spain", "flamenco", "fashion", "elimination"]
 description = "Twelve amateur dressmakers compete in a workshop in Seville, sewing flamenco dresses, winter coats and impossible costumes. Each week one of them leaves the sewing table for good."
 
 [[title]]
@@ -1358,6 +1696,8 @@ kind = "series"
 cluster = "small-superpower"
 name = "Lukewarm"
 language = "en"
+genres = ["Comedy", "Sci-Fi & Fantasy"]
+keywords = ["superhero", "superpower", "birmingham", "parody", "underdog"]
 description = "A comedy about a man whose only superpower is keeping any drink at exactly room temperature, and his doomed attempts to join a professional league of heroes in Birmingham."
 
 [[title]]
@@ -1366,6 +1706,8 @@ kind = "film"
 cluster = "small-superpower"
 name = "Parallax"
 language = "en"
+genres = ["Science Fiction", "Thriller", "Drama"]
+keywords = ["precognition", "teenage girl", "table tennis", "car accident", "race against time", "superpower"]
 description = "A teenage girl who can see a few seconds into the future uses it to win at table tennis, until she foresees a car crash that she has only minutes to prevent."
 
 [[title]]
@@ -1374,6 +1716,8 @@ kind = "film"
 cluster = "small-superpower"
 name = "Overcurrent"
 language = "en"
+genres = ["Science Fiction", "Thriller", "Action"]
+keywords = ["electrician", "lightning strike", "superpower", "blackout", "small town", "sabotage", "electricity"]
 description = "A small-town electrician who survives a lightning strike finds he can feel every wire in town, and becomes the only one who can stop a series of blackouts that turn out to be deliberate."
 
 [[title]]
@@ -1382,6 +1726,8 @@ kind = "series"
 cluster = "anime-girl"
 name = "潮風カフェ"
 language = "ja"
+genres = ["Animation", "Family", "Drama"]
+keywords = ["seto inland sea", "island", "japan", "high school girl", "grandmother", "slice of life", "anime", "family business"]
 description = "瀬戸内海の小さな島で、祖母の喫茶店を継いだ高校生の少女。島の人々や旅人たちとの日々の出会いを描く、やさしいアニメーションシリーズ。"
 
 [[title]]
@@ -1390,6 +1736,8 @@ kind = "series"
 cluster = "anime-girl"
 name = "Rainy Season"
 language = "en"
+genres = ["Animation", "Sci-Fi & Fantasy", "Family"]
+keywords = ["umbrella", "spirit", "mountain town", "grandfather", "repair shop", "inheritance", "supernatural", "folklore"]
 description = "In an animated mountain town where it rains every afternoon, a girl who inherits her grandfather's umbrella repair stall discovers that half her customers are spirits, each with a story tied to the umbrella they bring."
 
 [[title]]
@@ -1398,6 +1746,8 @@ kind = "series"
 cluster = "anime-girl"
 name = "Hairpin"
 language = "en"
+genres = ["Animation", "Comedy", "Drama"]
+keywords = ["go-kart", "racing", "high school", "school club", "rivalry", "anime", "shy girl", "sports"]
 description = "An anime-style series about a shy girl who joins her high school's nearly bankrupt go-kart club, discovering a talent for racing and a rivalry with the elite academy across the river."
 
 [[title]]
@@ -1405,6 +1755,8 @@ id = "whale-road"
 kind = "series"
 name = "Whale Road"
 language = "en"
+genres = ["Action & Adventure", "Drama"]
+keywords = ["vikings", "9th century", "norway", "shipbuilder", "exile", "exploration", "voyage", "seafaring"]
 description = "In ninth-century Norway, a shipbuilder's daughter defies her chieftain to sail west with a crew of exiles, seeking land rumoured to lie beyond the edge of the known sea."
 
 [[title]]
@@ -1412,6 +1764,8 @@ id = "limes"
 kind = "series"
 name = "Limes"
 language = "en"
+genres = ["Drama", "War & Politics", "Action & Adventure"]
+keywords = ["roman britain", "hadrian's wall", "archer", "roman army", "mutiny", "fort", "syrian", "ancient rome"]
 description = "Along the great wall of Roman Britain, a young Syrian archer posted to a remote fort is caught between an ambitious commander, the local tribes and a mutiny brewing in the barracks."
 
 [[title]]
@@ -1419,6 +1773,8 @@ id = "qinghua-ji"
 kind = "series"
 name = "青花记"
 language = "zh"
+genres = ["Drama"]
+keywords = ["ming dynasty", "porcelain", "jingdezhen", "ceramicist", "corruption", "emperor", "kiln", "female artisan"]
 description = "明朝末年，一位出身寒微的女瓷匠在景德镇的官窑中崭露头角。为了烧出皇帝要求的完美青花瓷，她必须对抗腐败的督陶官和家族的反对。"
 
 [[title]]
@@ -1426,6 +1782,8 @@ id = "hibr-al-qahira"
 kind = "series"
 name = "حبر القاهرة"
 language = "ar"
+genres = ["Drama", "War & Politics"]
+keywords = ["newspaper", "printing press", "19th century", "censorship", "egypt", "poet", "journalism", "press freedom"]
 description = "في القاهرة أواخر القرن التاسع عشر، يرث شاب مطبعة صغيرة عن أبيه، ويقرر أن يصدر منها صحيفة تتحدى الرقابة. تتشابك حياته مع شاعرة شابة وتاجر نافذ يريد إسكاته."
 
 [[title]]
@@ -1433,6 +1791,8 @@ id = "offshore"
 kind = "series"
 name = "Offshore"
 language = "en"
+genres = ["Crime", "Drama", "Mystery"]
+keywords = ["forensic accountant", "money laundering", "shell company", "malta", "dubai", "panama", "mole", "financial crime"]
 description = "A forensic accountant for an international police agency follows suspicious money through shell companies in Malta, Dubai and Panama, one case per season, while someone inside her own unit leaks her findings."
 
 [[title]]
@@ -1440,6 +1800,8 @@ id = "majimak-tonghwa"
 kind = "series"
 name = "마지막 통화"
 language = "ko"
+genres = ["Crime", "Drama"]
+keywords = ["hostage negotiator", "seoul", "police", "hostage", "suicide prevention", "trauma", "south korea", "crisis negotiation"]
 description = "서울경찰청의 위기협상팀장이 매회 인질극과 투신 소동 현장에 투입된다. 말 한마디로 사람을 살리는 그녀에게도, 십 년 전 실패한 협상의 기억이 따라다닌다."
 
 [[title]]
@@ -1447,6 +1809,8 @@ id = "red-wire"
 kind = "series"
 name = "Red Wire"
 language = "en"
+genres = ["War & Politics", "Drama"]
+keywords = ["bomb disposal", "belfast", "1970s", "british army", "the troubles", "northern ireland", "family", "trauma"]
 description = "Members of an army bomb disposal unit in Belfast in the late 1970s defuse devices by day and deal with what the work is doing to their families by night."
 
 [[title]]
@@ -1454,6 +1818,8 @@ id = "wudu-jiuan"
 kind = "film"
 name = "雾都旧案"
 language = "zh"
+genres = ["Crime", "Mystery", "Thriller"]
+keywords = ["unsolved crime", "chongqing", "china", "retired detective", "policewoman", "reopened investigation", "clue"]
 description = "一桩二十年前的悬案在重庆重新开启。退休老刑警与年轻女警联手，在潮湿的山城巷道中追寻当年漏掉的线索。"
 
 [[title]]
@@ -1461,6 +1827,8 @@ id = "tuesdays-coat"
 kind = "film"
 name = "Tuesday's Coat"
 language = "en"
+genres = ["Drama", "Mystery"]
+keywords = ["widow", "dublin", "secret life", "husband", "funeral", "grief", "ireland", "old age"]
 description = "After her husband's funeral, a seventy-year-old woman in Dublin finds a stranger's coat in his wardrobe, and quietly follows the contents of its pockets to a second life she knew nothing about."
 
 [[title]]
@@ -1468,6 +1836,8 @@ id = "kettle"
 kind = "film"
 name = "Kettle"
 language = "en"
+genres = ["Drama", "Comedy"]
+keywords = ["care worker", "polish immigrant", "manchester", "boxing coach", "friendship", "care home", "old age"]
 description = "A Polish care worker in Manchester forms an unlikely friendship with the cantankerous retired boxing coach she is assigned to, as he prepares, unwillingly, to move into a care home."
 
 [[title]]
@@ -1476,6 +1846,8 @@ kind = "film"
 cluster = "wedding"
 name = "Plus Two"
 language = "en"
+genres = ["Comedy", "Romance"]
+keywords = ["wedding", "introvert", "lebanon", "mountains", "pact", "singles"]
 description = "Two introverted guests seated at the singles' table make a pact to help each other escape every awkward moment of a three-day wedding in the Lebanese mountains."
 
 [[title]]
@@ -1483,6 +1855,8 @@ id = "closedown"
 kind = "film"
 name = "Closedown"
 language = "en"
+genres = ["Horror"]
+keywords = ["television station", "1980s", "test card", "night shift", "engineer", "ghost", "broadcast"]
 description = "A night-shift engineer at a regional television station in 1985 keeps seeing a figure in the test card broadcast after the channel goes off air, and each night it stands a little closer to the camera."
 
 [[title]]
@@ -1490,6 +1864,8 @@ id = "lattice"
 kind = "film"
 name = "Lattice"
 language = "en"
+genres = ["Science Fiction", "Drama", "Thriller"]
+keywords = ["parallel world", "physicist", "grief", "mother daughter relationship", "doppelganger", "machine"]
 description = "A physicist who has lost her daughter builds a machine to reach parallel worlds, and makes contact with a version of herself whose daughter is still alive, and who wants to trade places."
 
 [[title]]
@@ -1497,6 +1873,8 @@ id = "slack-water"
 kind = "film"
 name = "Slack Water"
 language = "en"
+genres = ["Thriller", "Mystery"]
+keywords = ["tidal causeway", "northumberland", "island", "car breakdown", "stranger", "rising tide"]
 description = "A woman's car breaks down on a tidal causeway to a Northumbrian island as the sea rises, and the only other car belongs to a stranger who knows her name."
 
 [[title]]
@@ -1504,6 +1882,8 @@ id = "crossing-the-sand"
 kind = "film"
 name = "Crossing the Sand"
 language = "en"
+genres = ["Documentary"]
+keywords = ["bird migration", "sahara", "songbird", "desert", "wildlife", "nature", "tracking"]
 description = "This documentary follows the twice-yearly migration of tiny songbirds over the Sahara, a non-stop flight of up to sixty hours, with tracking tags revealing where they rest and how many survive."
 
 [[title]]
@@ -1511,6 +1891,8 @@ id = "kora"
 kind = "film"
 name = "Kora"
 language = "en"
+genres = ["Documentary", "Music"]
+keywords = ["griot", "mali", "west africa", "harp", "musical tradition", "granddaughter", "family tradition"]
 description = "A documentary about a family of griots in Mali who have played the same West African harp for seven hundred years, and the granddaughter who wants to take it somewhere it has never been."
 
 [[title]]
@@ -1519,6 +1901,8 @@ kind = "series"
 cluster = "preschool-animals"
 name = "Tidepool Pals"
 language = "en"
+genres = ["Animation", "Kids"]
+keywords = ["preschool", "hermit crab", "rock pool", "sea", "friendship", "sharing", "courage"]
 description = "A preschool animated series about a curious hermit crab and her friends in a rock pool, who learn about the sea, sharing and being brave each time the tide goes out."
 
 [[title]]
@@ -1526,6 +1910,8 @@ id = "pebble-point"
 kind = "series"
 name = "Pebble Point"
 language = "en"
+genres = ["Animation", "Kids"]
+keywords = ["stop motion", "preschool", "lighthouse keeper", "seagull", "fishing boat", "toddler"]
 description = "A gentle stop-motion series for toddlers about a lighthouse keeper's daughter and her seagull, who help the fishing boats find their way home every evening."
 
 [[title]]
@@ -1533,6 +1919,8 @@ id = "services"
 kind = "series"
 name = "Services"
 language = "en"
+genres = ["Comedy"]
+keywords = ["rest stop", "english midlands", "workplace", "sitcom", "manager", "aspiring novelist", "cleaner"]
 description = "A sitcom about the staff of a motorway service station in the English Midlands: a manager who believes it is the centre of the universe, a burger cook writing a novel and a cleaner who knows everyone's secrets."
 
 [[title]]
@@ -1540,6 +1928,8 @@ id = "fathom-bay"
 kind = "series"
 name = "Fathom Bay"
 language = "en"
+genres = ["Drama"]
+keywords = ["lobster fishing", "nova scotia", "family business", "grief", "lost at sea", "women", "multigenerational family", "canada"]
 description = "A family drama about three generations of women running a lobster fishing business off Nova Scotia after the head of the family is lost at sea."
 
 [[title]]
@@ -1547,6 +1937,8 @@ id = "les-mains-propres"
 kind = "series"
 name = "Les Mains Propres"
 language = "fr"
+genres = ["Crime", "Drama"]
+keywords = ["undercover cop", "internal affairs", "police corruption", "narcotics squad", "marseille", "policewoman", "france", "loyalty"]
 description = "Une jeune policière intègre est infiltrée par la police des polices dans une brigade des stups corrompue à Marseille. Peu à peu, elle s'attache aux collègues qu'elle est censée faire tomber."
 
 [[title]]
@@ -1554,6 +1946,8 @@ id = "the-frozen-road"
 kind = "film"
 name = "The Frozen Road"
 language = "en"
+genres = ["War", "History", "Drama"]
+keywords = ["napoleonic wars", "1810s", "russia", "retreat from moscow", "drummer boy", "peasant", "hiding"]
 description = "During the retreat from Moscow in 1812, a French drummer boy and a Russian peasant woman who finds him half-frozen in her barn must hide each other from both armies."
 
 [[title]]
@@ -1561,6 +1955,8 @@ id = "overbooked"
 kind = "film"
 name = "Overbooked"
 language = "en"
+genres = ["Comedy", "Romance"]
+keywords = ["travel agent", "honeymoon", "ohio", "island", "bungalow", "jilted groom", "mix-up"]
 description = "A travel agent who has never left her home town in Ohio is accidentally sent on the honeymoon she planned for a couple who split up, and ends up sharing the island bungalow with the jilted groom."
 
 [[title]]
@@ -1568,6 +1964,8 @@ id = "sabbatical"
 kind = "film"
 name = "Sabbatical"
 language = "en"
+genres = ["Comedy", "Drama"]
+keywords = ["headmaster", "widower", "bucket list", "tango", "beekeeping", "scarecrow", "village", "grief"]
 description = "A burned-out headmaster takes a year off to complete his late wife's list of wishes, which includes learning the tango, keeping bees and winning the village scarecrow contest."
 
 [[title]]
@@ -1575,6 +1973,8 @@ id = "star-gatherer"
 kind = "film"
 name = "Star Gatherer"
 language = "en"
+genres = ["Animation", "Family", "Fantasy"]
+keywords = ["meteor", "village", "boy", "journey home", "friendship", "night sky", "talking object"]
 description = "In a hillside village where shooting stars fall every night, a boy collects fragments of them on the hill. One night, what falls from the sky is a tiny star that can talk, and he sets out to help it get back home. An animated film."
 
 [[title]]
@@ -1582,6 +1982,8 @@ id = "barrow"
 kind = "series"
 name = "Barrow"
 language = "en"
+genres = ["Mystery", "Sci-Fi & Fantasy", "Drama"]
+keywords = ["archaeology", "bronze age", "burial mound", "shetland", "farm", "shared dream", "insomnia", "scotland"]
 description = "When archaeologists open a Bronze Age burial mound on a Shetland farm, the farmer's family begins to share the same dream every night, and the dig team stops sleeping altogether."
 
 [[title]]
@@ -1589,6 +1991,8 @@ id = "hadal"
 kind = "series"
 name = "Hadal"
 language = "en"
+genres = ["Sci-Fi & Fantasy", "Mystery", "Drama"]
+keywords = ["deep sea", "mining", "underwater habitat", "pacific ocean", "ocean trench", "mysterious signal", "isolation"]
 description = "Deep-sea mining crews living in a pressurized habitat at the bottom of the Pacific pick up a signal from the trench below, which grows stronger every time they drill."
 
 [[title]]
@@ -1596,6 +2000,8 @@ id = "sousaphone"
 kind = "film"
 name = "Sousaphone"
 language = "en"
+genres = ["Music", "Comedy", "Family"]
+keywords = ["musical", "marching band", "new orleans", "high school", "mardi gras", "busking", "french quarter", "band director"]
 description = "A musical about a New Orleans high-school marching band that loses its funding weeks before Mardi Gras, and the band director who takes the kids busking through the French Quarter to pay for uniforms."
 
 [[title]]
@@ -1603,6 +2009,8 @@ id = "os-ladroes-de-mapas"
 kind = "film"
 name = "Os Ladrões de Mapas"
 language = "pt"
+genres = ["Documentary", "History"]
+keywords = ["cartography", "17th century", "portugal", "netherlands", "forgery", "nautical chart", "smuggling", "espionage"]
 description = "Documentário sobre como os cartógrafos portugueses e holandeses do século XVII roubaram, copiaram e falsificaram as cartas náuticas uns dos outros, e por que um único mapa contrabandeado podia valer mais do que um navio."
 
 [[title]]
@@ -1610,6 +2018,8 @@ id = "passo-a-passo"
 kind = "series"
 name = "Passo a Passo"
 language = "pt"
+genres = ["Drama", "Family"]
+keywords = ["favela", "rio de janeiro", "dance teacher", "samba school", "carnival", "children", "drug trafficking", "brazil"]
 description = "Numa favela do Rio de Janeiro, uma professora de dança abre uma escola de samba infantil na garagem de casa. Entre ensaios, falta de dinheiro e pressões do tráfico, ela tenta levar as crianças ao desfile do Carnaval."
 
 [[title]]
@@ -1617,6 +2027,8 @@ id = "o-herdeiro-do-mar"
 kind = "film"
 name = "O Herdeiro do Mar"
 language = "pt"
+genres = ["Comedy", "Drama"]
+keywords = ["insurance salesman", "lisbon", "azores", "fishing boat", "uncle", "fishermen", "portugal", "fish out of water"]
 description = "Um vendedor de seguros de Lisboa, obcecado por regras, herda um barco de pesca nos Açores e decide vendê-lo. Para isso, precisa de passar um mês a trabalhar com a tripulação rabugenta do tio."
 
 [[title]]
@@ -1624,6 +2036,8 @@ id = "la-ultima-tiza"
 kind = "film"
 name = "La Última Tiza"
 language = "es"
+genres = ["Drama"]
+keywords = ["rural depopulation", "castile", "village", "teacher", "refugees", "spain", "community", "pupils"]
 description = "En un pueblo de Castilla que se queda sin habitantes, la última maestra se niega a cerrar la escuela aunque solo le quedan tres alumnos. Cuando llega una familia de refugiados, el pueblo entero tendrá que decidir si quiere seguir vivo."
 
 [[title]]
@@ -1631,6 +2045,8 @@ id = "nota-roja"
 kind = "series"
 name = "Nota Roja"
 language = "es"
+genres = ["Crime", "Mystery", "Drama"]
+keywords = ["mexico city", "crime reporter", "journalist", "premonition", "photograph", "police", "suspect", "race against time"]
 description = "En Ciudad de México, una periodista de sucesos recibe cada lunes la fotografía de un crimen que aún no ha ocurrido. Tiene siete días para evitarlo sin que la policía la convierta en sospechosa."
 
 [[title]]
@@ -1638,6 +2054,8 @@ id = "arroz-con-rencor"
 kind = "film"
 name = "Arroz con Rencor"
 language = "es"
+genres = ["Comedy", "Romance"]
+keywords = ["paella", "cooking competition", "valencia", "neighbors", "rivalry", "village festival", "young love", "spain"]
 description = "Desde hace veinte años, dos vecinas de un pueblo de Valencia compiten en el concurso de paellas de las fiestas. Este verano sus hijos se han enamorado y amenazan con unir las dos recetas."
 
 [[title]]
@@ -1645,6 +2063,8 @@ id = "il-campanile-storto"
 kind = "film"
 name = "Il Campanile Storto"
 language = "it"
+genres = ["Comedy"]
+keywords = ["priest", "puglia", "village", "cooking competition", "grandmother", "social media", "live stream", "italy"]
 description = "Il parroco di un paesino della Puglia, per salvare il campanile che sta crollando, organizza una gara di cucina tra le nonne del paese e la trasmette in diretta sui social."
 
 [[title]]
@@ -1652,6 +2072,8 @@ id = "le-ragazze-del-terzo-turno"
 kind = "series"
 name = "Le Ragazze del Terzo Turno"
 language = "it"
+genres = ["Drama"]
+keywords = ["turin", "1970s", "factory worker", "car factory", "labor strike", "trade union", "feminism", "italy"]
 description = "Nella Torino degli anni Settanta, quattro operaie di una grande fabbrica di automobili organizzano il primo sciopero femminile dello stabilimento, tra famiglie, sindacati e amori difficili."
 
 [[title]]
@@ -1659,6 +2081,8 @@ id = "laag-water"
 kind = "film"
 name = "Laag Water"
 language = "nl"
+genres = ["Mystery", "Drama", "Fantasy"]
+keywords = ["lock keeper", "friesland", "netherlands", "retiree", "unmanned boat", "granddaughter", "canal lock"]
 description = "Een gepensioneerde sluiswachter in Friesland ziet elke ochtend dezelfde onbemande boot door zijn sluis drijven. Niemand anders lijkt hem op te merken, tot zijn kleindochter op bezoek komt."
 
 [[title]]
@@ -1666,6 +2090,8 @@ id = "havenvogels"
 kind = "series"
 name = "Havenvogels"
 language = "nl"
+genres = ["Kids", "Family", "Mystery"]
+keywords = ["rotterdam", "seagull", "talking animals", "boy", "neighbor", "egg", "netherlands"]
 description = "Een tienjarige jongen uit Rotterdam ontdekt dat de meeuwen in de haven 's nachts met elkaar praten. Samen met zijn buurmeisje helpt hij de vogels een gestolen ei terug te vinden."
 
 [[title]]
@@ -1673,6 +2099,8 @@ id = "zapfenstreich"
 kind = "film"
 name = "Zapfenstreich"
 language = "de"
+genres = ["Comedy"]
+keywords = ["tax official", "stuttgart", "pub", "eifel", "village", "brother", "germany", "fish out of water"]
 description = "Ein pedantischer Finanzbeamter aus Stuttgart muss nach einem Unfall vier Wochen lang die Dorfkneipe seines Bruders in der Eifel führen. Zwischen Stammtisch, Schützenfest und einer resoluten Köchin gerät seine Ordnung völlig durcheinander."
 
 [[title]]
@@ -1680,6 +2108,8 @@ id = "asa-no-tofu"
 kind = "film"
 name = "朝の豆腐"
 language = "ja"
+genres = ["Drama"]
+keywords = ["widower", "old age", "shopkeeper", "schoolchild", "friendship", "grief", "japan", "retirement"]
 description = "妻を亡くした老いた豆腐屋の主人が、店をたたむ前の最後の一か月を過ごす。毎朝豆腐を買いに来る小学生との交流を通して、彼はもう一度生きる理由を見つけていく。"
 
 [[title]]
@@ -1687,6 +2117,8 @@ id = "bul-kyeojin-gage"
 kind = "series"
 name = "불 켜진 가게"
 language = "ko"
+genres = ["Drama"]
+keywords = ["seoul", "apartment complex", "young man", "regular customer", "late night", "south korea", "slice of life"]
 description = "서울의 낡은 아파트 단지에서 밤새 문을 여는 작은 가게를 운영하는 청년과 단골손님들의 이야기. 새벽마다 찾아오는 사람들의 사연이 작은 기적을 만든다."
 
 [[title]]
@@ -1694,6 +2126,8 @@ id = "the-guesthouse"
 kind = "film"
 name = "The Guesthouse"
 language = "en"
+genres = ["Thriller", "Mystery"]
+keywords = ["honeymoon", "jeju island", "typhoon", "newlyweds", "disappearance", "south korea", "false identity", "paranoia"]
 description = "A newlywed couple honeymooning on Jeju Island are cut off by a typhoon. When the owner of their guesthouse disappears in the night, the husband begins to suspect his wife is not who she claimed to be."
 
 [[title]]
@@ -1701,6 +2135,8 @@ id = "dianxin-shifu"
 kind = "series"
 name = "点心师傅"
 language = "zh"
+genres = ["Comedy", "Drama"]
+keywords = ["shanghai", "pastry chef", "pastry shop", "tradition", "generational conflict", "china", "failing business", "paris"]
 description = "上海一家濒临倒闭的老字号点心铺，迎来了一位从巴黎回来的年轻甜点师。传统与新派碰撞之中，老师傅和她从互相看不顺眼到携手拯救小店。"
 
 [[title]]
@@ -1708,6 +2144,8 @@ id = "shanliang-xuexiao"
 kind = "film"
 name = "山梁上的学校"
 language = "zh"
+genres = ["Documentary"]
+keywords = ["rural education", "teacher", "loess plateau", "china", "village", "classroom", "flag raising"]
 description = "一部关于黄土高原上一所只有一名老师的乡村小学的纪录片。老师坚守三十年，学生从六十人减少到五人，他依然每天升旗、上课。"
 
 [[title]]
@@ -1715,6 +2153,8 @@ id = "ulliyat-al-aghani"
 kind = "film"
 name = "علية الأغاني"
 language = "ar"
+genres = ["Drama", "Music", "Mystery"]
+keywords = ["beirut", "oud", "musician", "inheritance", "grandfather", "unreleased recordings", "singer", "lebanon"]
 description = "في بيروت، تعود عازفة عود شابة من المهجر لتبيع بيت جدها القديم، فتكتشف في العلية تسجيلات لأغانٍ لم تُنشر قط، وتبدأ رحلة البحث عن المغنية المجهولة."
 
 [[title]]
@@ -1722,6 +2162,8 @@ id = "doktorka-z-hor"
 kind = "series"
 name = "Doktorka z hor"
 language = "cs"
+genres = ["Drama"]
+keywords = ["veterinarian", "bohemian forest", "czech republic", "village", "farmers", "folk healer", "prague", "trust"]
 description = "V malé vesnici na Šumavě se mladá veterinářka z Prahy snaží získat důvěru místních sedláků, kteří věří spíš starému léčiteli než jejímu diplomu."
 
 [[title]]
@@ -1730,6 +2172,8 @@ kind = "film"
 cluster = "christmas"
 name = "Tinsel"
 language = "en"
+genres = ["Comedy", "Family"]
+keywords = ["christmas", "con man", "santa claus", "department store", "pittsburgh", "child", "debt"]
 description = "A small-time con man hiding from his creditors takes a job as a department-store Santa in Pittsburgh, and a seven-year-old regular sees straight through his beard."
 
 [[title]]
@@ -1738,6 +2182,8 @@ kind = "film"
 cluster = "christmas"
 name = "Gate 23"
 language = "en"
+genres = ["Comedy", "Family"]
+keywords = ["christmas eve", "airport", "blizzard", "chicago", "dysfunctional family", "mariachi", "flight attendant", "stranded"]
 description = "When a blizzard grounds every flight out of Chicago on Christmas Eve, a feuding family of seven is forced to celebrate in the terminal, alongside a stranded mariachi band and a lost flight attendant."
 
 [[title]]
@@ -1746,6 +2192,8 @@ kind = "series"
 cluster = "christmas"
 name = "Holly Street"
 language = "en"
+genres = ["Comedy", "Family"]
+keywords = ["christmas", "vermont", "christmas lights", "neighbors", "competition", "newcomer", "snow", "small town"]
 description = "A cozy holiday series about a snowbound Vermont street where every house competes in the town's lights contest, and a newcomer from Miami tries to win over her grumpy neighbours."
 
 [[title]]
@@ -1754,6 +2202,8 @@ kind = "film"
 cluster = "christmas"
 name = "Advent"
 language = "en"
+genres = ["Horror", "Mystery", "Drama"]
+keywords = ["christmas", "governess", "yorkshire", "1860s", "manor house", "ghost", "carol", "victorian era"]
 description = "On her first Christmas as governess at a Yorkshire manor in 1862, a young woman hears the children's carols sung each evening by an extra voice, belonging to a girl the family refuses to talk about."
 
 [[title]]
@@ -1762,6 +2212,8 @@ kind = "film"
 cluster = "wedding"
 name = "Confetti Season"
 language = "en"
+genres = ["Romance", "Comedy"]
+keywords = ["wedding planner", "charleston", "ex-fiance", "wedding", "cynic", "south carolina"]
 description = "A wedding planner who doesn't believe in love has to run three weddings in a single June weekend in Charleston, one of which belongs to her ex-fiancé."
 
 [[title]]
@@ -1770,6 +2222,8 @@ kind = "film"
 cluster = "wedding"
 name = "Seven Days in Jaipur"
 language = "en"
+genres = ["Romance", "Comedy"]
+keywords = ["wedding", "india", "arranged marriage", "accountant", "london", "sister", "cousin", "indian wedding"]
 description = "A London accountant flies to Jaipur for his younger sister's week-long wedding and discovers his parents have quietly arranged a match for him too, with the bride's sharp-tongued cousin."
 
 [[title]]
@@ -1778,6 +2232,8 @@ kind = "film"
 cluster = "wedding"
 name = "Rehearsal Dinner"
 language = "en"
+genres = ["Comedy", "Drama"]
+keywords = ["destination wedding", "greek island", "grandmother", "family feud", "olive grove", "bride", "groom"]
 description = "A destination wedding on a Greek island falls apart when the bride's grandmother announces at the rehearsal dinner that the groom's family stole her family's olive grove in 1952."
 
 [[title]]
@@ -1786,6 +2242,8 @@ kind = "series"
 cluster = "preschool-animals"
 name = "Farmyard Radio"
 language = "en"
+genres = ["Animation", "Kids"]
+keywords = ["farm animals", "broadcasting", "preschool", "hayloft", "scarecrow", "weather", "gossip"]
 description = "An animated series for young children about the animals of a hillside farm who run a radio show from the hayloft, reporting the weather, the gossip and the mystery of the scarecrow's missing hat."
 
 [[title]]
@@ -1794,6 +2252,8 @@ kind = "series"
 cluster = "preschool-animals"
 name = "Underoak"
 language = "en"
+genres = ["Kids", "Family"]
+keywords = ["rabbit", "mole", "hedgehog", "meadow", "seasons", "preschool", "burrow", "nature"]
 description = "Beneath an old tree in an English meadow, a family of rabbits, a mole and a hedgehog share one burrow and learn about the changing seasons in this gentle series for preschoolers."
 
 [[title]]
@@ -1802,6 +2262,8 @@ kind = "series"
 cluster = "preschool-animals"
 name = "Comet and Crumb"
 language = "en"
+genres = ["Kids", "Comedy"]
+keywords = ["hamster", "siblings", "classroom pet", "school", "nighttime", "problem solving"]
 description = "Two hamster siblings who live in a classroom cage go on nightly adventures through the empty school, fixing small problems before the children come back in the morning."
 
 [[title]]
@@ -1810,6 +2272,8 @@ kind = "film"
 cluster = "food-doc"
 name = "The Saffron Road"
 language = "en"
+genres = ["Documentary"]
+keywords = ["spice", "crocus", "iran", "kashmir", "spain", "sweden", "farmer", "harvest"]
 description = "A documentary that follows saffron from the crocus harvest in Iran and Kashmir to kitchens in Spain and Sweden, and the farmers whose fortunes rise and fall with each crop."
 
 [[title]]
@@ -1818,6 +2282,8 @@ kind = "film"
 cluster = "food-doc"
 name = "Rind"
 language = "en"
+genres = ["Documentary"]
+keywords = ["cheese", "cheesemaking", "france", "cave", "mountain village", "craft", "artisan", "multigenerational family"]
 description = "In the caves of a French mountain village, three generations of cheesemakers age their wheels for up to four years. A quiet documentary about patience, mould and a craft that may not survive the next generation."
 
 [[title]]
@@ -1826,6 +2292,8 @@ kind = "film"
 cluster = "food-doc"
 name = "Single Origin"
 language = "en"
+genres = ["Documentary"]
+keywords = ["coffee", "ethiopia", "oslo", "coffee roasting", "supply chain", "farmer", "coffee beans"]
 description = "From a smallholder's farm in the Ethiopian highlands to a roastery in Oslo, this documentary traces one sack of coffee beans and the people who handle it along the way."
 
 [[title]]
@@ -1834,6 +2302,8 @@ kind = "series"
 cluster = "flatshare-sitcom"
 name = "Box Room"
 language = "en"
+genres = ["Comedy", "Sci-Fi & Fantasy"]
+keywords = ["flatmates", "edinburgh", "landlord", "ghost", "sitcom", "strangers", "scotland"]
 description = "Four strangers answer an ad for a cheap flat in Edinburgh that turns out to have one bathroom, a landlord who lives in the cupboard and a ghost who refuses to pay rent."
 
 [[title]]
@@ -1842,6 +2312,8 @@ kind = "series"
 cluster = "flatshare-sitcom"
 name = "Halls"
 language = "en"
+genres = ["Comedy"]
+keywords = ["divorce", "university", "mature student", "student dormitory", "sitcom", "middle age", "freshman"]
 description = "A sitcom about a divorced woman of fifty-two who goes back to university, moves into first-year student housing and becomes the reluctant mother of a corridor of eighteen-year-olds."
 
 [[title]]
@@ -1850,6 +2322,8 @@ kind = "series"
 cluster = "flatshare-sitcom"
 name = "Night Bus"
 language = "en"
+genres = ["Comedy"]
+keywords = ["flatmates", "south london", "friendship", "misadventure", "london", "sitcom", "twenty-somethings"]
 description = "Three friends in their late twenties who share a flat in south London keep meeting on the last bus home, and each episode follows one disastrous evening that led them there."
 
 [[title]]
@@ -1857,6 +2331,8 @@ id = "the-regent"
 kind = "series"
 name = "The Regent"
 language = "en"
+genres = ["Drama", "War & Politics"]
+keywords = ["monarchy", "king", "coma", "aunt", "marine biologist", "palace intrigue", "baltic", "royalty"]
 description = "When the young king of a small Baltic monarchy falls into a coma, his estranged aunt, a marine biologist, is summoned home to rule in his place and finds the palace full of plotters."
 
 [[title]]
@@ -1864,6 +2340,8 @@ id = "hung-parliament"
 kind = "series"
 name = "Hung Parliament"
 language = "en"
+genres = ["War & Politics", "Comedy"]
+keywords = ["politics", "westminster", "british politics", "coalition", "minor party", "politician", "satire", "london"]
 description = "The leader of a minor party with four seats unexpectedly holds the balance of power in Britain, and every faction in Westminster wants her vote."
 
 [[title]]
@@ -1871,6 +2349,8 @@ id = "ink-and-ashes"
 kind = "film"
 name = "Ink and Ashes"
 language = "en"
+genres = ["Crime", "Mystery", "Thriller"]
+keywords = ["film noir", "los angeles", "1940s", "insurance investigator", "nightclub", "fire", "insurance fraud", "alcoholism"]
 description = "Los Angeles, 1947. A hard-drinking insurance investigator looking into a nightclub fire realizes every victim had taken out a policy with his own company the same week."
 
 [[title]]
@@ -1878,6 +2358,8 @@ id = "ferryman"
 kind = "film"
 name = "Ferryman"
 language = "en"
+genres = ["Action", "Thriller", "Crime"]
+keywords = ["hong kong", "water taxi", "witness", "murder", "gang", "corrupt cop", "on the run"]
 description = "A water taxi driver in Hong Kong becomes the only witness to a murder on his boat, and must stay alive while both a criminal gang and a crooked policeman hunt for him."
 
 [[title]]
@@ -1885,6 +2367,8 @@ id = "deep-freeze"
 kind = "film"
 name = "Deep Freeze"
 language = "en"
+genres = ["Thriller", "Crime"]
+keywords = ["night watchman", "warehouse", "rotterdam", "smuggling", "netherlands", "murder plot", "boss"]
 description = "A night watchman at a frozen-food warehouse in Rotterdam discovers that the shipments he guards hide something far more valuable than fish, and that his boss is planning an accident for him."
 
 [[title]]
@@ -1893,6 +2377,8 @@ kind = "film"
 cluster = "grief"
 name = "Saturdays"
 language = "en"
+genres = ["Drama", "Family"]
+keywords = ["grief", "death of son", "football coach", "youth football", "father", "car accident", "soccer"]
 description = "A father who lost his son in a car accident starts coaching the boy's under-twelves football team, although he knows nothing about football, because no one else will."
 
 [[title]]
@@ -1901,6 +2387,8 @@ kind = "film"
 cluster = "grief"
 name = "Paper Boats"
 language = "en"
+genres = ["Drama", "Romance"]
+keywords = ["grief", "widow", "widower", "melbourne", "hospital", "parking lot", "friendship", "australia"]
 description = "Two strangers who lost their spouses on the same day meet each week in a hospital car park in Melbourne, where neither of them has been able to drive away."
 
 [[title]]
@@ -1909,6 +2397,8 @@ kind = "film"
 cluster = "grief"
 name = "Inventory"
 language = "en"
+genres = ["Drama", "Comedy"]
+keywords = ["siblings", "death of mother", "adelaide", "family conflict", "clutter", "australia", "grief", "house clearance"]
 description = "Three adult siblings spend a week clearing out their late mother's cluttered house in suburban Adelaide, and every box they open restarts an old argument."
 
 [[title]]
@@ -1917,6 +2407,8 @@ kind = "film"
 cluster = "near-future"
 name = "Secondhand Sunday"
 language = "en"
+genres = ["Science Fiction", "Drama"]
+keywords = ["memory", "near future", "lisbon", "tram driver", "debt", "happiness", "memory trade"]
 description = "In a near future where memories can be bought and sold, a debt-ridden Lisbon tram driver sells his happiest day, then tries desperately to buy it back."
 
 [[title]]
@@ -1925,6 +2417,8 @@ kind = "film"
 cluster = "near-future"
 name = "Decibel"
 language = "en"
+genres = ["Science Fiction", "Thriller", "Mystery"]
+keywords = ["noise", "songbird", "dystopia", "inspector", "pirate radio", "night shift", "silence"]
 description = "In a city where all noise is banned after dark to protect the last songbirds, a night-shift sound inspector who fines anyone too loud picks up a pirate broadcast calling for help."
 
 [[title]]
@@ -1933,6 +2427,8 @@ kind = "series"
 cluster = "near-future"
 name = "Second Skin"
 language = "en"
+genres = ["Sci-Fi & Fantasy", "Mystery", "Drama"]
+keywords = ["seoul", "near future", "body rental", "remote work", "investigation", "dystopia", "south korea", "identity"]
 description = "In near-future Seoul, people rent out their bodies to remote workers while they sleep. A night-shift renter wakes up with bruises she can't explain and starts investigating who has been using her."
 
 [[title]]
@@ -1940,6 +2436,8 @@ id = "kennel-days"
 kind = "series"
 name = "Kennel Days"
 language = "en"
+genres = ["Documentary", "Reality"]
+keywords = ["animal shelter", "glasgow", "dog", "cat", "tortoise", "volunteer", "pet adoption"]
 description = "A year inside a busy animal shelter in Glasgow, following the staff, the volunteers and the dogs, cats and one very old tortoise waiting for a home."
 
 [[title]]
@@ -1947,6 +2445,8 @@ id = "long-song"
 kind = "film"
 name = "Long Song"
 language = "en"
+genres = ["Documentary"]
+keywords = ["humpback whale", "pacific ocean", "sailboat", "marine biology", "scientist", "animal communication", "ocean"]
 description = "Scientists on a sailing boat follow a single humpback whale across the Pacific for a season, recording its changing song and trying to learn why the whole population sings it together."
 
 [[title]]
@@ -1954,6 +2454,8 @@ id = "campfire-rules"
 kind = "film"
 name = "Campfire Rules"
 language = "en"
+genres = ["Horror", "Comedy"]
+keywords = ["summer camp", "maine", "massacre", "masked killer", "slasher", "camp counselor", "1980s"]
 description = "The counsellors of a Maine summer camp that closed after a massacre in 1983 reopen it as a horror-themed retreat, and find that their fake masked killer has competition."
 
 [[title]]
@@ -1961,6 +2463,8 @@ id = "viewing"
 kind = "film"
 name = "Viewing"
 language = "en"
+genres = ["Horror"]
+keywords = ["haunted house", "real estate agent", "victorian house", "house hunting", "family", "sentient house"]
 description = "A pushy estate agent showing an old Victorian house to a family of buyers realizes the house itself is deciding which of them gets to leave."
 
 [[title]]
@@ -1968,6 +2472,8 @@ id = "doll-hospital"
 kind = "film"
 name = "Doll Hospital"
 language = "en"
+genres = ["Horror", "Mystery"]
+keywords = ["antique toys", "prague", "inheritance", "repair shop", "aunt", "ledger", "czech republic", "curse"]
 description = "A young woman inherits her aunt's antique doll repair shop in Prague and finds a ledger listing the dolls that must never be fixed."
 
 [[title]]
@@ -1975,6 +2481,8 @@ id = "copy-desk"
 kind = "series"
 name = "Copy Desk"
 language = "en"
+genres = ["Drama"]
+keywords = ["journalism", "newspaper", "cardiff", "wales", "journalist", "local news", "closure", "investigative journalism"]
 description = "Journalists at a failing regional newspaper in Cardiff try to break one last big story while the owners prepare to shut the paper down."
 
 [[title]]
@@ -1982,6 +2490,8 @@ id = "short-haul"
 kind = "series"
 name = "Short Haul"
 language = "en"
+genres = ["Comedy", "Drama"]
+keywords = ["cabin crew", "budget airline", "dublin", "flight attendant", "europe", "hen party", "love life"]
 description = "The cabin crew of a budget airline based in Dublin fly four routes a day around Europe, juggling hen parties, missed connections and their own crumbling love lives."
 
 [[title]]
@@ -1989,6 +2499,8 @@ id = "shift-change"
 kind = "series"
 name = "Shift Change"
 language = "en"
+genres = ["Drama"]
+keywords = ["steel mill", "pennsylvania", "factory closure", "rust belt", "working class", "workers", "multiple perspectives"]
 description = "A drama about the workers of a steel mill in Pennsylvania during its final year before closing, told from the point of view of a different worker in each episode."
 
 [[title]]
@@ -1996,6 +2508,8 @@ id = "dry-moon"
 kind = "series"
 name = "Dry Moon"
 language = "en"
+genres = ["Sci-Fi & Fantasy", "Western"]
+keywords = ["space western", "marshal", "mining colony", "frontier", "water shortage", "corporation", "lawman"]
 description = "A former marshal takes a job keeping the peace in a frontier mining settlement on a dusty moon, where water is worth more than gold and the company owns the only well."
 
 [[title]]
@@ -2003,6 +2517,8 @@ id = "deep-time"
 kind = "series"
 name = "Deep Time"
 language = "en"
+genres = ["Documentary"]
+keywords = ["geology", "geologist", "scotland", "utah", "rock", "canyon", "earth history", "sea cliff"]
 description = "A geologist travels from Scottish sea cliffs to the canyons of Utah reading the history of the planet in layers of rock, showing how four billion years of change can be seen with the naked eye."
 
 [[title]]
@@ -2010,6 +2526,8 @@ id = "small-wonders"
 kind = "film"
 name = "Small Wonders"
 language = "en"
+genres = ["Documentary"]
+keywords = ["microscopy", "microorganism", "pond", "soil", "dust", "nature", "science"]
 description = "Using microscope cameras, this documentary explores the hidden life in a single drop of pond water, a square metre of garden soil and the dust under a bed."
 
 [[title]]
@@ -2017,6 +2535,8 @@ id = "eleven-minutes-past"
 kind = "film"
 name = "Eleven Minutes Past"
 language = "en"
+genres = ["Drama"]
+keywords = ["hospital porter", "lagos", "nigeria", "butterfly effect", "interconnected lives", "punctuality", "ensemble cast"]
 description = "A hospital porter in Lagos who has never been late in twenty years is late once, and that single morning changes the lives of five people he passes on his way to work."
 
 [[title]]
@@ -2024,6 +2544,8 @@ id = "pilgrims"
 kind = "film"
 name = "Pilgrims"
 language = "en"
+genres = ["Drama", "Comedy"]
+keywords = ["camino de santiago", "father son relationship", "widower", "irish farmer", "spain", "walking", "promise", "estrangement"]
 description = "A widowed Irish farmer and his estranged son walk the Camino de Santiago together to keep a promise to the boy's mother, arguing their way across northern Spain."
 
 [[title]]
@@ -2031,6 +2553,8 @@ id = "sea-glass"
 kind = "film"
 name = "Sea Glass"
 language = "en"
+genres = ["Drama"]
+keywords = ["newfoundland", "teenage girl", "painter", "recluse", "friendship", "beachcombing", "canada", "secret"]
 description = "A teenage girl in Newfoundland who collects sea glass on the beach after school befriends a reclusive painter, and learns why the old woman never leaves her house."
 
 [[title]]
@@ -2038,6 +2562,8 @@ id = "weightless"
 kind = "film"
 name = "Weightless"
 language = "en"
+genres = ["Drama"]
+keywords = ["platform diving", "shanghai", "macau", "mermaid", "aquarium", "fear", "comeback", "diver"]
 description = "A champion platform diver from Shanghai who loses her nerve after a bad fall takes a job performing as a mermaid in an aquarium show in Macau, where she slowly learns to love the water again."
 
 [[title]]
@@ -2045,6 +2571,8 @@ id = "staff-room"
 kind = "series"
 name = "Staff Room"
 language = "en"
+genres = ["Comedy"]
+keywords = ["mockumentary", "primary school", "teacher", "birmingham", "school inspection", "workplace", "sitcom"]
 description = "A mockumentary sitcom about the teachers of an underfunded primary school in Birmingham, where the head is obsessed with inspections and the PE teacher hides in the cupboard."
 
 [[title]]
@@ -2052,6 +2580,8 @@ id = "supply"
 kind = "series"
 name = "Supply"
 language = "en"
+genres = ["Comedy"]
+keywords = ["substitute teacher", "school", "sitcom", "teaching", "pupils"]
 description = "A sitcom about a substitute teacher who is sent to a different school every week, each one stranger than the last."
 
 [[title]]
@@ -2059,6 +2589,8 @@ id = "cradle"
 kind = "film"
 name = "Cradle"
 language = "en"
+genres = ["Thriller", "Crime", "Mystery"]
+keywords = ["nanny", "singapore", "kidnapping", "baby", "false accusation", "wealthy family", "investigation"]
 description = "A nanny in Singapore becomes the police's main suspect when her wealthy employers' baby is kidnapped, and must find the child herself to clear her name."
 
 [[title]]
@@ -2066,6 +2598,8 @@ id = "last-seen"
 kind = "film"
 name = "Last Seen"
 language = "en"
+genres = ["Thriller", "Mystery", "Drama"]
+keywords = ["missing child", "budapest", "music festival", "teenage son", "mother", "video", "hungary", "search"]
 description = "A mother's teenage son disappears from a crowded summer festival in Budapest, and the only clue is a video he posted minutes earlier, filmed somewhere she doesn't recognize."
 
 [[title]]
@@ -2073,6 +2607,8 @@ id = "the-lamplighters-daughter"
 kind = "film"
 name = "The Lamplighter's Daughter"
 language = "en"
+genres = ["Drama", "History"]
+keywords = ["vienna", "1890s", "math", "physics", "women in science", "university", "self-taught", "austria"]
 description = "In 1890s Vienna, a lamplighter's daughter who has taught herself mathematics from borrowed textbooks fights to be admitted to the university's physics lectures."
 
 [[title]]
@@ -2080,6 +2616,8 @@ id = "blueprint"
 kind = "film"
 name = "Blueprint"
 language = "en"
+genres = ["Drama", "History"]
+keywords = ["architect", "chicago", "1950s", "affordable housing", "war veteran", "amputee", "banker", "post-war"]
 description = "In 1950s Chicago, an architect who lost a hand in the war designs affordable housing for returning veterans, battling bankers who want luxury towers instead."
 
 [[title]]
@@ -2087,6 +2625,8 @@ id = "hush-hollow"
 kind = "series"
 name = "Hush Hollow"
 language = "en"
+genres = ["Mystery", "Sci-Fi & Fantasy", "Drama"]
+keywords = ["anthology", "abandoned hotel", "seaside", "haunting", "multiple time periods", "supernatural", "horror"]
 description = "An anthology horror series in which each episode takes place in a different room of the same abandoned seaside hotel, in a different decade."
 
 [[title]]
@@ -2094,6 +2634,8 @@ id = "witness-seven"
 kind = "series"
 name = "Witness Seven"
 language = "en"
+genres = ["Documentary", "Crime"]
+keywords = ["true crime", "murder trial", "louisiana", "1990s", "recanted testimony", "parish", "courtroom"]
 description = "A true-crime series revisiting a 1990s murder trial in a Louisiana parish, where the key witness, then a nine-year-old boy, now says he never saw anything at all."
 
 [[title]]
@@ -2101,6 +2643,8 @@ id = "edge-of-ice"
 kind = "series"
 name = "Edge of Ice"
 language = "en"
+genres = ["Documentary"]
+keywords = ["arctic", "walrus", "narwhal", "arctic fox", "inuit", "climate change", "wildlife", "hunter"]
 description = "A documentary series following the animals of the Arctic sea ice through a year of rapid change: walruses, narwhals, Arctic foxes and the Inuit hunters who have watched them for generations."
 
 [[title]]
@@ -2108,6 +2652,8 @@ id = "square-one"
 kind = "series"
 name = "Square One"
 language = "en"
+genres = ["Reality"]
+keywords = ["home renovation", "auction", "derelict house", "architect", "builder", "budget", "couples"]
 description = "Couples who bought derelict houses at auction have twelve months and a fixed budget to turn them into homes, helped by an architect and a builder who disagree about everything."
 
 [[title]]
@@ -2115,6 +2661,8 @@ id = "best-in-town"
 kind = "series"
 name = "Best in Town"
 language = "en"
+genres = ["Reality", "Family"]
+keywords = ["pets", "talent show", "animal tricks", "tortoise", "cat", "competition", "pet owner"]
 description = "Ordinary pets and their owners compete in a travelling talent show, from a skateboarding tortoise to a cat that rings a bell on cue."
 
 [[title]]
@@ -2122,6 +2670,8 @@ id = "ashen-oath"
 kind = "series"
 name = "Ashen Oath"
 language = "en"
+genres = ["Animation", "Action & Adventure", "Sci-Fi & Fantasy"]
+keywords = ["anime", "swordswoman", "feudal era", "bodyguard", "heir", "clan", "spirits", "war"]
 description = "An anime-style series about a young swordswoman in a war-torn feudal land who vows to protect the last heir of a fallen clan, a boy who can hear the voices of the dead."
 
 [[title]]
@@ -2129,6 +2679,8 @@ id = "neon-salvage"
 kind = "series"
 name = "Neon Salvage"
 language = "en"
+genres = ["Animation", "Sci-Fi & Fantasy", "Action & Adventure"]
+keywords = ["cyberpunk", "megacity", "cyborg", "scavenger", "teenagers", "memory", "prosthetic limb", "rain"]
 description = "In a sprawling, rain-soaked megacity, a crew of teenage scavengers repairs and resells abandoned cyborg parts, until one of them finds an arm that remembers its previous owner. An animated series."
 
 [[title]]
@@ -2136,6 +2688,8 @@ id = "why-is-the-sky"
 kind = "series"
 name = "Why Is the Sky?"
 language = "en"
+genres = ["Kids"]
+keywords = ["science", "puppet", "owl", "children's questions", "educational", "dreams"]
 description = "A cheerful science series for children in which a puppet owl and two kids answer questions sent in by viewers, from why the sky is blue to where dreams go."
 
 [[title]]
@@ -2143,6 +2697,8 @@ id = "little-mariners"
 kind = "series"
 name = "Little Mariners"
 language = "en"
+genres = ["Kids", "Family"]
+keywords = ["sailing school", "scotland", "loch", "dinghy", "summer", "children", "harbor", "weather"]
 description = "Five children at a summer sailing school on a Scottish loch learn to handle dinghies, read the weather and solve the small mysteries of the harbour."
 
 [[title]]
@@ -2150,6 +2706,8 @@ id = "the-allotment"
 kind = "series"
 name = "The Allotment"
 language = "en"
+genres = ["Comedy", "Drama"]
+keywords = ["gardening", "bristol", "vegetables", "rivalry", "local council", "land sale", "community"]
 description = "A gentle comedy-drama about the plot holders of an inner-city allotment in Bristol, their prize marrows and petty rivalries, and the council's plan to sell the land."
 
 [[title]]
@@ -2157,6 +2715,8 @@ id = "foster"
 kind = "series"
 name = "Foster"
 language = "en"
+genres = ["Drama"]
+keywords = ["cardiff", "wales", "child welfare", "troubled child", "silence", "illness", "caregiver"]
 description = "A foster carer in Cardiff who has looked after sixty children in thirty years takes in her most difficult placement yet, a silent twelve-year-old boy, just as her own health begins to fail."
 
 [[title]]
@@ -2164,6 +2724,8 @@ id = "lockstep"
 kind = "series"
 name = "Lockstep"
 language = "en"
+genres = ["Crime", "Drama", "Mystery"]
+keywords = ["cybersecurity", "hacker", "cyberattack", "hospital", "tallinn", "estonia", "teenagers", "game"]
 description = "A cybersecurity investigator traces a wave of attacks on European hospitals to a group of teenagers in Tallinn who think they are playing a game."
 
 [[title]]
@@ -2171,6 +2733,8 @@ id = "night-choir"
 kind = "series"
 name = "Night Choir"
 language = "en"
+genres = ["Drama", "Comedy"]
+keywords = ["singing", "hospital", "leeds", "nurse", "surgeon", "competition", "rehearsal", "porter"]
 description = "A drama series about a hospital's staff choir in Leeds, where nurses, porters and surgeons rehearse between shifts for a national competition while their own lives fall apart."
 
 [[title]]
@@ -2178,6 +2742,8 @@ id = "b-side"
 kind = "series"
 name = "B-Side"
 language = "en"
+genres = ["Documentary"]
+keywords = ["music history", "song", "commercial failure", "rediscovery", "musician", "interview", "cult following"]
 description = "Each episode of this documentary series tells the story of a single song that flopped on release and found a second life decades later, through interviews with the musicians who made it."
 
 [[title]]
@@ -2185,6 +2751,8 @@ id = "away-end"
 kind = "series"
 name = "Away End"
 language = "en"
+genres = ["Documentary"]
+keywords = ["football fans", "lancashire", "soccer", "lower league", "supporter", "groundsman", "community", "england"]
 description = "A documentary season following the fans, not the players, of a lower-league football club in Lancashire, from the volunteer groundsman to the pensioner who hasn't missed a match since 1962."
 
 [[title]]
@@ -2192,6 +2760,8 @@ id = "fogbound"
 kind = "series"
 name = "Fogbound"
 language = "en"
+genres = ["Crime", "Mystery"]
+keywords = ["victorian london", "1880s", "magician", "scotland yard", "inspector", "seance", "locked room mystery", "impossible crime"]
 description = "In 1880s London, a music-hall magician helps a Scotland Yard inspector solve crimes that seem impossible, exposing the tricks behind seances, vanishing acts and locked rooms."
 
 [[title]]
@@ -2199,6 +2769,8 @@ id = "arrivals"
 kind = "series"
 name = "Arrivals"
 language = "en"
+genres = ["Sci-Fi & Fantasy", "Mystery", "Drama"]
+keywords = ["amnesia", "wales", "social worker", "government", "mysterious appearance", "hillside", "unexplained phenomenon"]
 description = "Every year on the same date, a few hundred people appear on a hillside in Wales with no memory of who they are. A social worker tries to help this year's arrivals while the government wants them studied."
 
 [[title]]
@@ -2206,6 +2778,8 @@ id = "thornwick"
 kind = "series"
 name = "Thornwick"
 language = "en"
+genres = ["Sci-Fi & Fantasy", "Drama"]
+keywords = ["witch", "coven", "curse", "forbidden love", "family feud", "valley", "witchcraft"]
 description = "In a valley ruled by rival witch families, the daughter of the most powerful coven falls for the son of the family that cursed hers three centuries ago."
 
 [[title]]
@@ -2213,6 +2787,8 @@ id = "canvas-and-co"
 kind = "series"
 name = "Canvas & Co"
 language = "en"
+genres = ["Comedy", "Family"]
+keywords = ["glamping", "cornwall", "chef", "father daughter relationship", "yurt", "goat", "campsite", "fish out of water"]
 description = "A failed London chef and his teenage daughter move to Cornwall to run a glamping site with leaking yurts, a hostile goat and a string of one-star reviews."
 
 [[title]]
@@ -2220,6 +2796,8 @@ id = "long-haul"
 kind = "series"
 name = "Long Haul"
 language = "en"
+genres = ["Documentary", "Reality"]
+keywords = ["truck driver", "trucking", "australian outback", "ice road", "canada", "himalaya", "travel"]
 description = "A truck driver documents his routes across the Australian outback, Canada's ice roads and the Himalaya, with the drivers, cooks and mechanics he meets along the way."
 
 [[title]]
@@ -2228,6 +2806,8 @@ kind = "film"
 cluster = "musical"
 name = "Fairground"
 language = "en"
+genres = ["Music", "Drama", "Family"]
+keywords = ["musical", "funfair", "traveling fair", "father daughter relationship", "drama school", "summer", "ride operator"]
 description = "A musical set over one summer at a travelling funfair, where the ride operator's daughter wants to leave for drama school and her father wants her to take over the waltzer."
 
 [[title]]
@@ -2235,6 +2815,8 @@ id = "ridgeline"
 kind = "film"
 name = "Ridgeline"
 language = "en"
+genres = ["War", "Drama", "History"]
+keywords = ["korean war", "1950s", "winter", "platoon", "american soldier", "korean family", "stone house", "korea"]
 description = "In the Korean War winter of 1950, a cut-off American platoon and a Korean farming family share a single stone house for three days while the fighting rages outside."
 
 [[title]]
@@ -2242,6 +2824,8 @@ id = "grans-flying-shed"
 kind = "film"
 name = "Gran's Flying Shed"
 language = "en"
+genres = ["Family", "Adventure", "Fantasy"]
+keywords = ["old woman", "boy", "stork", "europe", "garden", "magic", "journey"]
 description = "When eleven-year-old Milo discovers that his grandmother's garden shed can fly, the two of them set off across Europe to return a lost stork to its nest."
 
 [[title]]
@@ -2249,6 +2833,8 @@ id = "class-of-99"
 kind = "film"
 name = "Class of '99"
 language = "en"
+genres = ["Comedy"]
+keywords = ["school reunion", "unemployment", "actor", "fake husband", "pretense", "high school"]
 description = "Twenty-five years after school, a woman once voted most likely to succeed, now unemployed, hires an out-of-work actor to play her husband at the class reunion."
 
 [[title]]
@@ -2256,6 +2842,8 @@ id = "dive-log"
 kind = "film"
 name = "Dive Log"
 language = "en"
+genres = ["Thriller", "Mystery"]
+keywords = ["red sea", "scuba diving", "widow", "murder", "boat", "instructor", "suspicion"]
 description = "On a liveaboard dive boat in the Red Sea, a recently widowed dive instructor suspects that one of the guests killed her husband in a diving accident a year earlier."
 
 [[title]]
@@ -2263,6 +2851,8 @@ id = "bells"
 kind = "film"
 name = "Bells"
 language = "en"
+genres = ["Documentary"]
+keywords = ["change ringing", "church", "english village", "mathematics", "teenage girl", "hobby", "tradition"]
 description = "A documentary about bell ringers in English village churches, a dying hobby of complex mathematics and tight-knit teams, and a teenage girl trying to ring her first full peal."
 
 [[title]]
@@ -2270,6 +2860,8 @@ id = "ambassador"
 kind = "film"
 name = "Ambassador"
 language = "en"
+genres = ["Science Fiction", "Comedy"]
+keywords = ["first contact", "alien", "language teacher", "diplomacy", "negotiation", "earth", "teacher"]
 description = "A young language teacher is picked at random by visiting aliens as Earth's sole representative, and has to negotiate humanity's future while still marking homework."
 
 [[title]]
@@ -2277,6 +2869,8 @@ id = "two-window-seats"
 kind = "film"
 name = "Two Window Seats"
 language = "en"
+genres = ["Romance", "Drama", "Comedy"]
+keywords = ["airplane", "flight", "toronto", "vancouver", "strangers", "canada", "commute", "love affair"]
 description = "Two strangers who keep being seated next to each other on the same weekly flight from Toronto to Vancouver start a relationship that only exists at thirty thousand feet."
 
 [[title]]
@@ -2284,6 +2878,8 @@ id = "tumbleweed"
 kind = "film"
 name = "Tumbleweed"
 language = "en"
+genres = ["Animation", "Family", "Comedy"]
+keywords = ["desert", "american west", "lizard", "cactus", "cowboy hat", "journey", "belonging"]
 description = "An animated film about a tumbleweed who longs to put down roots, rolling across the American desert and meeting a lizard, a lost cowboy hat and a cactus with strong opinions."
 
 [[title]]
@@ -2291,6 +2887,8 @@ id = "the-long-table"
 kind = "film"
 name = "The Long Table"
 language = "en"
+genres = ["Drama", "Comedy"]
+keywords = ["thanksgiving", "wisconsin", "farmhouse", "family secrets", "divorce", "siblings", "family dinner", "farm"]
 description = "Over one Thanksgiving dinner in a Wisconsin farmhouse, four adult children learn that their parents are selling the farm and splitting up, and every course brings another secret to the table."
 
 [[title]]
@@ -2298,6 +2896,8 @@ id = "daily-bread"
 kind = "film"
 name = "Daily Bread"
 language = "en"
+genres = ["War", "Drama", "History"]
+keywords = ["world war ii", "amsterdam", "1940s", "nazi occupation", "bakery", "resistance", "forgery", "german officer"]
 description = "In occupied Amsterdam in 1943, a baker's teenage daughter smuggles forged identity papers inside the loaves on her morning rounds, until a German officer becomes her most loyal customer."
 
 [[query]]

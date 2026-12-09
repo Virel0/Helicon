@@ -1,6 +1,6 @@
 //! The rounds of requests: the topics within each group, invented titles about each topic,
-//! the searches that should find each title, the same in another language, and the moods that
-//! suit several titles. Each round is written from the answers to the rounds before, the same
+//! the searches that should find each title, the same in another language, each title's genres
+//! and keywords, and the moods that suit several titles. Each round is written from the answers to the rounds before, the same
 //! way every time.
 
 use std::collections::HashSet;
@@ -31,6 +31,9 @@ const MOOD_PASSES: u64 = 3;
 
 /// The most tokens one title's searches in another language take.
 const ACROSS_TOKENS: u32 = 800;
+
+/// The most tokens one title's genres and keywords take.
+const FACTS_TOKENS: u32 = 300;
 
 /// The kinds of title invented about each topic.
 const KINDS: [&str; 2] = ["film", "series"];
@@ -138,6 +141,26 @@ pub fn ask_across(folder: &Path) -> Result<String, String> {
     Stage::new(folder, "across").write(&requests)?;
     Ok(format!(
         "titles: {}\n{} requests for searches in another language",
+        summary(&answers),
+        requests.len()
+    ))
+}
+
+/// Writes the requests for each title's genres and keywords.
+pub fn ask_facts(folder: &Path) -> Result<String, String> {
+    let (titles, answers) = invented(folder)?;
+    let requests: Vec<(String, Value)> = titles
+        .iter()
+        .map(|t| {
+            let prompt = prompts::facts(t.kind, &t.name, &t.description);
+            let body =
+                exchange::request(&t.id, &prompt, prompts::facts_schema(t.kind), FACTS_TOKENS);
+            (t.id.clone(), body)
+        })
+        .collect();
+    Stage::new(folder, "facts").write(&requests)?;
+    Ok(format!(
+        "titles: {}\n{} requests for genres and keywords",
         summary(&answers),
         requests.len()
     ))

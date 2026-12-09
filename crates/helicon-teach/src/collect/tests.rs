@@ -7,6 +7,8 @@ fn title(id: &str, name: &str) -> Title {
         topic: "topic".to_owned(),
         language: "en".to_owned(),
         name: name.to_owned(),
+        genres: Vec::new(),
+        keywords: Vec::new(),
         description: "description".to_owned(),
     }
 }
@@ -309,5 +311,39 @@ fn searches_in_another_language_are_typed_across_in_the_language_asked() {
         found
             .iter()
             .all(|s| s.finds == "t2" && s.kind == "across" && s.language == asked)
+    );
+}
+
+#[test]
+fn a_title_keeps_only_listed_genres_and_keywords_that_dont_name_it() {
+    use serde_json::json;
+    let mut titles = [title("t1", "Pearl Street"), title("t2", "Other")];
+    titles[1].kind = "series".to_owned();
+    let answers: std::collections::BTreeMap<String, serde_json::Value> = [
+        (
+            "t1".to_owned(),
+            json!({
+                "genres": ["Crime", "Space Western", "Crime", "Drama", "History", "Music"],
+                "keywords": ["Bank Robbery", "pearl street bank", " ", "1920s", "bank robbery"],
+            }),
+        ),
+        (
+            "t2".to_owned(),
+            json!({ "genres": ["Science Fiction", "Sci-Fi & Fantasy"], "keywords": ["robot"] }),
+        ),
+    ]
+    .into();
+    let report = add_facts(&mut titles, &answers);
+    assert_eq!(titles[0].genres, ["Crime", "Drama", "History"]);
+    assert_eq!(titles[0].keywords, ["bank robbery", "1920s"]);
+    assert_eq!(titles[1].genres, ["Sci-Fi & Fantasy"]);
+    assert_eq!(titles[1].keywords, ["robot"]);
+    assert_eq!(
+        report,
+        FactsReport {
+            titles: 2,
+            genres_dropped: 4,
+            keywords_dropped: 2,
+        }
     );
 }
