@@ -76,21 +76,7 @@ pub fn run(
     }
     let codes = ours.language_codes();
     let mut theirs = Reference::load(source, codes.len())?;
-    let transcripts = Transcripts {
-        // The same weights with candle's GELU, the tanh approximation: its transcripts must be
-        // candle's, token for token.
-        like_candle: WhisperConfig {
-            approximate_gelu: true,
-            ..config.clone()
-        }
-        .load(bytes, &device)
-        .map_err(|e| e.to_string())?,
-        ours: &ours,
-        words: WhisperText::from_bytes(&read(&source.join("tokenizer.json"))?)
-            .map_err(|e| e.to_string())?,
-        general: tokenizers::Tokenizer::from_file(source.join("tokenizer.json"))
-            .map_err(|e| format!("tokenizer.json: {e}"))?,
-    };
+    let transcripts = Transcripts::new(&ours, &config, bytes, source, &device)?;
     let front = mel::Front::new(config.mel_bands, &device);
 
     let mut checked = voice::generated();
@@ -121,11 +107,21 @@ pub fn run(
             .map_err(|e| e.to_string())?;
         timed += started.elapsed();
         let theirs_languages = theirs.languages()?;
-        let languages_differ = max_difference(&ours_languages, &theirs_languages);
+        let exact_languages_differ = max_difference(&ours_languages, &theirs_languages);
+        let like_languages = transcripts
+            .like_candle
+            .languages(samples, &device)
+            .map_err(|e| e.to_string())?;
+        let like_languages_differ = max_difference(&like_languages, &theirs_languages);
+        let languages_differ = if exact_gelu_close(name_of_preset) {
+            exact_languages_differ
+        } else {
+            like_languages_differ
+        };
         let (found, p) = top(&ours_languages, &codes);
         let (expected, _) = top(&theirs_languages, &codes);
         println!(
-            "{spectrogram_differs:.2e} mel  {agreement:.6} encoder (worst {worst:.4}), {like_agreement:.6} with candle's GELU (worst {like_worst:.4})  {languages_differ:.2e} languages  {found} {p:.2} ({expected})  {name}"
+            "{spectrogram_differs:.2e} mel  {agreement:.6} encoder (worst {worst:.4}), {like_agreement:.6} with candle's GELU (worst {like_worst:.4})  {exact_languages_differ:.2e} languages, {like_languages_differ:.2e} with candle's GELU  {found} {p:.2} ({expected})  {name}"
         );
         let exact_differs =
             exact_gelu_close(name_of_preset) && (agreement < AGREEMENT || worst < WORST_FRAME);
@@ -170,9 +166,40 @@ struct Transcripts<'a> {
 }
 
 impl Transcripts<'_> {
+    /// Helicon's `ours`, the same weights (`bytes`, of `config`) with candle's GELU, and the
+    /// tokenizer in `source`.
+    fn new<'b>(
+        ours: &'b helicon_models::Whisper,
+        config: &WhisperConfig,
+        bytes: Vec<u8>,
+        source: &Path,
+        device: &Device,
+    ) -> Result<Transcripts<'b>, String> {
+        Ok(Transcripts {
+            // The same weights with candle's GELU, the tanh approximation: its transcripts must be
+            // candle's, token for token.
+            like_candle: WhisperConfig {
+                approximate_gelu: true,
+                ..config.clone()
+            }
+            .load(bytes, device)
+            .map_err(|e| e.to_string())?,
+            ours,
+            words: WhisperText::from_bytes(
+                &std::fs::read(source.join("tokenizer.json"))
+                    .map_err(|e| format!("tokenizer.json can't be read: {e}"))?,
+            )
+            .map_err(|e| e.to_string())?,
+            general: tokenizers::Tokenizer::from_file(source.join("tokenizer.json"))
+                .map_err(|e| format!("tokenizer.json: {e}"))?,
+        })
+    }
+
     /// Prints the transcript of `samples` and how it compares; whether Helicon's model with
-    /// candle's GELU wrote candle's tokens and Helicon's text is the `tokenizers` crate's, and
-    /// how long Helicon's model took.
+    /// candle's GELU wrote candle's tokens, or parted from them only where candle's probabilities
+    /// for the two tokens were within [`PROBABILITY`] of each other (a tie either could break
+    /// its way), and Helicon's text is the `tokenizers` crate's; and how long Helicon's model
+    /// took.
     fn compare(
         &self,
         theirs: &mut Reference,
@@ -211,6 +238,7 @@ impl Transcripts<'_> {
             "    {} tokens, the first {shared} as candle's; {same}: {shown:?}",
             ours_tokens.len()
         );
+        let mut tied = false;
         if candle_like_tokens != theirs_tokens {
             let parted = candle_like_tokens
                 .iter()
@@ -219,14 +247,24 @@ impl Transcripts<'_> {
                 .count();
             let show =
                 |tokens: &[u32]| -> String { self.words.text(tokens).chars().take(80).collect() };
+            // Where one transcript ended, its next token was the end.
+            let next = |tokens: &[u32]| tokens.get(parted).copied().unwrap_or(END);
+            let gap = theirs.gap(
+                language.unwrap_or(0),
+                theirs_tokens.get(..parted).unwrap_or_default(),
+                next(&candle_like_tokens),
+                next(&theirs_tokens),
+            )?;
+            tied = gap <= PROBABILITY;
             println!(
-                "    with candle's GELU, parted from candle at token {parted}: {:?}\n    candle: {:?}",
+                "    with candle's GELU, parted from candle at token {parted}, where candle's probabilities for the two are {gap:.4} apart ({}): {:?}\n    candle: {:?}",
+                if tied { "a tie" } else { "NOT a tie" },
                 show(&candle_like_tokens),
                 show(&theirs_tokens)
             );
         }
         Ok((
-            candle_like_tokens == theirs_tokens && text == general_text,
+            (candle_like_tokens == theirs_tokens || tied) && text == general_text,
             took,
         ))
     }
@@ -361,13 +399,7 @@ impl Reference {
     fn transcribe(&mut self, language: usize) -> Result<Vec<u32>, String> {
         let fail = |e: candle_core::Error| format!("the reference failed: {e}");
         let audio = self.audio.clone().ok_or("nothing encoded yet")?;
-        let language = FIRST_LANGUAGE + u32::try_from(language).unwrap_or(0);
-        let mut tokens = vec![
-            START,
-            language,
-            transcribe_token(self.languages),
-            no_timestamps_token(self.languages),
-        ];
+        let mut tokens = self.prompt(language);
         let prompt = tokens.len();
         for step in 0..LONGEST {
             let ids = candle_core::Tensor::new(tokens.as_slice(), &candle_core::Device::Cpu)
@@ -389,12 +421,7 @@ impl Reference {
             let next = scores
                 .iter()
                 .enumerate()
-                .filter(|(id, _)| {
-                    let id = u32::try_from(*id).unwrap_or(u32::MAX);
-                    !(id > END
-                        || NON_SPEECH.contains(&id)
-                        || (step == 0 && (id == BLANK || id == END)))
-                })
+                .filter(|(id, _)| !barred(*id, step == 0))
                 .max_by(|a, b| a.1.total_cmp(b.1))
                 .and_then(|(id, _)| u32::try_from(id).ok())
                 .unwrap_or(END);
@@ -404,6 +431,67 @@ impl Reference {
             tokens.push(next);
         }
         Ok(tokens.split_off(prompt))
+    }
+
+    /// The tokens a transcript in `language` starts from.
+    fn prompt(&self, language: usize) -> Vec<u32> {
+        vec![
+            START,
+            FIRST_LANGUAGE + u32::try_from(language).unwrap_or(0),
+            transcribe_token(self.languages),
+            no_timestamps_token(self.languages),
+        ]
+    }
+
+    /// How far apart candle's probabilities for `one` and `other` are as the next token of a
+    /// transcript in `language` that has `written` so far, among the tokens it may take there,
+    /// for the audio last encoded.
+    fn gap(
+        &mut self,
+        language: usize,
+        written: &[u32],
+        one: u32,
+        other: u32,
+    ) -> Result<f32, String> {
+        let fail = |e: candle_core::Error| format!("the reference failed: {e}");
+        let audio = self.audio.clone().ok_or("nothing encoded yet")?;
+        let mut tokens = self.prompt(language);
+        tokens.extend_from_slice(written);
+        let ids = candle_core::Tensor::new(tokens.as_slice(), &candle_core::Device::Cpu)
+            .and_then(|t| t.unsqueeze(0))
+            .map_err(fail)?;
+        let hidden = self
+            .model
+            .decoder
+            .forward(&ids, &audio, true)
+            .map_err(fail)?;
+        let scores = hidden
+            .narrow(1, tokens.len() - 1, 1)
+            .and_then(|t| self.model.decoder.final_linear(&t))
+            .and_then(|t| t.flatten_all())
+            .and_then(|t| t.to_vec1::<f32>())
+            .map_err(fail)?;
+        let first = written.is_empty();
+        let most = scores
+            .iter()
+            .enumerate()
+            .filter(|(id, _)| !barred(*id, first))
+            .map(|(_, s)| *s)
+            .fold(f32::NEG_INFINITY, f32::max);
+        let total: f32 = scores
+            .iter()
+            .enumerate()
+            .filter(|(id, _)| !barred(*id, first))
+            .map(|(_, s)| (s - most).exp())
+            .sum();
+        let probability = |token: u32| {
+            usize::try_from(token)
+                .ok()
+                .filter(|&id| !barred(id, first))
+                .and_then(|id| scores.get(id))
+                .map_or(0.0, |s| (s - most).exp() / total)
+        };
+        Ok((probability(one) - probability(other)).abs())
     }
 
     /// Each language's probability after the start token, for the audio last encoded.
@@ -433,12 +521,22 @@ impl Reference {
     }
 }
 
-/// Whether Helicon's encoder with Whisper's exact GELU must agree with candle's, which uses the
-/// tanh approximation, as closely as the build with candle's GELU must. In tiny's 4 layers the
-/// two GELUs part only slightly; through turbo's 32 they part far more on some frames (to a
-/// cosine of 0.06 on a pure tone), so there the build with candle's GELU is what's held to it.
+/// Whether Helicon's encoder and language probabilities with Whisper's exact GELU must agree
+/// with candle's, which uses the tanh approximation, as closely as the build with candle's GELU
+/// must. In tiny's 4 layers the two GELUs part only slightly; through turbo's 32 they part far
+/// more on some frames (to a cosine of 0.06 on a pure tone) and move a language's probability by
+/// up to 0.05, so there the build with candle's GELU is what's held to it. The exact build must
+/// still find the same most likely language.
 fn exact_gelu_close(preset: &str) -> bool {
     preset == "whisper-tiny"
+}
+
+/// Whether a transcript may not take token `id`, as Helicon's decoder leaves it out: special
+/// tokens but the end, Whisper's non-speech tokens, and at the `first` step a lone space and the
+/// end.
+fn barred(id: usize, first: bool) -> bool {
+    let id = u32::try_from(id).unwrap_or(u32::MAX);
+    id > END || NON_SPEECH.contains(&id) || (first && (id == BLANK || id == END))
 }
 
 /// The mean and the lowest cosine between two encoders' frames, each `width` wide.
