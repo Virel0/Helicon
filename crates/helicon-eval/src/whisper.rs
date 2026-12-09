@@ -12,7 +12,11 @@ use std::path::{Path, PathBuf};
 use burn::tensor::{Device, Tensor};
 use candle_transformers::models::whisper as reference;
 use helicon_models::WhisperConfig;
-use helicon_models::whisper::{FIRST_LANGUAGE, LANGUAGES, START, mel};
+use helicon_models::whisper::text::WhisperText;
+use helicon_models::whisper::{
+    BLANK, END, FIRST_LANGUAGE, LANGUAGES, LONGEST, NO_TIMESTAMPS, NON_SPEECH, START, TRANSCRIBE,
+    mel,
+};
 
 use crate::voice;
 
@@ -41,9 +45,11 @@ pub fn run(source: &Path, file: &Path, recordings: &[PathBuf]) -> Result<(), Str
     let read = |path: &Path| {
         std::fs::read(path).map_err(|e| format!("{} can't be read: {e}", path.display()))
     };
+    let bytes = read(file)?;
     let ours = config
-        .load(read(file)?, &device)
+        .load(bytes.clone(), &device)
         .map_err(|e| e.to_string())?;
+
     let openai = openai_filters(&source.join("mel_80.npy"))?;
     let filters_differ = max_difference(&mel::filters(config.mel_bands), &openai);
     println!("{filters_differ:.2e}  mel filters against OpenAI's");
@@ -53,6 +59,21 @@ pub fn run(source: &Path, file: &Path, recordings: &[PathBuf]) -> Result<(), Str
         ));
     }
     let mut theirs = Reference::load(source)?;
+    let transcripts = Transcripts {
+        // The same weights with candle's GELU, the tanh approximation: its transcripts must be
+        // candle's, token for token.
+        like_candle: WhisperConfig {
+            approximate_gelu: true,
+            ..config.clone()
+        }
+        .load(bytes, &device)
+        .map_err(|e| e.to_string())?,
+        ours: &ours,
+        words: WhisperText::from_bytes(&read(&source.join("tokenizer.json"))?)
+            .map_err(|e| e.to_string())?,
+        general: tokenizers::Tokenizer::from_file(source.join("tokenizer.json"))
+            .map_err(|e| format!("tokenizer.json: {e}"))?,
+    };
     let front = mel::Front::new(config.mel_bands, &device);
 
     let mut checked = voice::generated();
@@ -61,6 +82,7 @@ pub fn run(source: &Path, file: &Path, recordings: &[PathBuf]) -> Result<(), Str
     }
     let mut failed = Vec::new();
     let mut timed = std::time::Duration::ZERO;
+    let mut transcribing = std::time::Duration::ZERO;
     for (name, samples) in &checked {
         let spectrogram = front.spectrogram(samples, &device);
         let values = to_vec(spectrogram.clone())?;
@@ -96,17 +118,84 @@ pub fn run(source: &Path, file: &Path, recordings: &[PathBuf]) -> Result<(), Str
         {
             failed.push(name.clone());
         }
+        // The transcript, in the language both found most likely.
+        let language = LANGUAGES.iter().position(|code| *code == expected);
+        let (agrees, took) = transcripts.compare(&mut theirs, samples, language, &device)?;
+        transcribing += took;
+        if !agrees {
+            failed.push(format!("{name} (transcript)"));
+        }
     }
     #[allow(clippy::cast_precision_loss, reason = "a handful of recordings")]
     let each = timed.as_secs_f64() / checked.len().max(1) as f64;
     println!("{each:.2} s a recording for its languages on the CPU");
+    #[allow(clippy::cast_precision_loss, reason = "a handful of recordings")]
+    let each = transcribing.as_secs_f64() / checked.len().max(1) as f64;
+    println!("{each:.2} s a recording for its transcript on the CPU");
     if !failed.is_empty() {
         return Err(format!("whisper-tiny disagrees on {}", failed.join(", ")));
     }
     println!(
-        "whisper-tiny: the spectrogram, the encoder and the languages agree on every recording"
+        "whisper-tiny: the spectrogram, the encoder, the languages and the transcripts agree on every recording"
     );
     Ok(())
+}
+
+/// Helicon's transcripts, and what they're compared with.
+struct Transcripts<'a> {
+    ours: &'a helicon_models::Whisper,
+    like_candle: helicon_models::Whisper,
+    words: WhisperText,
+    general: tokenizers::Tokenizer,
+}
+
+impl Transcripts<'_> {
+    /// Prints the transcript of `samples` and how it compares; whether Helicon's model with
+    /// candle's GELU wrote candle's tokens and Helicon's text is the `tokenizers` crate's, and
+    /// how long Helicon's model took.
+    fn compare(
+        &self,
+        theirs: &mut Reference,
+        samples: &[f32],
+        language: Option<usize>,
+        device: &Device,
+    ) -> Result<(bool, std::time::Duration), String> {
+        let started = std::time::Instant::now();
+        let ours_tokens = self
+            .ours
+            .transcribe(samples, language, device)
+            .map_err(|e| e.to_string())?;
+        let took = started.elapsed();
+        let theirs_tokens = theirs.transcribe(language.unwrap_or(0))?;
+        let candle_like_tokens = self
+            .like_candle
+            .transcribe(samples, language, device)
+            .map_err(|e| e.to_string())?;
+        let text = self.words.text(&ours_tokens);
+        let general_text = self
+            .general
+            .decode(&ours_tokens, true)
+            .map_err(|e| format!("tokenizer.json: {e}"))?;
+        let shared = ours_tokens
+            .iter()
+            .zip(&theirs_tokens)
+            .take_while(|(a, b)| a == b)
+            .count();
+        let same = if candle_like_tokens == theirs_tokens {
+            "candle's tokens with its GELU"
+        } else {
+            "OTHER TOKENS than candle's with its GELU"
+        };
+        let shown: String = text.chars().take(60).collect();
+        println!(
+            "    {} tokens, the first {shared} as candle's; {same}: {shown:?}",
+            ours_tokens.len()
+        );
+        Ok((
+            candle_like_tokens == theirs_tokens && text == general_text,
+            took,
+        ))
+    }
 }
 
 /// OpenAI's 80 mel filters: `mel_80.npy` from its `mel_filters.npz` (a zip; `unzip` gives it).
@@ -222,6 +311,52 @@ impl Reference {
             .map_err(fail)?;
         self.audio = Some(audio);
         Ok(values)
+    }
+
+    /// The transcript's tokens for the audio last encoded, by the same greedy steps as
+    /// Helicon's: from the start, language, transcribe and no-timestamps tokens, leaving out the
+    /// same tokens, and each step run over every token so far.
+    fn transcribe(&mut self, language: usize) -> Result<Vec<u32>, String> {
+        let fail = |e: candle_core::Error| format!("the reference failed: {e}");
+        let audio = self.audio.clone().ok_or("nothing encoded yet")?;
+        let language = FIRST_LANGUAGE + u32::try_from(language).unwrap_or(0);
+        let mut tokens = vec![START, language, TRANSCRIBE, NO_TIMESTAMPS];
+        let prompt = tokens.len();
+        for step in 0..LONGEST {
+            let ids = candle_core::Tensor::new(tokens.as_slice(), &candle_core::Device::Cpu)
+                .and_then(|t| t.unsqueeze(0))
+                .map_err(fail)?;
+            let hidden = self
+                .model
+                .decoder
+                .forward(&ids, &audio, true)
+                .map_err(fail)?;
+            let last = hidden.narrow(1, tokens.len() - 1, 1).map_err(fail)?;
+            let scores = self
+                .model
+                .decoder
+                .final_linear(&last)
+                .and_then(|t| t.flatten_all())
+                .and_then(|t| t.to_vec1::<f32>())
+                .map_err(fail)?;
+            let next = scores
+                .iter()
+                .enumerate()
+                .filter(|(id, _)| {
+                    let id = u32::try_from(*id).unwrap_or(u32::MAX);
+                    !(id > END
+                        || NON_SPEECH.contains(&id)
+                        || (step == 0 && (id == BLANK || id == END)))
+                })
+                .max_by(|a, b| a.1.total_cmp(b.1))
+                .and_then(|(id, _)| u32::try_from(id).ok())
+                .unwrap_or(END);
+            if next == END {
+                break;
+            }
+            tokens.push(next);
+        }
+        Ok(tokens.split_off(prompt))
     }
 
     /// Each language's probability after the start token, for the audio last encoded.

@@ -12,6 +12,7 @@ fn tiny() -> WhisperConfig {
         vocab_size: 51_865,
         audio_positions: 1500,
         text_positions: 8,
+        approximate_gelu: false,
     }
 }
 
@@ -111,4 +112,20 @@ fn saved_and_loaded_it_gives_the_same_probabilities_at_16_bits() {
         a.iter().zip(&b).all(|(x, y)| (x - y).abs() < 1e-3),
         "{a:?} {b:?}"
     );
+}
+
+#[test]
+fn a_transcript_is_at_most_224_ordinary_tokens() {
+    let device = Device::flex();
+    let model = tiny().init(&device);
+    let tone: Vec<f32> = (0..16_000)
+        .map(|i| 0.3 * (std::f32::consts::TAU * 330.0 * i as f32 / 16_000.0).sin())
+        .collect();
+    let tokens = model.transcribe(&tone, Some(0), &device).unwrap();
+    assert!(tokens.len() <= LONGEST, "{}", tokens.len());
+    assert!(
+        tokens.iter().all(|t| *t < END && !NON_SPEECH.contains(t)),
+        "{tokens:?}"
+    );
+    assert_ne!(tokens.first(), Some(&BLANK));
 }

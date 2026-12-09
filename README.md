@@ -54,8 +54,9 @@ cargo run --release -p helicon-convert -- silero-vad-16k /path/to/source /path/t
 cargo run --release -p helicon-eval -- check silero-vad-16k /path/to/source /path/to/out.bpk [speech.wav ...]
 ```
 
-Spoken language identification (Whisper tiny) is converted from the publisher's `config.json`,
-`generation_config.json` and `model.safetensors`, and checked against candle's Whisper and
+Spoken language identification and a first transcript (Whisper tiny) are converted from the
+publisher's `config.json`, `generation_config.json` and `model.safetensors`, and checked
+against candle's Whisper (the check also reads `tokenizer.json`) and
 OpenAI's mel filters (`mel_80.npy`, unzipped from OpenAI's `mel_filters.npz`, in the same
 folder):
 
