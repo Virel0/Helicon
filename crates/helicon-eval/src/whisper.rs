@@ -487,20 +487,21 @@ fn cosine(a: &[f32], b: &[f32]) -> f32 {
 }
 
 /// Prints the timestamped segments of each recording (16 kHz mono WAV), read by the converted
-/// `file` of the preset `name` with the `tokenizer.json` in `source`, and how long it took.
+/// `file` of the preset `name` with the `tokenizer.json` in `source` on `device`, and how long
+/// it took.
 pub fn segments(
     name: &str,
     source: &Path,
     file: &Path,
     recordings: &[PathBuf],
+    device: &Device,
 ) -> Result<(), String> {
     let config = preset(name).ok_or_else(|| format!("no Whisper preset called {name:?}"))?;
-    let device = Device::flex();
     let read = |path: &Path| {
         std::fs::read(path).map_err(|e| format!("{} can't be read: {e}", path.display()))
     };
     let model = config
-        .load(read(file)?, &device)
+        .load(read(file)?, device)
         .map_err(|e| e.to_string())?;
     let words = WhisperText::from_bytes(&read(&source.join("tokenizer.json"))?)
         .map_err(|e| e.to_string())?;
@@ -508,7 +509,7 @@ pub fn segments(
         let samples = voice::wav(path)?;
         let started = std::time::Instant::now();
         let found = model
-            .segments(&samples, None, &device)
+            .segments(&samples, None, device)
             .map_err(|e| e.to_string())?;
         #[allow(clippy::cast_precision_loss, reason = "seconds of audio")]
         let seconds = samples.len() as f64 / 16_000.0;

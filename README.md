@@ -69,7 +69,7 @@ cargo run --release -p helicon-convert -- whisper-large-v3-turbo /path/to/source
 To print a recording's timestamped segments (16 kHz mono WAV, any length):
 
 ```sh
-cargo run --release -p helicon-eval -- segments whisper-large-v3-turbo /path/to/source /path/to/out.bpk speech.wav
+cargo run --release -p helicon-eval --features vulkan -- segments whisper-large-v3-turbo /path/to/source /path/to/out.bpk vulkan speech.wav
 ```
 
 The image encoder (MobileNetV4 conv small) is converted from timm's `model.safetensors` and

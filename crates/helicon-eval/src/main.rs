@@ -3,7 +3,7 @@
 //! ```text
 //! helicon-eval check <preset> <source folder> <file.bpk> [recording.wav | picture.ppm ...]
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
-//! helicon-eval segments <whisper preset> <source folder> <file.bpk> <recording.wav ...>
+//! helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>
 //! helicon-eval tokens <tokenizer.json>
 //! ```
 //!
@@ -25,7 +25,8 @@
 //! scores.
 //!
 //! `segments` prints the timestamped text of each 16 kHz mono WAV given, read by a Whisper
-//! preset's converted file with the `tokenizer.json` in the source folder.
+//! preset's converted file with the `tokenizer.json` in the source folder, on the CPU (`flex`)
+//! or a GPU (`vulkan`, with the build's `vulkan` feature).
 //!
 //! `tokens` checks Helicon's compact tokenizer gives the same ids as the general `tokenizers`
 //! crate reading the same file, on every test-set text and 20,000 seeded random ones.
@@ -79,11 +80,16 @@ fn main() -> ExitCode {
             let pictures: Vec<std::path::PathBuf> = pictures.iter().map(Into::into).collect();
             image::run(source.as_ref(), file.as_ref(), &pictures)
         }
-        [command, preset, source, file, recordings @ ..]
+        [command, preset, source, file, device, recordings @ ..]
             if command == "segments" && whisper::preset(preset).is_some() =>
         {
             let recordings: Vec<std::path::PathBuf> = recordings.iter().map(Into::into).collect();
-            whisper::segments(preset, source.as_ref(), file.as_ref(), &recordings)
+            match self::device(device) {
+                Ok(device) => {
+                    whisper::segments(preset, source.as_ref(), file.as_ref(), &recordings, &device)
+                }
+                Err(why) => Err(why),
+            }
         }
         [command, preset, source, file] if command == "check" => {
             check::run(preset, source.as_ref(), file.as_ref())
@@ -108,7 +114,7 @@ fn main() -> ExitCode {
                 "       helicon-eval check mobilenetv4-small <source folder> <file.bpk> [picture.ppm ...]"
             );
             eprintln!(
-                "       helicon-eval segments <whisper preset> <source folder> <file.bpk> <recording.wav ...>"
+                "       helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>"
             );
             eprintln!("       helicon-eval score <encoder> <folder> [flex | vulkan]");
             eprintln!("       helicon-eval tokens <tokenizer.json>");
