@@ -1,14 +1,15 @@
-//! Turns a published text encoder's weights into the file Helicon publishes.
+//! Turns a published model's weights into the file Helicon publishes.
 //!
 //! ```text
 //! helicon-convert <preset> <source folder> <out.bpk>
 //! ```
 //!
-//! The source folder holds the model as its publisher released it: `config.json` and
-//! `model.safetensors`. The converter checks the config against the preset, loads every weight
-//! by name, refuses if one is missing or one it doesn't know is left over, and saves a Burnpack
-//! at 16-bit precision. It prints the SHA-256 and size of the source and of the result, for
-//! `models.toml`. It reads and writes local files only.
+//! The source folder holds the model as its publisher released it. For a text encoder that's
+//! `config.json` and `model.safetensors`: the converter checks the config against the preset
+//! and saves at 16-bit precision. For `silero-vad-16k` it's `silero_vad_16k.safetensors`, saved
+//! at full precision. Either way every weight is loaded by name, and the converter refuses if
+//! one is missing or one it doesn't know is left over. It prints the SHA-256 and size of the
+//! source and of the result, for `models.toml`. It reads and writes local files only.
 
 #![allow(
     clippy::print_stdout,
@@ -23,7 +24,7 @@ use burn::tensor::{DType, Device};
 use burn_store::{
     FloatCastAdapter, ModuleAdapter, ModuleSnapshot, PyTorchToBurnAdapter, SafetensorsStore,
 };
-use helicon_models::{Positions, TextEncoderConfig};
+use helicon_models::{Positions, TextEncoderConfig, VoiceActivity};
 use sha2::{Digest, Sha256};
 
 mod config;
@@ -66,6 +67,15 @@ const RENAMES: [(&str, &str); 10] = [
     ),
 ];
 
+/// The published names of Silero VAD's weights that Helicon's differ from.
+const VOICE_RENAMES: [(&str, &str); 5] = [
+    (r"^stft_conv\.", "stft."),
+    (r"^lstm_cell\.weight_ih$", "lstm_input.weight"),
+    (r"^lstm_cell\.bias_ih$", "lstm_input.bias"),
+    (r"^lstm_cell\.weight_hh$", "lstm_hidden.weight"),
+    (r"^lstm_cell\.bias_hh$", "lstm_hidden.bias"),
+];
+
 /// Published weights Helicon's encoder doesn't use: the pooler head (Helicon pools without it)
 /// and BERT's stored position numbers (Helicon numbers positions itself).
 const UNUSED: [&str; 3] = [
@@ -78,10 +88,15 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [preset, source, out] = args.as_slice() else {
         eprintln!("usage: helicon-convert <preset> <source folder> <out.bpk>");
-        eprintln!("presets: granite-107m-multilingual, e5-small-multilingual");
+        eprintln!("presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k");
         return ExitCode::from(2);
     };
-    match convert(preset, Path::new(source), Path::new(out)) {
+    let result = if preset == "silero-vad-16k" {
+        convert_voice_activity(Path::new(source), Path::new(out))
+    } else {
+        convert(preset, Path::new(source), Path::new(out))
+    };
+    match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(why) => {
             eprintln!("helicon-convert: {why}");
@@ -133,10 +148,6 @@ fn convert(preset_name: &str, source: &Path, out: &Path) -> Result<(), String> {
     }
 
     model.save(out).map_err(|e| e.to_string())?;
-    let bytes = std::fs::metadata(out)
-        .map_err(|e| format!("{} can't be read back: {e}", out.display()))?
-        .len();
-    let out_digest = sha256_of(out)?;
     let layout = match preset.positions {
         Positions::Bert => "BERT",
         Positions::Roberta => "XLM-RoBERTa",
@@ -145,7 +156,40 @@ fn convert(preset_name: &str, source: &Path, out: &Path) -> Result<(), String> {
         "preset        {preset_name} ({layout}, {} layers)",
         preset.layers
     );
-    println!("loaded        {} weights", applied.applied.len());
+    report(applied.applied.len(), &source_digest, out)
+}
+
+/// Converts Silero VAD v5's published 16 kHz weights.
+fn convert_voice_activity(source: &Path, out: &Path) -> Result<(), String> {
+    let weights = source.join("silero_vad_16k.safetensors");
+    let source_digest = sha256_of(&weights)?;
+    let device = Device::flex();
+    let mut model = VoiceActivity::init(&device);
+    let mut store = VOICE_RENAMES
+        .iter()
+        .fold(
+            SafetensorsStore::from_file(weights.clone()),
+            |s, (from, to)| s.with_key_remapping(from, *to),
+        )
+        .with_from_adapter(PyTorchToBurnAdapter);
+    let applied = model
+        .load_from(&mut store)
+        .map_err(|e| format!("{} can't be read: {e}", weights.display()))?;
+    if !applied.errors.is_empty() || !applied.missing.is_empty() || !applied.unused.is_empty() {
+        return Err(format!("the weights don't fit silero-vad-16k: {applied}"));
+    }
+    model.save(out).map_err(|e| e.to_string())?;
+    println!("preset        silero-vad-16k (Silero VAD v5, 16 kHz)");
+    report(applied.applied.len(), &source_digest, out)
+}
+
+/// Prints what was loaded and the checksums and size, for `models.toml`.
+fn report(loaded: usize, source_digest: &str, out: &Path) -> Result<(), String> {
+    let bytes = std::fs::metadata(out)
+        .map_err(|e| format!("{} can't be read back: {e}", out.display()))?
+        .len();
+    let out_digest = sha256_of(out)?;
+    println!("loaded        {loaded} weights");
     println!("source sha256 {source_digest}");
     println!("file          {}", out.display());
     println!("sha256        {out_digest}");
