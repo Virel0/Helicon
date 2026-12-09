@@ -15,6 +15,10 @@
 //! through Helicon's voice activity model and through `tract` running the publisher's ONNX
 //! file, and fails unless every chunk's probability agrees.
 //!
+//! `check whisper-tiny` gives Helicon's Whisper and candle's the same spectrograms and compares
+//! the encoder's output and the language probabilities; it checks the spectrogram itself
+//! against OpenAI's mel filters and a plain transform written from OpenAI's definition.
+//!
 //! `tokens` checks Helicon's compact tokenizer gives the same ids as the general `tokenizers`
 //! crate reading the same file, on every test-set text and 20,000 seeded random ones.
 //!
@@ -43,6 +47,7 @@ mod score;
 mod testset;
 mod tokens;
 mod voice;
+mod whisper;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -52,6 +57,12 @@ fn main() -> ExitCode {
         {
             let recordings: Vec<std::path::PathBuf> = recordings.iter().map(Into::into).collect();
             voice::run(source.as_ref(), file.as_ref(), &recordings)
+        }
+        [command, preset, source, file, recordings @ ..]
+            if command == "check" && preset == "whisper-tiny" =>
+        {
+            let recordings: Vec<std::path::PathBuf> = recordings.iter().map(Into::into).collect();
+            whisper::run(source.as_ref(), file.as_ref(), &recordings)
         }
         [command, preset, source, file] if command == "check" => {
             check::run(preset, source.as_ref(), file.as_ref())
@@ -68,6 +79,9 @@ fn main() -> ExitCode {
             eprintln!("usage: helicon-eval check <preset> <source folder> <file.bpk>");
             eprintln!(
                 "       helicon-eval check silero-vad-16k <source folder> <file.bpk> [recording.wav ...]"
+            );
+            eprintln!(
+                "       helicon-eval check whisper-tiny <source folder> <file.bpk> [recording.wav ...]"
             );
             eprintln!("       helicon-eval score <encoder> <folder> [flex | vulkan]");
             eprintln!("       helicon-eval tokens <tokenizer.json>");

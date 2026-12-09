@@ -6,6 +6,7 @@
 //! - [`tokens`]: text into the token ids a text encoder reads.
 //! - [`title`]: the text a text encoder reads for a title.
 //! - [`voice_activity`]: how likely each 32 ms of a recording is to be speech.
+//! - [`whisper`]: which language a recording is spoken in.
 
 #![forbid(unsafe_code)]
 
@@ -13,11 +14,13 @@ pub mod text_encoder;
 pub mod title;
 pub mod tokens;
 pub mod voice_activity;
+pub mod whisper;
 
 pub use text_encoder::{Pooling, Positions, TextEncoder, TextEncoderConfig};
 pub use title::title_text;
 pub use tokens::Tokens;
 pub use voice_activity::VoiceActivity;
+pub use whisper::{Whisper, WhisperConfig};
 
 /// Why a model couldn't give an answer.
 #[derive(Debug)]
