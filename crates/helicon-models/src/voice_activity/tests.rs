@@ -68,3 +68,23 @@ fn saved_and_loaded_it_gives_the_same_probabilities() {
     assert_eq!(a, b);
     assert!(VoiceActivity::load(b"not a burnpack".to_vec(), &device).is_err());
 }
+
+#[test]
+fn a_saved_file_has_no_parameter_ids_and_saves_again_the_same() {
+    let device = Device::flex();
+    let folder = std::env::temp_dir().join(format!("helicon-vad-again-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let (first, second) = (folder.join("a.bpk"), folder.join("b.bpk"));
+    VoiceActivity::init(&device).save(&first).unwrap();
+    let bytes = std::fs::read(&first).unwrap();
+    VoiceActivity::load(bytes.clone(), &device)
+        .unwrap()
+        .save(&second)
+        .unwrap();
+    let again = std::fs::read(&second).unwrap();
+    std::fs::remove_dir_all(&folder).unwrap();
+    // Burn draws parameter ids at random: a file with them differs from one conversion to the
+    // next.
+    assert!(!bytes.windows(8).any(|w| w == b"param_id"));
+    assert!(bytes == again, "the same weights saved to other bytes");
+}

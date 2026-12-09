@@ -131,6 +131,28 @@ fn a_transcript_is_at_most_224_ordinary_tokens() {
 }
 
 #[test]
+fn a_saved_file_has_no_parameter_ids_and_saves_again_the_same() {
+    let device = Device::flex();
+    let config = tiny();
+    let folder = std::env::temp_dir().join(format!("helicon-whisper-again-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let (first, second) = (folder.join("a.bpk"), folder.join("b.bpk"));
+    config.init(&device).save(&first).unwrap();
+    let bytes = std::fs::read(&first).unwrap();
+    config
+        .load(bytes.clone(), &device)
+        .unwrap()
+        .save(&second)
+        .unwrap();
+    let again = std::fs::read(&second).unwrap();
+    std::fs::remove_dir_all(&folder).unwrap();
+    // Burn draws parameter ids at random: a file with them differs from one conversion to the
+    // next.
+    assert!(!bytes.windows(8).any(|w| w == b"param_id"));
+    assert!(bytes == again, "the same weights saved to other bytes");
+}
+
+#[test]
 fn decoding_in_steps_with_the_cache_gives_what_decoding_at_once_does() {
     let device = Device::flex();
     let mut config = tiny();

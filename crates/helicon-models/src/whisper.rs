@@ -27,9 +27,9 @@ use burn::nn::{
 };
 use burn::tensor::activation::{gelu, gelu_approximate, softmax};
 use burn::tensor::{Bytes, DType, Device, Int, Tensor, TensorData};
-use burn_store::{BurnpackStore, FloatCastAdapter, ModuleSnapshot};
+use burn_store::{BurnpackStore, FloatCastAdapter, ModuleAdapter, ModuleSnapshot};
 
-use crate::Error;
+use crate::{Error, NoParamIds};
 
 pub mod mel;
 pub mod text;
@@ -526,7 +526,7 @@ impl Whisper {
     pub fn save(&self, path: &Path) -> Result<(), Error> {
         let mut store = BurnpackStore::from_file(path)
             .auto_extension(false)
-            .with_to_adapter(FloatCastAdapter::to(DType::F16));
+            .with_to_adapter(FloatCastAdapter::to(DType::F16).chain(NoParamIds));
         self.save_into(&mut store)
             .map_err(|e| Error::Weights(format!("{} can't be written: {e}", path.display())))
     }

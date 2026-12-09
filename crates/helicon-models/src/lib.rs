@@ -25,6 +25,26 @@ pub use tokens::Tokens;
 pub use voice_activity::VoiceActivity;
 pub use whisper::{Whisper, WhisperConfig};
 
+/// Leaves out each weight's parameter id. Burn draws them at random and only training needs
+/// them, so without them the same weights always save to the same bytes and checksum.
+#[derive(Clone)]
+pub(crate) struct NoParamIds;
+
+impl burn_store::ModuleAdapter for NoParamIds {
+    fn adapt(
+        &self,
+        mut tensor: burn_store::burn_pack::Tensor,
+        _ctx: burn_store::ModuleContext<'_>,
+    ) -> burn_store::burn_pack::Tensor {
+        tensor.param_id = None;
+        tensor
+    }
+
+    fn clone_box(&self) -> Box<dyn burn_store::ModuleAdapter> {
+        Box::new(self.clone())
+    }
+}
+
 /// Why a model couldn't give an answer.
 #[derive(Debug)]
 pub enum Error {
