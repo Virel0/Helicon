@@ -27,7 +27,7 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `models.toml` | Every published model: its file, size, tier, checksum, licence and source |
 | `crates/helicon-manifest` | Reads `models.toml` and checks it against the rules |
 | `crates/helicon-checks` | Checks on this repository: decision records and the manifest |
-| `crates/helicon-models` | The models, in Burn, and a compact SentencePiece tokenizer: given bytes, text or audio, they give numbers back |
+| `crates/helicon-models` | The models, in Burn, and a compact SentencePiece tokenizer: given bytes, text, audio or pictures, they give numbers back |
 | `crates/helicon-convert` | Turns a publisher's weights into the file Helicon publishes |
 | `crates/helicon-eval` | Checks a converted model and the tokenizer against the publishers' reference implementations, and scores and times encoders on the test set in its `data` folder |
 | `crates/helicon-teach` | Asks an open teacher model for invented training data, through files, and screens its answers against the test set |
@@ -63,6 +63,15 @@ folder):
 ```sh
 cargo run --release -p helicon-convert -- whisper-tiny /path/to/source /path/to/out.bpk
 cargo run --release -p helicon-eval -- check whisper-tiny /path/to/source /path/to/out.bpk [speech.wav ...]
+```
+
+The image encoder (MobileNetV4 conv small) is converted from timm's `model.safetensors` and
+checked against candle's MobileNetV4 on generated pictures and any binary PPM files given
+(`ffmpeg -i video -frames:v 1 frame.ppm` writes one):
+
+```sh
+cargo run --release -p helicon-convert -- mobilenetv4-small /path/to/source /path/to/out.bpk
+cargo run --release -p helicon-eval -- check mobilenetv4-small /path/to/source /path/to/out.bpk [frame.ppm ...]
 ```
 
 To score and time an encoder on the test set (`flex` is the CPU; `vulkan` needs the build's
