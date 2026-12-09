@@ -66,6 +66,12 @@ cargo run --release -p helicon-eval -- check whisper-tiny /path/to/source /path/
 cargo run --release -p helicon-convert -- whisper-large-v3-turbo /path/to/source /path/to/out.bpk
 ```
 
+To print a recording's timestamped segments (16 kHz mono WAV, any length):
+
+```sh
+cargo run --release -p helicon-eval --features vulkan -- segments whisper-large-v3-turbo /path/to/source /path/to/out.bpk vulkan speech.wav
+```
+
 The image encoder (MobileNetV4 conv small) is converted from timm's `model.safetensors` and
 checked against candle's MobileNetV4 on generated pictures and any binary PPM files given
 (`ffmpeg -i video -frames:v 1 frame.ppm` writes one):
