@@ -10,7 +10,9 @@
 //! scores the language tokens: that is how Whisper names the language.
 //!
 //! [`Whisper::transcribe`] decodes greedily, one token at a time, after the start, language,
-//! transcribe and no-timestamps tokens; [`text`] turns the tokens into text.
+//! transcribe and no-timestamps tokens; [`text`] turns the tokens into text. Each layer's keys
+//! and values for the audio are computed once, and those for the tokens are kept from step to
+//! step ([`DecoderCache`]), so a step reads only the new token.
 //!
 //! [`WhisperConfig::tiny`] is the preset Helicon uses.
 
@@ -252,6 +254,22 @@ pub struct Whisper {
     approximate_gelu: bool,
 }
 
+/// What the decoder keeps between the steps of one transcript: each layer's keys and values
+/// for the audio, computed once, and for the tokens read so far.
+#[derive(Debug)]
+pub struct DecoderCache {
+    layers: Vec<LayerCache>,
+    /// The tokens read so far.
+    read: usize,
+}
+
+/// One decoder layer's keys and values, each `[batch, heads, length, head width]`.
+#[derive(Debug)]
+struct LayerCache {
+    audio: Option<(Tensor<4>, Tensor<4>)>,
+    tokens: Option<(Tensor<4>, Tensor<4>)>,
+}
+
 impl Whisper {
     /// The probability of each of [`LANGUAGES`], in that order, that `samples` (16 kHz, from -1
     /// to 1; only the first 30 seconds are read) are spoken in.
@@ -325,12 +343,15 @@ impl Whisper {
         };
         let (at_first, after) = (left_out(true), left_out(false));
         let room = self.text_positions.saturating_sub(prompt).min(LONGEST);
+        let mut cache = self.start_decoding(audio);
+        // Each step reads only the tokens the cache hasn't: the prompt, then the last one.
+        let mut unread = tokens.clone();
         for step in 0..room {
-            let count = tokens.len();
-            let ids: Vec<i64> = tokens.iter().map(|&t| i64::from(t)).collect();
+            let count = unread.len();
+            let ids: Vec<i64> = unread.iter().map(|&t| i64::from(t)).collect();
             let ids = Tensor::<2, Int>::from_data(TensorData::new(ids, [1, count]), device);
             let last = self
-                .decode(ids, audio.clone())
+                .decode_next(ids, &mut cache)
                 .narrow(1, count - 1, 1)
                 .reshape([1, width]);
             let barred = if step == 0 {
@@ -353,6 +374,7 @@ impl Whisper {
                 break;
             }
             tokens.push(next);
+            unread = vec![next];
         }
         Ok(tokens.split_off(prompt))
     }
@@ -392,6 +414,45 @@ impl Whisper {
         for layer in &d.layers {
             x = layer.forward(x, Some(audio.clone()), true, self);
         }
+        d.layer_norm.forward(x)
+    }
+
+    /// Starts decoding `audio`, the encoder's output: each decoder layer's keys and values for
+    /// it, computed once for every step.
+    pub fn start_decoding(&self, audio: Tensor<3>) -> DecoderCache {
+        let layers = self
+            .decoder
+            .layers
+            .iter()
+            .map(|layer| LayerCache {
+                audio: layer
+                    .encoder_attn
+                    .as_ref()
+                    .map(|attention| attention.keys_values(audio.clone(), self.heads)),
+                tokens: None,
+            })
+            .collect();
+        DecoderCache { layers, read: 0 }
+    }
+
+    /// The decoder's last hidden state for each of `tokens` (`[batch, tokens]`), the tokens
+    /// after those `cache` has read, which it then holds too: what [`Self::decode`] gives for
+    /// them reading every token so far, without reading the earlier ones again.
+    pub fn decode_next(&self, tokens: Tensor<2, Int>, cache: &mut DecoderCache) -> Tensor<3> {
+        let d = &self.decoder;
+        let [batch, count] = tokens.dims();
+        let device = tokens.device();
+        let first = cache.read;
+        let from = i64::try_from(first).unwrap_or(0);
+        let positions =
+            Tensor::<1, Int>::arange(from..from + i64::try_from(count).unwrap_or(0), &device)
+                .reshape([1, count])
+                .expand([batch, count]);
+        let mut x = d.embed_tokens.forward(tokens) + d.embed_positions.forward(positions);
+        for (layer, layer_cache) in d.layers.iter().zip(&mut cache.layers) {
+            x = layer.forward_cached(x, layer_cache, first, self);
+        }
+        cache.read += count;
         d.layer_norm.forward(x)
     }
 
@@ -437,6 +498,42 @@ impl Block {
             let normed = norm.forward(x.clone());
             x = x + attention.forward(normed, audio, false, heads);
         }
+        self.feed_forward(x, model)
+    }
+
+    /// One decoder layer over the tokens after those `cache` holds, which it then holds too.
+    fn forward_cached(
+        &self,
+        x: Tensor<3>,
+        cache: &mut LayerCache,
+        first: usize,
+        model: &Whisper,
+    ) -> Tensor<3> {
+        let heads = model.heads;
+        let normed = self.self_attn_layer_norm.forward(x.clone());
+        let (k, v) = self.self_attn.keys_values(normed.clone(), heads);
+        let (k, v) = match cache.tokens.take() {
+            Some((before_k, before_v)) => (
+                Tensor::cat(vec![before_k, k], 2),
+                Tensor::cat(vec![before_v, v], 2),
+            ),
+            None => (k, v),
+        };
+        cache.tokens = Some((k.clone(), v.clone()));
+        let mut x = x + self.self_attn.attend(normed, k, v, Some(first), heads);
+        if let (Some(attention), Some(norm), Some((k, v))) = (
+            &self.encoder_attn,
+            &self.encoder_attn_layer_norm,
+            &cache.audio,
+        ) {
+            let normed = norm.forward(x.clone());
+            x = x + attention.attend(normed, k.clone(), v.clone(), None, heads);
+        }
+        self.feed_forward(x, model)
+    }
+
+    /// The feed-forward step, normalised first and added back to its input.
+    fn feed_forward(&self, x: Tensor<3>, model: &Whisper) -> Tensor<3> {
         let normed = self.final_layer_norm.forward(x.clone());
         let fed = activation(self.fc1.forward(normed), model.approximate_gelu);
         x + self.fc2.forward(fed)
@@ -461,19 +558,51 @@ impl Attention {
         causal: bool,
         heads: usize,
     ) -> Tensor<3> {
+        let (k, v) = self.keys_values(keys, heads);
+        self.attend(queries, k, v, causal.then_some(0), heads)
+    }
+
+    /// The keys and values for `keys` (`[batch, length, width]`), split into heads:
+    /// `[batch, heads, length, head width]` each.
+    fn keys_values(&self, keys: Tensor<3>, heads: usize) -> (Tensor<4>, Tensor<4>) {
+        let [batch, length, width] = keys.dims();
+        let split = |t: Tensor<3>| {
+            t.reshape([batch, length, heads, width / heads])
+                .swap_dims(1, 2)
+        };
+        (
+            split(self.k_proj.forward(keys.clone())),
+            split(self.v_proj.forward(keys)),
+        )
+    }
+
+    /// `queries` attending to keys and values already split into heads. With `causal`, the
+    /// first query sits at that position among the keys, and no query reads a key after its
+    /// own.
+    fn attend(
+        &self,
+        queries: Tensor<3>,
+        k: Tensor<4>,
+        v: Tensor<4>,
+        causal: Option<usize>,
+        heads: usize,
+    ) -> Tensor<3> {
         let [batch, count, width] = queries.dims();
-        let length = keys.dims()[1];
+        let length = k.dims()[2];
         let head = width / heads;
-        let split = |t: Tensor<3>, n: usize| t.reshape([batch, n, heads, head]).swap_dims(1, 2);
-        let q = split(self.q_proj.forward(queries), count);
-        let k = split(self.k_proj.forward(keys.clone()), length);
-        let v = split(self.v_proj.forward(keys), length);
+        let q = self
+            .q_proj
+            .forward(queries)
+            .reshape([batch, count, heads, head])
+            .swap_dims(1, 2);
         #[allow(clippy::cast_precision_loss, reason = "a head is a few dozen wide")]
         let scale = (head as f64).sqrt();
         let mut scores = q.matmul(k.swap_dims(2, 3)).div_scalar(scale);
-        if causal && count > 1 {
+        if let Some(first) = causal
+            && first + 1 < length
+        {
             let later: Vec<f32> = (0..count)
-                .flat_map(|i| (0..length).map(move |j| if j > i { -1.0e9 } else { 0.0 }))
+                .flat_map(|i| (0..length).map(move |j| if j > first + i { -1.0e9 } else { 0.0 }))
                 .collect();
             let blocked =
                 Tensor::<2>::from_data(TensorData::new(later, [count, length]), &scores.device())
