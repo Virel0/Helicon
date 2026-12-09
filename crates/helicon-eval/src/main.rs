@@ -1,7 +1,7 @@
 //! Measures Helicon's models. It reads and writes local files only.
 //!
 //! ```text
-//! helicon-eval check <preset> <source folder> <file.bpk>
+//! helicon-eval check <preset> <source folder> <file.bpk> [recording.wav ...]
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
 //! helicon-eval tokens <tokenizer.json>
 //! ```
@@ -10,6 +10,10 @@
 //! (candle) straight from the publisher's `model.safetensors`, and with Helicon's encoder from
 //! the converted file. It fails unless every pair of vectors points the same way, so the
 //! renamed weights, their precision, the positions and the pooling are all checked at once.
+//!
+//! `check silero-vad-16k` runs generated recordings, and any 16 kHz mono WAV files given,
+//! through Helicon's voice activity model and through `tract` running the publisher's ONNX
+//! file, and fails unless every chunk's probability agrees.
 //!
 //! `tokens` checks Helicon's compact tokenizer gives the same ids as the general `tokenizers`
 //! crate reading the same file, on every test-set text and 20,000 seeded random ones.
@@ -38,10 +42,17 @@ mod reference_tokens;
 mod score;
 mod testset;
 mod tokens;
+mod voice;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.as_slice() {
+        [command, preset, source, file, recordings @ ..]
+            if command == "check" && preset == "silero-vad-16k" =>
+        {
+            let recordings: Vec<std::path::PathBuf> = recordings.iter().map(Into::into).collect();
+            voice::run(source.as_ref(), file.as_ref(), &recordings)
+        }
         [command, preset, source, file] if command == "check" => {
             check::run(preset, source.as_ref(), file.as_ref())
         }
@@ -55,6 +66,9 @@ fn main() -> ExitCode {
         },
         _ => {
             eprintln!("usage: helicon-eval check <preset> <source folder> <file.bpk>");
+            eprintln!(
+                "       helicon-eval check silero-vad-16k <source folder> <file.bpk> [recording.wav ...]"
+            );
             eprintln!("       helicon-eval score <encoder> <folder> [flex | vulkan]");
             eprintln!("       helicon-eval tokens <tokenizer.json>");
             return ExitCode::from(2);

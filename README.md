@@ -27,7 +27,7 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `models.toml` | Every published model: its file, size, tier, checksum, licence and source |
 | `crates/helicon-manifest` | Reads `models.toml` and checks it against the rules |
 | `crates/helicon-checks` | Checks on this repository: decision records and the manifest |
-| `crates/helicon-models` | The models, in Burn, and a compact SentencePiece tokenizer: given bytes and text, they give vectors back |
+| `crates/helicon-models` | The models, in Burn, and a compact SentencePiece tokenizer: given bytes, text or audio, they give numbers back |
 | `crates/helicon-convert` | Turns a publisher's weights into the file Helicon publishes |
 | `crates/helicon-eval` | Checks a converted model and the tokenizer against the publishers' reference implementations, and scores and times encoders on the test set in its `data` folder |
 | `crates/helicon-teach` | Asks an open teacher model for invented training data, through files, and screens its answers against the test set |
@@ -44,6 +44,15 @@ The source folder holds the publisher's `config.json`, `model.safetensors` and
 `tokenizer.json`. The converter checks the config against the preset, refuses weights that are
 missing or that it doesn't know, and prints the checksums and size for `models.toml`. The check
 encodes texts in several languages both ways and fails unless the vectors agree.
+
+Voice activity (Silero VAD v5) is converted from the publisher's `silero_vad_16k.safetensors`
+and checked against its `silero_vad_16k_op15.onnx`, run by `tract`, on generated recordings and
+any 16 kHz mono WAV files given:
+
+```sh
+cargo run --release -p helicon-convert -- silero-vad-16k /path/to/source /path/to/out.bpk
+cargo run --release -p helicon-eval -- check silero-vad-16k /path/to/source /path/to/out.bpk [speech.wav ...]
+```
 
 To score and time an encoder on the test set (`flex` is the CPU; `vulkan` needs the build's
 `vulkan` feature), put `model.bpk` and `tokenizer.json` in a folder:
