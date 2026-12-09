@@ -1,7 +1,7 @@
 //! The publisher's `config.json`, checked against a preset, so weights are never converted
 //! into a model of another shape.
 
-use helicon_models::{Positions, TextEncoderConfig};
+use helicon_models::{Positions, TextEncoderConfig, WhisperConfig};
 use serde_json::Value;
 
 /// Whether the published `config.json` describes the model `preset` is.
@@ -29,16 +29,7 @@ pub fn matches(preset: &TextEncoderConfig, config_json: &[u8]) -> Result<(), Str
         ("pad_token_id", preset.padding_id.into()),
         ("hidden_act", "gelu".into()),
     ];
-    let differ: Vec<String> = wanted
-        .iter()
-        .filter(|(key, value)| config.get(key) != Some(value))
-        .map(|(key, value)| {
-            let found = config
-                .get(key)
-                .map_or("nothing".to_owned(), Value::to_string);
-            format!("{key} is {found}, not {value}")
-        })
-        .collect();
+    let differ = differing(&config, &wanted);
     let absolute = config
         .get("position_embedding_type")
         .is_none_or(|v| v == "absolute");
@@ -47,6 +38,96 @@ pub fn matches(preset: &TextEncoderConfig, config_json: &[u8]) -> Result<(), Str
         (_, false) => Err("config.json: positions aren't absolute".to_owned()),
         (false, true) => Err(format!("config.json: {}", differ.join("; "))),
     }
+}
+
+/// Whether the published `config.json` describes the Whisper model `preset` is.
+///
+/// # Errors
+///
+/// Every field that differs, or the file not being a config.
+pub fn whisper_matches(preset: &WhisperConfig, config_json: &[u8]) -> Result<(), String> {
+    let config: Value =
+        serde_json::from_slice(config_json).map_err(|e| format!("config.json: {e}"))?;
+    let wanted: [(&str, Value); 13] = [
+        ("model_type", "whisper".into()),
+        ("num_mel_bins", preset.mel_bands.into()),
+        ("d_model", preset.width.into()),
+        ("encoder_attention_heads", preset.heads.into()),
+        ("decoder_attention_heads", preset.heads.into()),
+        ("encoder_layers", preset.encoder_layers.into()),
+        ("decoder_layers", preset.decoder_layers.into()),
+        ("encoder_ffn_dim", preset.feed_forward.into()),
+        ("decoder_ffn_dim", preset.feed_forward.into()),
+        ("vocab_size", preset.vocab_size.into()),
+        ("max_source_positions", preset.audio_positions.into()),
+        ("max_target_positions", preset.text_positions.into()),
+        ("activation_function", "gelu".into()),
+    ];
+    let differ = differing(&config, &wanted);
+    if config.get("scale_embedding") == Some(&Value::Bool(true)) {
+        return Err("config.json: embeddings are scaled".to_owned());
+    }
+    if differ.is_empty() {
+        Ok(())
+    } else {
+        Err(format!("config.json: {}", differ.join("; ")))
+    }
+}
+
+/// Whether the published `generation_config.json` gives each of `languages` the token Helicon
+/// expects: `first` for the first, one more for each after it.
+///
+/// # Errors
+///
+/// Every language whose token differs, or the file not being a config.
+pub fn languages_match(
+    generation_json: &[u8],
+    languages: &[&str],
+    first: u32,
+) -> Result<(), String> {
+    let config: Value = serde_json::from_slice(generation_json)
+        .map_err(|e| format!("generation_config.json: {e}"))?;
+    let published = config
+        .get("lang_to_id")
+        .and_then(Value::as_object)
+        .ok_or("generation_config.json: no lang_to_id")?;
+    let differ: Vec<String> = languages
+        .iter()
+        .zip(u64::from(first)..)
+        .filter(|(code, id)| {
+            published
+                .get(&format!("<|{code}|>"))
+                .and_then(Value::as_u64)
+                != Some(*id)
+        })
+        .map(|(code, id)| format!("{code} isn't token {id}"))
+        .collect();
+    if published.len() != languages.len() {
+        return Err(format!(
+            "generation_config.json: {} languages, not {}",
+            published.len(),
+            languages.len()
+        ));
+    }
+    if differ.is_empty() {
+        Ok(())
+    } else {
+        Err(format!("generation_config.json: {}", differ.join("; ")))
+    }
+}
+
+/// Each of `wanted` that `config` gives otherwise, said as it differs.
+fn differing(config: &Value, wanted: &[(&str, Value)]) -> Vec<String> {
+    wanted
+        .iter()
+        .filter(|(key, value)| config.get(key) != Some(value))
+        .map(|(key, value)| {
+            let found = config
+                .get(key)
+                .map_or("nothing".to_owned(), Value::to_string);
+            format!("{key} is {found}, not {value}")
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -63,6 +144,37 @@ mod tests {
     fn the_published_config_fits_its_preset() {
         let granite = TextEncoderConfig::granite_107m_multilingual();
         assert_eq!(matches(&granite, GRANITE.as_bytes()), Ok(()));
+    }
+
+    #[test]
+    fn whisper_tinys_config_fits_and_another_doesnt() {
+        let tiny = WhisperConfig::tiny();
+        let published = r#"{"model_type": "whisper", "num_mel_bins": 80, "d_model": 384,
+            "encoder_attention_heads": 6, "decoder_attention_heads": 6, "encoder_layers": 4,
+            "decoder_layers": 4, "encoder_ffn_dim": 1536, "decoder_ffn_dim": 1536,
+            "vocab_size": 51865, "max_source_positions": 1500, "max_target_positions": 448,
+            "activation_function": "gelu", "scale_embedding": false}"#;
+        assert_eq!(whisper_matches(&tiny, published.as_bytes()), Ok(()));
+        let base = published.replace("\"d_model\": 384", "\"d_model\": 512");
+        let why = whisper_matches(&tiny, base.as_bytes()).unwrap_err();
+        assert!(why.contains("d_model is 512, not 384"), "{why}");
+        let scaled = published.replace("false", "true");
+        assert!(whisper_matches(&tiny, scaled.as_bytes()).is_err());
+    }
+
+    #[test]
+    fn language_tokens_must_be_the_ones_expected() {
+        let good = r#"{"lang_to_id": {"<|en|>": 50259, "<|zh|>": 50260}}"#;
+        assert_eq!(
+            languages_match(good.as_bytes(), &["en", "zh"], 50_259),
+            Ok(())
+        );
+        let swapped = r#"{"lang_to_id": {"<|en|>": 50260, "<|zh|>": 50259}}"#;
+        let why = languages_match(swapped.as_bytes(), &["en", "zh"], 50_259).unwrap_err();
+        assert!(why.contains("en isn't token 50259"), "{why}");
+        let more = r#"{"lang_to_id": {"<|en|>": 50259, "<|zh|>": 50260, "<|de|>": 50261}}"#;
+        assert!(languages_match(more.as_bytes(), &["en", "zh"], 50_259).is_err());
+        assert!(languages_match(b"{}", &["en"], 50_259).is_err());
     }
 
     #[test]

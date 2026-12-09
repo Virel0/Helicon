@@ -1,0 +1,284 @@
+//! Helicon's Whisper against its references, recording by recording.
+//!
+//! The network is checked against candle's Whisper (Hugging Face's Rust implementation) reading
+//! the publisher's `model.safetensors`, both given the same spectrogram: the encoder's output
+//! frame by frame, then the language probabilities. Candle's own spectrogram follows
+//! whisper.cpp rather than OpenAI, so the front end is checked apart: its filters against
+//! OpenAI's `mel_filters.npz`, and its spectrogram against a plain transform in 64-bit floats
+//! written here from OpenAI's definition.
+
+use std::path::{Path, PathBuf};
+
+use burn::tensor::{Device, Tensor};
+use candle_transformers::models::whisper as reference;
+use helicon_models::WhisperConfig;
+use helicon_models::whisper::{FIRST_LANGUAGE, LANGUAGES, START, mel};
+
+use crate::voice;
+
+/// The least the encoder's frames may agree with the reference's on average (cosine). A wrong
+/// weight, norm or position moves every frame far more.
+const AGREEMENT: f32 = 0.9999;
+
+/// The least any one frame may agree. Candle's GELU is the tanh approximation, where OpenAI's
+/// is exact, which moves a few of 1,500 frames further than the rest.
+const WORST_FRAME: f32 = 0.99;
+
+/// The most a language's probability may differ from the reference's.
+const PROBABILITY: f32 = 0.01;
+
+/// The most a filter weight may differ from OpenAI's (they're stored as 32-bit floats).
+const FILTER: f32 = 1.0e-6;
+
+/// The most a spectrogram value may differ from the plain transform's.
+const SPECTROGRAM: f32 = 1.0e-3;
+
+/// Checks the converted `file` against the publisher's files in `source` (with OpenAI's
+/// `mel_80.npy`), on generated recordings and each 16 kHz mono WAV in `recordings`.
+pub fn run(source: &Path, file: &Path, recordings: &[PathBuf]) -> Result<(), String> {
+    let config = WhisperConfig::tiny();
+    let device = Device::flex();
+    let read = |path: &Path| {
+        std::fs::read(path).map_err(|e| format!("{} can't be read: {e}", path.display()))
+    };
+    let ours = config
+        .load(read(file)?, &device)
+        .map_err(|e| e.to_string())?;
+    let openai = openai_filters(&source.join("mel_80.npy"))?;
+    let filters_differ = max_difference(&mel::filters(config.mel_bands), &openai);
+    println!("{filters_differ:.2e}  mel filters against OpenAI's");
+    if filters_differ > FILTER {
+        return Err(format!(
+            "the mel filters differ from OpenAI's by {filters_differ:.2e}"
+        ));
+    }
+    let mut theirs = Reference::load(source)?;
+    let front = mel::Front::new(config.mel_bands, &device);
+
+    let mut checked = voice::generated();
+    for path in recordings {
+        checked.push((path.display().to_string(), voice::wav(path)?));
+    }
+    let mut failed = Vec::new();
+    let mut timed = std::time::Duration::ZERO;
+    for (name, samples) in &checked {
+        let spectrogram = front.spectrogram(samples, &device);
+        let values = to_vec(spectrogram.clone())?;
+        let spectrogram_differs = max_difference(&values, &plain_spectrogram(samples, &openai));
+        let ours_audio = to_vec(ours.encode(spectrogram))?;
+        let theirs_audio = theirs.encode(&values)?;
+        let width = config.width;
+        let frames: Vec<f32> = ours_audio
+            .chunks(width)
+            .zip(theirs_audio.chunks(width))
+            .map(|(a, b)| cosine(a, b))
+            .collect();
+        let worst = frames.iter().copied().fold(f32::INFINITY, f32::min);
+        #[allow(clippy::cast_precision_loss, reason = "1,500 frames")]
+        let agreement = frames.iter().sum::<f32>() / frames.len().max(1) as f32;
+        let started = std::time::Instant::now();
+        let ours_languages = ours
+            .languages(samples, &device)
+            .map_err(|e| e.to_string())?;
+        timed += started.elapsed();
+        let theirs_languages = theirs.languages()?;
+        let languages_differ = max_difference(&ours_languages, &theirs_languages);
+        let (found, p) = top(&ours_languages);
+        let (expected, _) = top(&theirs_languages);
+        println!(
+            "{spectrogram_differs:.2e} mel  {agreement:.6} encoder (worst {worst:.4})  {languages_differ:.2e} languages  {found} {p:.2} ({expected})  {name}"
+        );
+        if spectrogram_differs > SPECTROGRAM
+            || agreement < AGREEMENT
+            || worst < WORST_FRAME
+            || languages_differ > PROBABILITY
+            || found != expected
+        {
+            failed.push(name.clone());
+        }
+    }
+    #[allow(clippy::cast_precision_loss, reason = "a handful of recordings")]
+    let each = timed.as_secs_f64() / checked.len().max(1) as f64;
+    println!("{each:.2} s a recording for its languages on the CPU");
+    if !failed.is_empty() {
+        return Err(format!("whisper-tiny disagrees on {}", failed.join(", ")));
+    }
+    println!(
+        "whisper-tiny: the spectrogram, the encoder and the languages agree on every recording"
+    );
+    Ok(())
+}
+
+/// OpenAI's 80 mel filters: `mel_80.npy` from its `mel_filters.npz` (a zip; `unzip` gives it).
+fn openai_filters(path: &Path) -> Result<Vec<f32>, String> {
+    let fail = |e: candle_core::Error| format!("{} can't be read: {e}", path.display());
+    candle_core::Tensor::read_npy(path)
+        .and_then(|t| t.flatten_all())
+        .and_then(|t| t.to_vec1::<f32>())
+        .map_err(fail)
+}
+
+/// OpenAI's `log_mel_spectrogram` for the first 30 seconds, written plainly: each centred,
+/// windowed frame's one-sided power by a direct transform in 64-bit floats, through `filters`,
+/// the logarithm floored 8 below its highest value, shifted and scaled. Bands by frames.
+fn plain_spectrogram(samples: &[f32], filters: &[f32]) -> Vec<f32> {
+    let (window, hop, frames) = (mel::WINDOW, mel::HOP, mel::FRAMES);
+    let bins = window / 2 + 1;
+    let half = window / 2;
+    let heard: Vec<f64> = samples
+        .iter()
+        .take(mel::SAMPLES)
+        .map(|&s| f64::from(s))
+        .collect();
+    let sample = |i: usize| heard.get(i).copied().unwrap_or(0.0);
+    // Centred: the start padded by reflection (sample 200 first, then 199 ... 1).
+    let padded = |i: usize| {
+        if i < half {
+            sample(half - i)
+        } else {
+            sample(i - half)
+        }
+    };
+    let tau = std::f64::consts::TAU;
+    #[allow(clippy::cast_precision_loss, reason = "a few hundred")]
+    let angle = |turn: usize| tau * turn as f64 / window as f64;
+    let hann: Vec<f64> = (0..window).map(|n| 0.5 * (1.0 - angle(n).cos())).collect();
+    let rows: Vec<&[f32]> = filters.chunks(bins).collect();
+    let mut log: Vec<Vec<f64>> = vec![Vec::with_capacity(frames); rows.len()];
+    for t in 0..frames {
+        let frame: Vec<f64> = hann
+            .iter()
+            .enumerate()
+            .map(|(n, w)| padded(t * hop + n) * w)
+            .collect();
+        let power: Vec<f64> = (0..bins)
+            .map(|k| {
+                let (re, im) = frame
+                    .iter()
+                    .enumerate()
+                    .fold((0.0, 0.0), |(re, im), (n, x)| {
+                        let phase = angle((n * k) % window);
+                        (re + x * phase.cos(), im - x * phase.sin())
+                    });
+                re * re + im * im
+            })
+            .collect();
+        for (row, out) in rows.iter().zip(log.iter_mut()) {
+            let energy: f64 = row.iter().zip(&power).map(|(f, p)| f64::from(*f) * p).sum();
+            out.push(energy.max(1.0e-10).log10());
+        }
+    }
+    let floor = log
+        .iter()
+        .flatten()
+        .copied()
+        .fold(f64::NEG_INFINITY, f64::max)
+        - 8.0;
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "back to the model's precision"
+    )]
+    log.iter()
+        .flatten()
+        .map(|&v| ((v.max(floor) + 4.0) / 4.0) as f32)
+        .collect()
+}
+
+/// candle's Whisper from the publisher's files.
+struct Reference {
+    model: reference::model::Whisper,
+    audio: Option<candle_core::Tensor>,
+}
+
+impl Reference {
+    fn load(source: &Path) -> Result<Self, String> {
+        let fail = |e: candle_core::Error| format!("the reference failed: {e}");
+        let json = std::fs::read(source.join("config.json")).map_err(|e| e.to_string())?;
+        let config: reference::Config = serde_json::from_slice(&json).map_err(|e| e.to_string())?;
+        let device = candle_core::Device::Cpu;
+        let weights = candle_core::safetensors::load(source.join("model.safetensors"), &device)
+            .map_err(fail)?;
+        let vb = candle_nn::VarBuilder::from_tensors(weights, candle_core::DType::F32, &device);
+        let model = reference::model::Whisper::load(&vb, config).map_err(fail)?;
+        Ok(Self { model, audio: None })
+    }
+
+    /// The encoder's output for a spectrogram (bands by frames), frame by frame; kept for
+    /// [`Self::languages`].
+    fn encode(&mut self, spectrogram: &[f32]) -> Result<Vec<f32>, String> {
+        let fail = |e: candle_core::Error| format!("the reference failed: {e}");
+        let frames = mel::FRAMES;
+        let bands = spectrogram.len() / frames;
+        let mel = candle_core::Tensor::from_slice(
+            spectrogram,
+            (1, bands, frames),
+            &candle_core::Device::Cpu,
+        )
+        .map_err(fail)?;
+        let audio = self.model.encoder.forward(&mel, true).map_err(fail)?;
+        let values = audio
+            .flatten_all()
+            .and_then(|t| t.to_vec1::<f32>())
+            .map_err(fail)?;
+        self.audio = Some(audio);
+        Ok(values)
+    }
+
+    /// Each language's probability after the start token, for the audio last encoded.
+    fn languages(&mut self) -> Result<Vec<f32>, String> {
+        let fail = |e: candle_core::Error| format!("the reference failed: {e}");
+        let audio = self.audio.as_ref().ok_or("nothing encoded yet")?;
+        let start =
+            candle_core::Tensor::new(&[[START]], &candle_core::Device::Cpu).map_err(fail)?;
+        let hidden = self
+            .model
+            .decoder
+            .forward(&start, audio, true)
+            .map_err(fail)?;
+        let logits = self.model.decoder.final_linear(&hidden).map_err(fail)?;
+        let all = logits
+            .flatten_all()
+            .and_then(|t| t.to_vec1::<f32>())
+            .map_err(fail)?;
+        let first = FIRST_LANGUAGE as usize;
+        let scores = all
+            .get(first..first + LANGUAGES.len())
+            .ok_or("the reference gave too few scores")?;
+        let most = scores.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+        let exp: Vec<f32> = scores.iter().map(|s| (s - most).exp()).collect();
+        let total: f32 = exp.iter().sum();
+        Ok(exp.iter().map(|e| e / total).collect())
+    }
+}
+
+/// The most likely language and its probability.
+fn top(probabilities: &[f32]) -> (&'static str, f32) {
+    probabilities
+        .iter()
+        .zip(LANGUAGES)
+        .max_by(|a, b| a.0.total_cmp(b.0))
+        .map_or(("none", 0.0), |(p, code)| (code, *p))
+}
+
+fn to_vec<const D: usize>(t: Tensor<D>) -> Result<Vec<f32>, String> {
+    t.into_data()
+        .try_to_vec::<f32>()
+        .map_err(|e| format!("{e:?}"))
+}
+
+fn max_difference(a: &[f32], b: &[f32]) -> f32 {
+    if a.len() != b.len() {
+        return f32::INFINITY;
+    }
+    a.iter()
+        .zip(b)
+        .map(|(x, y)| (x - y).abs())
+        .fold(0.0, f32::max)
+}
+
+/// How alike two vectors are, whatever their lengths: 1 when they point the same way.
+fn cosine(a: &[f32], b: &[f32]) -> f32 {
+    let dot: f32 = a.iter().zip(b).map(|(x, y)| x * y).sum();
+    let length = |v: &[f32]| v.iter().map(|x| x * x).sum::<f32>().sqrt();
+    dot / (length(a) * length(b)).max(1.0e-12)
+}

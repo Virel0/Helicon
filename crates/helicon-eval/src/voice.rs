@@ -72,7 +72,7 @@ pub fn run(source: &Path, file: &Path, recordings: &[PathBuf]) -> Result<(), Str
 
 /// Recordings made here: silence, noise, a steady tone, and a voiced sound whose pitch and
 /// loudness move like a voice's, with pauses.
-fn generated() -> Vec<(String, Vec<f32>)> {
+pub fn generated() -> Vec<(String, Vec<f32>)> {
     let rate = SAMPLE_RATE as usize;
     let length = SECONDS * rate;
     #[allow(
@@ -124,7 +124,7 @@ fn generated() -> Vec<(String, Vec<f32>)> {
 }
 
 /// A 16 kHz mono WAV's samples, from -1 to 1.
-fn wav(path: &Path) -> Result<Vec<f32>, String> {
+pub fn wav(path: &Path) -> Result<Vec<f32>, String> {
     let fail = |e: hound::Error| format!("{} can't be read: {e}", path.display());
     let mut reader = hound::WavReader::open(path).map_err(fail)?;
     let spec = reader.spec();

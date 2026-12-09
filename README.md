@@ -54,6 +54,16 @@ cargo run --release -p helicon-convert -- silero-vad-16k /path/to/source /path/t
 cargo run --release -p helicon-eval -- check silero-vad-16k /path/to/source /path/to/out.bpk [speech.wav ...]
 ```
 
+Spoken language identification (Whisper tiny) is converted from the publisher's `config.json`,
+`generation_config.json` and `model.safetensors`, and checked against candle's Whisper and
+OpenAI's mel filters (`mel_80.npy`, unzipped from OpenAI's `mel_filters.npz`, in the same
+folder):
+
+```sh
+cargo run --release -p helicon-convert -- whisper-tiny /path/to/source /path/to/out.bpk
+cargo run --release -p helicon-eval -- check whisper-tiny /path/to/source /path/to/out.bpk [speech.wav ...]
+```
+
 To score and time an encoder on the test set (`flex` is the CPU; `vulkan` needs the build's
 `vulkan` feature), put `model.bpk` and `tokenizer.json` in a folder:
 

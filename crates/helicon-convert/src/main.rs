@@ -7,7 +7,9 @@
 //! The source folder holds the model as its publisher released it. For a text encoder that's
 //! `config.json` and `model.safetensors`: the converter checks the config against the preset
 //! and saves at 16-bit precision. For `silero-vad-16k` it's `silero_vad_16k.safetensors`, saved
-//! at full precision. Either way every weight is loaded by name, and the converter refuses if
+//! at full precision. For `whisper-tiny` it's `config.json`, `generation_config.json` and
+//! `model.safetensors`: the config is checked against the preset and every language's token
+//! against Helicon's list, and it's saved at 16-bit precision. Every weight is loaded by name, and the converter refuses if
 //! one is missing or one it doesn't know is left over. It prints the SHA-256 and size of the
 //! source and of the result, for `models.toml`. It reads and writes local files only.
 
@@ -24,7 +26,8 @@ use burn::tensor::{DType, Device};
 use burn_store::{
     FloatCastAdapter, ModuleAdapter, ModuleSnapshot, PyTorchToBurnAdapter, SafetensorsStore,
 };
-use helicon_models::{Positions, TextEncoderConfig, VoiceActivity};
+use helicon_models::whisper::{FIRST_LANGUAGE, LANGUAGES};
+use helicon_models::{Positions, TextEncoderConfig, VoiceActivity, WhisperConfig};
 use sha2::{Digest, Sha256};
 
 mod config;
@@ -88,13 +91,15 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [preset, source, out] = args.as_slice() else {
         eprintln!("usage: helicon-convert <preset> <source folder> <out.bpk>");
-        eprintln!("presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k");
+        eprintln!(
+            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny"
+        );
         return ExitCode::from(2);
     };
-    let result = if preset == "silero-vad-16k" {
-        convert_voice_activity(Path::new(source), Path::new(out))
-    } else {
-        convert(preset, Path::new(source), Path::new(out))
+    let result = match preset.as_str() {
+        "silero-vad-16k" => convert_voice_activity(Path::new(source), Path::new(out)),
+        "whisper-tiny" => convert_whisper(Path::new(source), Path::new(out)),
+        _ => convert(preset, Path::new(source), Path::new(out)),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -180,6 +185,33 @@ fn convert_voice_activity(source: &Path, out: &Path) -> Result<(), String> {
     }
     model.save(out).map_err(|e| e.to_string())?;
     println!("preset        silero-vad-16k (Silero VAD v5, 16 kHz)");
+    report(applied.applied.len(), &source_digest, out)
+}
+
+/// Converts Whisper tiny's published weights.
+fn convert_whisper(source: &Path, out: &Path) -> Result<(), String> {
+    let preset = WhisperConfig::tiny();
+    let read = |name: &str| {
+        let path = source.join(name);
+        std::fs::read(&path).map_err(|e| format!("{} can't be read: {e}", path.display()))
+    };
+    config::whisper_matches(&preset, &read("config.json")?)?;
+    config::languages_match(&read("generation_config.json")?, &LANGUAGES, FIRST_LANGUAGE)?;
+    let weights = source.join("model.safetensors");
+    let source_digest = sha256_of(&weights)?;
+    let device = Device::flex();
+    let mut model = preset.init(&device);
+    let mut store = SafetensorsStore::from_file(weights.clone())
+        .with_key_remapping(r"^model\.(encoder|decoder)\.", "${1}.")
+        .with_from_adapter(PyTorchToBurnAdapter.chain(FloatCastAdapter::to(DType::F32)));
+    let applied = model
+        .load_from(&mut store)
+        .map_err(|e| format!("{} can't be read: {e}", weights.display()))?;
+    if !applied.errors.is_empty() || !applied.missing.is_empty() || !applied.unused.is_empty() {
+        return Err(format!("the weights don't fit whisper-tiny: {applied}"));
+    }
+    model.save(out).map_err(|e| e.to_string())?;
+    println!("preset        whisper-tiny (4 + 4 layers, 384 wide)");
     report(applied.applied.len(), &source_digest, out)
 }
 
