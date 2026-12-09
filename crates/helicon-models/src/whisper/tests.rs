@@ -151,3 +151,44 @@ fn a_saved_file_has_no_parameter_ids_and_saves_again_the_same() {
     assert!(!bytes.windows(8).any(|w| w == b"param_id"));
     assert!(bytes == again, "the same weights saved to other bytes");
 }
+
+#[test]
+fn decoding_in_steps_with_the_cache_gives_what_decoding_at_once_does() {
+    let device = Device::flex();
+    let mut config = tiny();
+    config.decoder_layers = 2;
+    let model = config.init(&device);
+    let audio = Tensor::<3>::random(
+        [1, 20, 16],
+        burn::tensor::Distribution::Normal(0.0, 1.0),
+        &device,
+    );
+    let ids = vec![50_258_i64, 50_259, 50_359, 50_363, 440, 1_000, 7];
+    let tokens = |ids: &[i64]| {
+        Tensor::<2, Int>::from_data(TensorData::new(ids.to_vec(), [1, ids.len()]), &device)
+    };
+    let whole = model
+        .decode(tokens(&ids), audio.clone())
+        .into_data()
+        .try_to_vec::<f32>()
+        .unwrap();
+    // The prompt at once, then one token a step, as a transcript is written.
+    let mut cache = model.start_decoding(audio);
+    let mut stepped = Vec::new();
+    for part in [&ids[..4], &ids[4..5], &ids[5..6], &ids[6..]] {
+        stepped.extend(
+            model
+                .decode_next(tokens(part), &mut cache)
+                .into_data()
+                .try_to_vec::<f32>()
+                .unwrap(),
+        );
+    }
+    assert_eq!(whole.len(), stepped.len());
+    let worst = whole
+        .iter()
+        .zip(&stepped)
+        .map(|(a, b)| (a - b).abs())
+        .fold(0.0_f32, f32::max);
+    assert!(worst < 1e-4, "{worst}");
+}
