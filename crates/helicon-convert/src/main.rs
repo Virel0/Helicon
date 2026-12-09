@@ -9,7 +9,9 @@
 //! and saves at 16-bit precision. For `silero-vad-16k` it's `silero_vad_16k.safetensors`, saved
 //! at full precision. For `whisper-tiny` it's `config.json`, `generation_config.json` and
 //! `model.safetensors`: the config is checked against the preset and every language's token
-//! against Helicon's list, and it's saved at 16-bit precision. Every weight is loaded by name, and the converter refuses if
+//! against Helicon's list, and it's saved at 16-bit precision. For `mobilenetv4-small` it's
+//! timm's `model.safetensors`, saved with 16-bit convolutions and full-precision batch norms.
+//! Every weight is loaded by name, and the converter refuses if
 //! one is missing or one it doesn't know is left over. It prints the SHA-256 and size of the
 //! source and of the result, for `models.toml`. It reads and writes local files only.
 
@@ -27,7 +29,7 @@ use burn_store::{
     FloatCastAdapter, ModuleAdapter, ModuleSnapshot, PyTorchToBurnAdapter, SafetensorsStore,
 };
 use helicon_models::whisper::{FIRST_LANGUAGE, LANGUAGES};
-use helicon_models::{Positions, TextEncoderConfig, VoiceActivity, WhisperConfig};
+use helicon_models::{ImageEncoder, Positions, TextEncoderConfig, VoiceActivity, WhisperConfig};
 use sha2::{Digest, Sha256};
 
 mod config;
@@ -79,6 +81,18 @@ const VOICE_RENAMES: [(&str, &str); 5] = [
     (r"^lstm_cell\.bias_hh$", "lstm_hidden.bias"),
 ];
 
+/// The published names of MobileNetV4's blocks, and Helicon's, which say each block's kind.
+const IMAGE_RENAMES: [(&str, &str); 2] = [
+    (
+        r"^blocks\.(\d+)\.(\d+)\.(conv|bn1)\.",
+        "blocks.${1}.${2}.Conv.${3}.",
+    ),
+    (
+        r"^blocks\.(\d+)\.(\d+)\.(dw_start|pw_exp|dw_mid|pw_proj)\.",
+        "blocks.${1}.${2}.Bottleneck.${3}.",
+    ),
+];
+
 /// Published weights Helicon's encoder doesn't use: the pooler head (Helicon pools without it)
 /// and BERT's stored position numbers (Helicon numbers positions itself).
 const UNUSED: [&str; 3] = [
@@ -92,13 +106,14 @@ fn main() -> ExitCode {
     let [preset, source, out] = args.as_slice() else {
         eprintln!("usage: helicon-convert <preset> <source folder> <out.bpk>");
         eprintln!(
-            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny"
+            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, mobilenetv4-small"
         );
         return ExitCode::from(2);
     };
     let result = match preset.as_str() {
         "silero-vad-16k" => convert_voice_activity(Path::new(source), Path::new(out)),
         "whisper-tiny" => convert_whisper(Path::new(source), Path::new(out)),
+        "mobilenetv4-small" => convert_image_encoder(Path::new(source), Path::new(out)),
         _ => convert(preset, Path::new(source), Path::new(out)),
     };
     match result {
@@ -212,6 +227,39 @@ fn convert_whisper(source: &Path, out: &Path) -> Result<(), String> {
     }
     model.save(out).map_err(|e| e.to_string())?;
     println!("preset        whisper-tiny (4 + 4 layers, 384 wide)");
+    report(applied.applied.len(), &source_digest, out)
+}
+
+/// Converts timm's MobileNetV4 conv small, trained on ImageNet-1k.
+fn convert_image_encoder(source: &Path, out: &Path) -> Result<(), String> {
+    let weights = source.join("model.safetensors");
+    let source_digest = sha256_of(&weights)?;
+    let device = Device::flex();
+    let mut model = ImageEncoder::init(&device);
+    let mut store = IMAGE_RENAMES
+        .iter()
+        .fold(
+            SafetensorsStore::from_file(weights.clone()),
+            |s, (from, to)| s.with_key_remapping(from, *to),
+        )
+        .allow_partial(true)
+        .with_from_adapter(PyTorchToBurnAdapter.chain(FloatCastAdapter::to(DType::F32)));
+    let applied = model
+        .load_from(&mut store)
+        .map_err(|e| format!("{} can't be read: {e}", weights.display()))?;
+    // PyTorch's count of training steps a batch norm has seen: Burn's don't keep one.
+    let unknown: Vec<&String> = applied
+        .unused
+        .iter()
+        .filter(|name| !name.ends_with(".num_batches_tracked"))
+        .collect();
+    if !applied.errors.is_empty() || !applied.missing.is_empty() || !unknown.is_empty() {
+        return Err(format!(
+            "the weights don't fit mobilenetv4-small: {applied}\nleft over: {unknown:?}"
+        ));
+    }
+    model.save(out).map_err(|e| e.to_string())?;
+    println!("preset        mobilenetv4-small (MobileNetV4 conv small, ImageNet-1k)");
     report(applied.applied.len(), &source_digest, out)
 }
 

@@ -1,7 +1,7 @@
 //! Measures Helicon's models. It reads and writes local files only.
 //!
 //! ```text
-//! helicon-eval check <preset> <source folder> <file.bpk> [recording.wav ...]
+//! helicon-eval check <preset> <source folder> <file.bpk> [recording.wav | picture.ppm ...]
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
 //! helicon-eval tokens <tokenizer.json>
 //! ```
@@ -18,6 +18,10 @@
 //! `check whisper-tiny` gives Helicon's Whisper and candle's the same spectrograms and compares
 //! the encoder's output and the language probabilities; it checks the spectrogram itself
 //! against OpenAI's mel filters and a plain transform written from OpenAI's definition.
+//!
+//! `check mobilenetv4-small` gives Helicon's image encoder and candle's the same pictures,
+//! generated and any binary PPM files given, and compares the pooled numbers and the class
+//! scores.
 //!
 //! `tokens` checks Helicon's compact tokenizer gives the same ids as the general `tokenizers`
 //! crate reading the same file, on every test-set text and 20,000 seeded random ones.
@@ -40,6 +44,7 @@ use helicon_models::TextEncoderConfig;
 
 mod check;
 mod encoder;
+mod image;
 mod potion;
 mod reference;
 mod reference_tokens;
@@ -64,6 +69,12 @@ fn main() -> ExitCode {
             let recordings: Vec<std::path::PathBuf> = recordings.iter().map(Into::into).collect();
             whisper::run(source.as_ref(), file.as_ref(), &recordings)
         }
+        [command, preset, source, file, pictures @ ..]
+            if command == "check" && preset == "mobilenetv4-small" =>
+        {
+            let pictures: Vec<std::path::PathBuf> = pictures.iter().map(Into::into).collect();
+            image::run(source.as_ref(), file.as_ref(), &pictures)
+        }
         [command, preset, source, file] if command == "check" => {
             check::run(preset, source.as_ref(), file.as_ref())
         }
@@ -82,6 +93,9 @@ fn main() -> ExitCode {
             );
             eprintln!(
                 "       helicon-eval check whisper-tiny <source folder> <file.bpk> [recording.wav ...]"
+            );
+            eprintln!(
+                "       helicon-eval check mobilenetv4-small <source folder> <file.bpk> [picture.ppm ...]"
             );
             eprintln!("       helicon-eval score <encoder> <folder> [flex | vulkan]");
             eprintln!("       helicon-eval tokens <tokenizer.json>");

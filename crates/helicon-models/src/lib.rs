@@ -5,17 +5,20 @@
 //! - [`text_encoder`]: text into vectors, for search by description and titles like one.
 //! - [`tokens`]: text into the token ids a text encoder reads.
 //! - [`title`]: the text a text encoder reads for a title.
+//! - [`image_encoder`]: a picture into numbers that say what's in it, for small classifiers.
 //! - [`voice_activity`]: how likely each 32 ms of a recording is to be speech.
 //! - [`whisper`]: which language a recording is spoken in.
 
 #![forbid(unsafe_code)]
 
+pub mod image_encoder;
 pub mod text_encoder;
 pub mod title;
 pub mod tokens;
 pub mod voice_activity;
 pub mod whisper;
 
+pub use image_encoder::ImageEncoder;
 pub use text_encoder::{Pooling, Positions, TextEncoder, TextEncoderConfig};
 pub use title::title_text;
 pub use tokens::Tokens;
@@ -25,6 +28,8 @@ pub use whisper::{Whisper, WhisperConfig};
 /// Why a model couldn't give an answer.
 #[derive(Debug)]
 pub enum Error {
+    /// The input doesn't fit what the model reads.
+    Input(String),
     /// The tokenizer couldn't be read, or couldn't read a text.
     Tokens(String),
     /// The model's output couldn't be read back from the device.
@@ -36,6 +41,7 @@ pub enum Error {
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Error::Input(why) => write!(f, "the input doesn't fit the model: {why}"),
             Error::Tokens(why) => write!(f, "the tokenizer failed: {why}"),
             Error::Output(why) => write!(f, "the model's output couldn't be read: {why}"),
             Error::Weights(why) => write!(f, "the model's weights couldn't be loaded: {why}"),
