@@ -170,3 +170,24 @@ fn decoding_in_steps_with_the_cache_gives_what_decoding_at_once_does() {
         .fold(0.0_f32, f32::max);
     assert!(worst < 1e-4, "{worst}");
 }
+
+#[test]
+fn large_v3_knows_cantonese_and_its_task_tokens_sit_one_later() {
+    assert_eq!(WhisperConfig::tiny().languages(), 99);
+    assert_eq!(WhisperConfig::large_v3_turbo().languages(), 100);
+    assert_eq!(language_code(98), Some("su"));
+    assert_eq!(language_code(99), Some(CANTONESE));
+    assert_eq!(language_code(100), None);
+    // As each model's generation_config.json gives them.
+    assert_eq!(transcribe_token(99), 50_359);
+    assert_eq!(no_timestamps_token(99), 50_363);
+    assert_eq!(transcribe_token(100), 50_360);
+    assert_eq!(no_timestamps_token(100), 50_364);
+    let device = Device::flex();
+    let mut config = tiny();
+    config.vocab_size = 51_866;
+    let model = config.init(&device);
+    assert_eq!(model.language_codes().last(), Some(&CANTONESE));
+    let found = model.languages(&[0.0; 1600], &device).unwrap();
+    assert_eq!(found.len(), 100);
+}

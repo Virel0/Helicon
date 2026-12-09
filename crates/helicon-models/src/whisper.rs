@@ -1,5 +1,6 @@
 //! Whisper (OpenAI): speech into text, and which language is spoken. Here, which language: given
-//! up to 30 seconds of 16 kHz audio, the probability of each of the 99 languages it knows.
+//! up to 30 seconds of 16 kHz audio, the probability of each of the 99 languages it knows (100
+//! for large-v3 and its turbo, which add Cantonese).
 //!
 //! The layers are those the published models use, so their weights load as they are. The
 //! recording becomes a log-mel spectrogram ([`mel`]); two convolutions with GELU halve its
@@ -14,7 +15,8 @@
 //! and values for the audio are computed once, and those for the tokens are kept from step to
 //! step ([`DecoderCache`]), so a step reads only the new token.
 //!
-//! [`WhisperConfig::tiny`] is the preset Helicon uses.
+//! [`WhisperConfig::tiny`] identifies languages; [`WhisperConfig::large_v3_turbo`] is for speech
+//! to text.
 
 use std::path::Path;
 
@@ -32,8 +34,8 @@ use crate::Error;
 pub mod mel;
 pub mod text;
 
-/// The languages Whisper knows, in the order of their tokens, the first being
-/// [`FIRST_LANGUAGE`].
+/// The languages every multilingual Whisper knows, in the order of their tokens, the first being
+/// [`FIRST_LANGUAGE`]. Large-v3 and its turbo know [`CANTONESE`] too, after them.
 pub const LANGUAGES: [&str; 99] = [
     "en", "zh", "de", "es", "ru", "ko", "fr", "ja", "pt", "tr", "pl", "ca", "nl", "ar", "sv", "it",
     "id", "hi", "fi", "vi", "he", "uk", "el", "ms", "cs", "ro", "da", "hu", "ta", "no", "th", "ur",
@@ -44,6 +46,9 @@ pub const LANGUAGES: [&str; 99] = [
     "ha", "ba", "jw", "su",
 ];
 
+/// The language large-v3 added, after [`LANGUAGES`].
+pub const CANTONESE: &str = "yue";
+
 /// The token of the first language, English; the others follow in [`LANGUAGES`]' order.
 pub const FIRST_LANGUAGE: u32 = 50_259;
 
@@ -53,11 +58,32 @@ pub const START: u32 = 50_258;
 /// The token a transcript ends with; every token from it on is special.
 pub const END: u32 = 50_257;
 
-/// The token asking for a transcript in the language spoken.
-pub const TRANSCRIBE: u32 = 50_359;
+/// The token asking for a transcript in the language spoken, in a model that knows `languages`:
+/// the task tokens follow the languages', translation first.
+#[allow(
+    clippy::cast_possible_truncation,
+    reason = "a model knows about a hundred languages"
+)]
+pub const fn transcribe_token(languages: usize) -> u32 {
+    FIRST_LANGUAGE + languages as u32 + 1
+}
 
-/// The token asking for text without timestamps.
-pub const NO_TIMESTAMPS: u32 = 50_363;
+/// The token asking for text without timestamps, in a model that knows `languages`.
+#[allow(
+    clippy::cast_possible_truncation,
+    reason = "a model knows about a hundred languages"
+)]
+pub const fn no_timestamps_token(languages: usize) -> u32 {
+    FIRST_LANGUAGE + languages as u32 + 5
+}
+
+/// The code of the language at `place` in a model's list: [`LANGUAGES`], then [`CANTONESE`].
+pub fn language_code(place: usize) -> Option<&'static str> {
+    LANGUAGES
+        .get(place)
+        .copied()
+        .or((place == LANGUAGES.len()).then_some(CANTONESE))
+}
 
 /// A space alone, never the first token written.
 pub const BLANK: u32 = 220;
@@ -124,6 +150,29 @@ impl WhisperConfig {
         }
     }
 
+    /// Whisper large-v3 turbo (OpenAI, MIT): large-v3's encoder, 32 layers, with 4 decoder
+    /// layers rather than 32, 1280 wide, 20 heads, 128 mel bands, 809M parameters.
+    pub fn large_v3_turbo() -> Self {
+        Self {
+            mel_bands: 128,
+            width: 1280,
+            heads: 20,
+            encoder_layers: 32,
+            decoder_layers: 4,
+            feed_forward: 5120,
+            vocab_size: 51_866,
+            audio_positions: 1500,
+            text_positions: 448,
+            approximate_gelu: false,
+        }
+    }
+
+    /// The languages the model knows, as OpenAI counts them: the tokens past the 51,765 of
+    /// text and the end, 99 for the first multilingual models and 100 for large-v3.
+    pub fn languages(&self) -> usize {
+        self.vocab_size.saturating_sub(51_766)
+    }
+
     /// A model of this shape with random weights, to load published weights into.
     pub fn init(&self, device: &Device) -> Whisper {
         let width = self.width;
@@ -160,6 +209,7 @@ impl WhisperConfig {
             mel_bands: self.mel_bands,
             text_positions: self.text_positions,
             approximate_gelu: self.approximate_gelu,
+            languages: self.languages(),
         }
     }
 
@@ -252,6 +302,8 @@ pub struct Whisper {
     mel_bands: usize,
     text_positions: usize,
     approximate_gelu: bool,
+    /// The languages it knows: [`LANGUAGES`], then [`CANTONESE`] for large-v3.
+    languages: usize,
 }
 
 /// What the decoder keeps between the steps of one transcript: each layer's keys and values
@@ -271,7 +323,12 @@ struct LayerCache {
 }
 
 impl Whisper {
-    /// The probability of each of [`LANGUAGES`], in that order, that `samples` (16 kHz, from -1
+    /// The languages the model knows, in the order [`Self::languages`] gives them.
+    pub fn language_codes(&self) -> Vec<&'static str> {
+        (0..self.languages).filter_map(language_code).collect()
+    }
+
+    /// The probability of each of [`Self::language_codes`], in that order, that `samples` (16 kHz, from -1
     /// to 1; only the first 30 seconds are read) are spoken in.
     ///
     /// # Errors
@@ -287,11 +344,11 @@ impl Whisper {
         let start =
             Tensor::<2, Int>::from_data(TensorData::new(vec![i64::from(START)], [1, 1]), device);
         let hidden = self.decode(start, audio);
-        let languages: Vec<i64> = (0..LANGUAGES.len())
+        let languages: Vec<i64> = (0..self.languages)
             .map(|i| i64::from(FIRST_LANGUAGE) + i64::try_from(i).unwrap_or(0))
             .collect();
         let rows =
-            Tensor::<1, Int>::from_data(TensorData::new(languages, [LANGUAGES.len()]), device);
+            Tensor::<1, Int>::from_data(TensorData::new(languages, [self.languages]), device);
         let table = self.decoder.embed_tokens.weight.val().select(0, rows);
         let width = hidden.dims()[2];
         let scores = hidden.reshape([1, width]).matmul(table.transpose());
@@ -302,7 +359,7 @@ impl Whisper {
     }
 
     /// The tokens of what is said in `samples` (16 kHz, from -1 to 1; only the first 30 seconds
-    /// are read), in `language` (its place in [`LANGUAGES`]) or else the most likely one, by
+    /// are read), in `language` (its place in [`Self::language_codes`]) or else the most likely one, by
     /// greedy decoding: each step writes the token scored highest, leaving out
     /// [`NON_SPEECH`] and every special token but [`END`], and at the first step also
     /// [`BLANK`] and [`END`]. It stops at [`END`], after [`LONGEST`] tokens, or at the
@@ -325,7 +382,12 @@ impl Whisper {
             None => most_likely(&self.languages_of(audio.clone(), device)?),
         };
         let language = FIRST_LANGUAGE + u32::try_from(language).unwrap_or(0);
-        let mut tokens = vec![START, language, TRANSCRIBE, NO_TIMESTAMPS];
+        let mut tokens = vec![
+            START,
+            language,
+            transcribe_token(self.languages),
+            no_timestamps_token(self.languages),
+        ];
         let prompt = tokens.len();
         let table = self.decoder.embed_tokens.weight.val().transpose();
         let [width, vocab] = table.dims();

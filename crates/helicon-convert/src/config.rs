@@ -117,6 +117,41 @@ pub fn languages_match(
 }
 
 /// Each of `wanted` that `config` gives otherwise, said as it differs.
+/// Whether the published `generation_config.json` leaves out the same text tokens as
+/// `non_speech`: those below `end`, as every special token from `end` on is left out anyway.
+///
+/// # Errors
+///
+/// The tokens that differ, or the file not being a config.
+pub fn non_speech_match(
+    generation_json: &[u8],
+    non_speech: &[u32],
+    end: u32,
+) -> Result<(), String> {
+    let config: Value = serde_json::from_slice(generation_json)
+        .map_err(|e| format!("generation_config.json: {e}"))?;
+    let published: Vec<u64> = config
+        .get("suppress_tokens")
+        .and_then(Value::as_array)
+        .ok_or("generation_config.json: no suppress_tokens")?
+        .iter()
+        .filter_map(Value::as_u64)
+        .filter(|&t| t < u64::from(end))
+        .collect();
+    let ours: Vec<u64> = non_speech
+        .iter()
+        .map(|&t| u64::from(t))
+        .filter(|&t| t < u64::from(end))
+        .collect();
+    if published == ours {
+        Ok(())
+    } else {
+        Err(format!(
+            "generation_config.json: suppress_tokens below {end} aren't Helicon's non-speech tokens"
+        ))
+    }
+}
+
 fn differing(config: &Value, wanted: &[(&str, Value)]) -> Vec<String> {
     wanted
         .iter()
@@ -175,6 +210,21 @@ mod tests {
         let more = r#"{"lang_to_id": {"<|en|>": 50259, "<|zh|>": 50260, "<|de|>": 50261}}"#;
         assert!(languages_match(more.as_bytes(), &["en", "zh"], 50_259).is_err());
         assert!(languages_match(b"{}", &["en"], 50_259).is_err());
+    }
+
+    #[test]
+    fn non_speech_tokens_must_be_the_ones_expected_below_the_end() {
+        // Special tokens from the end on may differ: large-v3's task tokens sit one later.
+        let good = r#"{"suppress_tokens": [1, 2, 50258, 50359]}"#;
+        assert_eq!(
+            non_speech_match(good.as_bytes(), &[1, 2, 50358], 50_257),
+            Ok(())
+        );
+        let other = r#"{"suppress_tokens": [1, 3, 50258]}"#;
+        assert!(non_speech_match(other.as_bytes(), &[1, 2], 50_257).is_err());
+        let fewer = r#"{"suppress_tokens": [1]}"#;
+        assert!(non_speech_match(fewer.as_bytes(), &[1, 2], 50_257).is_err());
+        assert!(non_speech_match(b"{}", &[1], 50_257).is_err());
     }
 
     #[test]

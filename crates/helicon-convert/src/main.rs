@@ -7,9 +7,10 @@
 //! The source folder holds the model as its publisher released it. For a text encoder that's
 //! `config.json` and `model.safetensors`: the converter checks the config against the preset
 //! and saves at 16-bit precision. For `silero-vad-16k` it's `silero_vad_16k.safetensors`, saved
-//! at full precision. For `whisper-tiny` it's `config.json`, `generation_config.json` and
-//! `model.safetensors`: the config is checked against the preset and every language's token
-//! against Helicon's list, and it's saved at 16-bit precision. For `mobilenetv4-small` it's
+//! at full precision. For `whisper-tiny` and `whisper-large-v3-turbo` it's `config.json`,
+//! `generation_config.json` and `model.safetensors`: the config is checked against the preset,
+//! every language's token and the non-speech tokens against Helicon's lists, and it's saved at
+//! 16-bit precision. For `mobilenetv4-small` it's
 //! timm's `model.safetensors`, saved with 16-bit convolutions and full-precision batch norms.
 //! Every weight is loaded by name, and the converter refuses if
 //! one is missing or one it doesn't know is left over. It prints the SHA-256 and size of the
@@ -28,7 +29,7 @@ use burn::tensor::{DType, Device};
 use burn_store::{
     FloatCastAdapter, ModuleAdapter, ModuleSnapshot, PyTorchToBurnAdapter, SafetensorsStore,
 };
-use helicon_models::whisper::{FIRST_LANGUAGE, LANGUAGES};
+use helicon_models::whisper::{self, END, FIRST_LANGUAGE, NON_SPEECH};
 use helicon_models::{ImageEncoder, Positions, TextEncoderConfig, VoiceActivity, WhisperConfig};
 use sha2::{Digest, Sha256};
 
@@ -106,13 +107,24 @@ fn main() -> ExitCode {
     let [preset, source, out] = args.as_slice() else {
         eprintln!("usage: helicon-convert <preset> <source folder> <out.bpk>");
         eprintln!(
-            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, mobilenetv4-small"
+            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small"
         );
         return ExitCode::from(2);
     };
     let result = match preset.as_str() {
         "silero-vad-16k" => convert_voice_activity(Path::new(source), Path::new(out)),
-        "whisper-tiny" => convert_whisper(Path::new(source), Path::new(out)),
+        "whisper-tiny" => convert_whisper(
+            "whisper-tiny",
+            &WhisperConfig::tiny(),
+            Path::new(source),
+            Path::new(out),
+        ),
+        "whisper-large-v3-turbo" => convert_whisper(
+            "whisper-large-v3-turbo",
+            &WhisperConfig::large_v3_turbo(),
+            Path::new(source),
+            Path::new(out),
+        ),
         "mobilenetv4-small" => convert_image_encoder(Path::new(source), Path::new(out)),
         _ => convert(preset, Path::new(source), Path::new(out)),
     };
@@ -204,14 +216,23 @@ fn convert_voice_activity(source: &Path, out: &Path) -> Result<(), String> {
 }
 
 /// Converts Whisper tiny's published weights.
-fn convert_whisper(source: &Path, out: &Path) -> Result<(), String> {
-    let preset = WhisperConfig::tiny();
-    let read = |name: &str| {
-        let path = source.join(name);
+fn convert_whisper(
+    name: &str,
+    preset: &WhisperConfig,
+    source: &Path,
+    out: &Path,
+) -> Result<(), String> {
+    let read = |file: &str| {
+        let path = source.join(file);
         std::fs::read(&path).map_err(|e| format!("{} can't be read: {e}", path.display()))
     };
-    config::whisper_matches(&preset, &read("config.json")?)?;
-    config::languages_match(&read("generation_config.json")?, &LANGUAGES, FIRST_LANGUAGE)?;
+    config::whisper_matches(preset, &read("config.json")?)?;
+    let generation = read("generation_config.json")?;
+    let languages: Vec<&str> = (0..preset.languages())
+        .filter_map(whisper::language_code)
+        .collect();
+    config::languages_match(&generation, &languages, FIRST_LANGUAGE)?;
+    config::non_speech_match(&generation, &NON_SPEECH, END)?;
     let weights = source.join("model.safetensors");
     let source_digest = sha256_of(&weights)?;
     let device = Device::flex();
@@ -223,10 +244,16 @@ fn convert_whisper(source: &Path, out: &Path) -> Result<(), String> {
         .load_from(&mut store)
         .map_err(|e| format!("{} can't be read: {e}", weights.display()))?;
     if !applied.errors.is_empty() || !applied.missing.is_empty() || !applied.unused.is_empty() {
-        return Err(format!("the weights don't fit whisper-tiny: {applied}"));
+        return Err(format!("the weights don't fit {name}: {applied}"));
     }
     model.save(out).map_err(|e| e.to_string())?;
-    println!("preset        whisper-tiny (4 + 4 layers, 384 wide)");
+    println!(
+        "preset        {name} ({} + {} layers, {} wide, {} languages)",
+        preset.encoder_layers,
+        preset.decoder_layers,
+        preset.width,
+        languages.len()
+    );
     report(applied.applied.len(), &source_digest, out)
 }
 

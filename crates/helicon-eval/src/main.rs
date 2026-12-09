@@ -15,7 +15,7 @@
 //! through Helicon's voice activity model and through `tract` running the publisher's ONNX
 //! file, and fails unless every chunk's probability agrees.
 //!
-//! `check whisper-tiny` gives Helicon's Whisper and candle's the same spectrograms and compares
+//! `check whisper-tiny` (or `whisper-large-v3-turbo`) gives Helicon's Whisper and candle's the same spectrograms and compares
 //! the encoder's output and the language probabilities; it checks the spectrogram itself
 //! against OpenAI's mel filters and a plain transform written from OpenAI's definition.
 //!
@@ -64,10 +64,10 @@ fn main() -> ExitCode {
             voice::run(source.as_ref(), file.as_ref(), &recordings)
         }
         [command, preset, source, file, recordings @ ..]
-            if command == "check" && preset == "whisper-tiny" =>
+            if command == "check" && whisper::preset(preset).is_some() =>
         {
             let recordings: Vec<std::path::PathBuf> = recordings.iter().map(Into::into).collect();
-            whisper::run(source.as_ref(), file.as_ref(), &recordings)
+            whisper::run(preset, source.as_ref(), file.as_ref(), &recordings)
         }
         [command, preset, source, file, pictures @ ..]
             if command == "check" && preset == "mobilenetv4-small" =>

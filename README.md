@@ -54,15 +54,16 @@ cargo run --release -p helicon-convert -- silero-vad-16k /path/to/source /path/t
 cargo run --release -p helicon-eval -- check silero-vad-16k /path/to/source /path/to/out.bpk [speech.wav ...]
 ```
 
-Spoken language identification and a first transcript (Whisper tiny) are converted from the
-publisher's `config.json`, `generation_config.json` and `model.safetensors`, and checked
-against candle's Whisper (the check also reads `tokenizer.json`) and
-OpenAI's mel filters (`mel_80.npy`, unzipped from OpenAI's `mel_filters.npz`, in the same
-folder):
+Spoken language identification (Whisper tiny) and speech to text (Whisper large-v3 turbo) are
+converted from the publisher's `config.json`, `generation_config.json` and `model.safetensors`,
+and checked against candle's Whisper (the check also reads `tokenizer.json`) and OpenAI's mel
+filters (`mel_80.npy` for tiny, `mel_128.npy` for turbo, unzipped from OpenAI's
+`mel_filters.npz`, in the same folder):
 
 ```sh
 cargo run --release -p helicon-convert -- whisper-tiny /path/to/source /path/to/out.bpk
 cargo run --release -p helicon-eval -- check whisper-tiny /path/to/source /path/to/out.bpk [speech.wav ...]
+cargo run --release -p helicon-convert -- whisper-large-v3-turbo /path/to/source /path/to/out.bpk
 ```
 
 The image encoder (MobileNetV4 conv small) is converted from timm's `model.safetensors` and
