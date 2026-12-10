@@ -266,7 +266,7 @@ fn offer(best: &mut [Option<(f64, usize, u32)>], to: usize, path: (f64, usize, u
 }
 
 /// `text` with every run of two or more spaces made one.
-fn one_space(text: &str) -> String {
+pub(crate) fn one_space(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         if !(c == ' ' && out.ends_with(' ')) {

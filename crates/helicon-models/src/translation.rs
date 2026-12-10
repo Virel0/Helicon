@@ -26,6 +26,7 @@ use burn_store::{BurnpackStore, FloatCastAdapter, ModuleAdapter, ModuleSnapshot}
 use crate::{Error, NoParamIds};
 
 pub mod beams;
+pub mod languages;
 pub mod text;
 
 pub use beams::Search;

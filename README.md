@@ -95,6 +95,15 @@ cargo run --release -p helicon-convert -- opus-mt /path/to/opus-mt-fr-en /path/t
 cargo run --release -p helicon-eval -- check opus-mt /path/to/opus-mt-fr-en /path/to/out.bpk crates/helicon-eval/fixtures/opus-mt/fr-en.json
 ```
 
+m2m100 (one model for 100 languages) reads text through its own tokenizer, SentencePiece BPE
+with a token for each language. It's checked against fixtures made once with the reference in
+`transformers` (`crates/helicon-eval/fixtures/m2m100/make.py`): the ids of texts that try it
+and of every test text in six languages, and the text of each reference translation:
+
+```sh
+cargo run --release -p helicon-eval -- check m2m100-tokens /path/to/m2m100_418M crates/helicon-eval/fixtures/m2m100/tokens.json crates/helicon-eval/fixtures/m2m100/translations.json
+```
+
 The small language model (Qwen3 0.6B) is converted from the publisher's `config.json`,
 `tokenizer.json` and `model.safetensors`, and kept in bfloat16 as published. It's checked
 against candle's Qwen3 on chat-formatted prompts in several languages: every position's output,
