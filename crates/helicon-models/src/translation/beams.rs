@@ -4,12 +4,14 @@
 //! twice as many continuations, sets aside those that end as finished translations, scored by
 //! their total log-probability divided by their length, and carries the best that don't end on
 //! as the next beams. It stops when no beam left could beat the worst of the finished ones, or
-//! at the longest translation allowed, where every beam is made to end.
+//! at the longest translation allowed, where every beam ends. m2m100's config also asks it to
+//! stop as soon as there are as many finished translations as beams (`early_stopping`), and
+//! OPUS-MT's to write only the end token at the longest.
 
 use burn::tensor::activation::log_softmax;
 use burn::tensor::{Device, Int, Tensor, TensorData};
 
-use super::{Translator, ids_tensor};
+use super::{Family, Translator, ids_tensor};
 use crate::Error;
 
 /// A score no translation reaches: a slot not yet filled, or a continuation not to follow.
@@ -41,8 +43,9 @@ struct Continuation {
 
 impl Translator {
     /// The tokens of the translation of `source` (as [`super::text::Text::source_ids`] gives
-    /// them) by beam search, as described above, never writing padding. The tokens given back
-    /// are the translation's alone, without the padding it started from or the end.
+    /// them) by beam search, as described above, never writing padding (for OPUS-MT). The
+    /// tokens given back are the translation's alone, without the token it started from or
+    /// the end.
     ///
     /// # Errors
     ///
@@ -54,12 +57,46 @@ impl Translator {
         search: Search,
         device: &Device,
     ) -> Result<Vec<u32>, Error> {
+        self.beam_search(source, None, search, device)
+    }
+
+    /// The tokens of the translation of `source` into the language whose token is `language`,
+    /// as [`super::languages::ManyText`] gives both, by beam search as
+    /// [`Self::translate_beams`] does, every beam's first token being `language`'s (with a
+    /// log-probability of 0). The tokens given back are the translation's alone, without the
+    /// language's token.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::translate_beams`].
+    pub fn translate_beams_into(
+        &self,
+        source: &[u32],
+        language: u32,
+        search: Search,
+        device: &Device,
+    ) -> Result<Vec<u32>, Error> {
+        let mut written = self.beam_search(source, Some(language), search, device)?;
+        if !written.is_empty() {
+            written.remove(0);
+        }
+        Ok(written)
+    }
+
+    /// Beam search, every beam's first token being `first` if it's given.
+    fn beam_search(
+        &self,
+        source: &[u32],
+        first: Option<u32>,
+        search: Search,
+        device: &Device,
+    ) -> Result<Vec<u32>, Error> {
         self.check_source(source)?;
         let beams = search.beams;
         if beams == 0 {
             return Err(Error::Input("a search keeps at least one beam".to_owned()));
         }
-        // The longest sequence the decoder reads, its padding start included.
+        // The longest sequence the decoder reads, the token it starts from included.
         let longest = 1 + search.longest.min(self.positions.saturating_sub(1));
         let encoded = self.encode(ids_tensor(source, device));
         let mut cache = self.start_decoding(encoded.repeat_dim(0, beams));
@@ -76,10 +113,11 @@ impl Translator {
         loop {
             let last: Vec<u32> = running
                 .iter()
-                .map(|beam| beam.tokens.last().copied().unwrap_or(self.pad))
+                .map(|beam| beam.tokens.last().copied().unwrap_or(self.start()))
                 .collect();
             let hidden = self.decode_next(column(&last, device), &mut cache);
-            let rows = self.log_probabilities(hidden, read + 1 == longest)?;
+            let forced = first.filter(|_| read == 1);
+            let rows = self.log_probabilities(hidden, read + 1 == longest, forced)?;
             let vocab = rows.len() / beams;
             let previous = std::mem::take(&mut running);
             let kept = best_continuations(&rows, &previous, vocab, 2 * beams);
@@ -142,12 +180,9 @@ impl Translator {
                 reason = "a translation is a few hundred tokens"
             )]
             let best_possible = best_running / (read - 1) as f32;
-            let worst_finished = finished
-                .iter()
-                .map(|slot| slot.as_ref().map_or(NEVER, |s| s.score))
-                .fold(f32::INFINITY, f32::min);
-            can_improve = can_improve && best_possible > worst_finished;
-            if !can_improve || kept.iter().all(ends) {
+            can_improve = can_improve && best_possible > worst(&finished);
+            let full = self.family == Family::M2m100 && finished.iter().all(Option::is_some);
+            if !can_improve || full || kept.iter().all(ends) {
                 break;
             }
         }
@@ -161,9 +196,15 @@ impl Translator {
     }
 
     /// The log-probability of every token after each beam's decoder output `hidden`
-    /// (`[beams, 1, width]`), flattened beam by beam: padding never, only the end at the last
-    /// step, then normalised again, as the publishers' configs ask.
-    fn log_probabilities(&self, hidden: Tensor<3>, last_step: bool) -> Result<Vec<f32>, Error> {
+    /// (`[beams, 1, width]`), flattened beam by beam, as the publishers' configs ask. For
+    /// OPUS-MT: padding never, only the end at the last step, then normalised again. When the
+    /// token is `forced`, it alone, with a log-probability of 0.
+    fn log_probabilities(
+        &self,
+        hidden: Tensor<3>,
+        last_step: bool,
+        forced: Option<u32>,
+    ) -> Result<Vec<f32>, Error> {
         let scores = self.scores(hidden);
         let [beams, _, vocab] = scores.dims();
         let mut rows = log_softmax(scores.reshape([beams, vocab]), 1)
@@ -171,13 +212,20 @@ impl Translator {
             .try_to_vec::<f32>()
             .map_err(|e| Error::Output(format!("{e:?}")))?;
         for row in rows.chunks_mut(vocab.max(1)) {
-            for (id, value) in row.iter_mut().enumerate() {
-                let id = u32::try_from(id).unwrap_or(u32::MAX);
-                if id == self.pad || (last_step && id != self.end) {
-                    *value = f32::NEG_INFINITY;
+            if let Some(token) = forced {
+                for (id, value) in row.iter_mut().enumerate() {
+                    let id = u32::try_from(id).unwrap_or(u32::MAX);
+                    *value = if id == token { 0.0 } else { f32::NEG_INFINITY };
                 }
+            } else if self.family == Family::Marian {
+                for (id, value) in row.iter_mut().enumerate() {
+                    let id = u32::try_from(id).unwrap_or(u32::MAX);
+                    if id == self.pad || (last_step && id != self.end) {
+                        *value = f32::NEG_INFINITY;
+                    }
+                }
+                renormalize(row);
             }
-            renormalize(row);
         }
         Ok(rows)
     }
@@ -235,6 +283,14 @@ fn best_slots(mut slots: Vec<Option<Scored>>, count: usize) -> Vec<Option<Scored
     });
     slots.truncate(count);
     slots
+}
+
+/// The worst score among `slots`, an empty one scoring NEVER.
+fn worst(slots: &[Option<Scored>]) -> f32 {
+    slots
+        .iter()
+        .map(|slot| slot.as_ref().map_or(NEVER, |s| s.score))
+        .fold(f32::INFINITY, f32::min)
 }
 
 /// One token per beam: `[beams, 1]`.

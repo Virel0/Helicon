@@ -6,6 +6,7 @@
 //! helicon-eval check qwen3-0.6b <source folder> <file.bpk>
 //! helicon-eval check <beat-this | beat-this-small> <file.bpk> <clips.json>
 //! helicon-eval check m2m100-tokens <source folder> <tokens.json> <translations.json>
+//! helicon-eval check m2m100 <source folder> <file.bpk> <translations.json>
 //! helicon-eval check htdemucs <file.bpk> <clips.json>
 //! helicon-eval check clap-music-speech <file.bpk> <clips.json>
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
@@ -46,7 +47,9 @@
 //!
 //! `check m2m100-tokens` checks Helicon's tokenizer for m2m100, read from the publisher's
 //! folder, against fixtures made with the reference in `transformers` (`fixtures/m2m100`): the
-//! ids of every text and the text of every translation's tokens.
+//! ids of every text and the text of every translation's tokens. `check m2m100` checks the
+//! converted model against the same fixtures: the tokens of every translation, greedily and by
+//! beam search.
 //!
 //! `check htdemucs` makes the songs the fixtures describe and checks Helicon's stems, from
 //! single segments and from whole songs, against fixtures made with the publisher's Python code
@@ -189,10 +192,11 @@ fn main() -> ExitCode {
 }
 
 /// The checks against fixtures made once with a publisher's Python code.
-const FIXTURE_CHECKS: [&str; 5] = [
+const FIXTURE_CHECKS: [&str; 6] = [
     "beat-this",
     "beat-this-small",
     "m2m100-tokens",
+    "m2m100",
     "htdemucs",
     "clap-music-speech",
 ];
@@ -205,6 +209,9 @@ fn check_fixtures(preset: &str, args: &[String]) -> Result<(), String> {
         }
         ("m2m100-tokens", [source, tokens, translations]) => {
             many::tokens(source.as_ref(), tokens.as_ref(), translations.as_ref())
+        }
+        ("m2m100", [source, file, translations]) => {
+            many::run(source.as_ref(), file.as_ref(), translations.as_ref())
         }
         ("htdemucs", [file, fixtures]) => stems::run(file.as_ref(), fixtures.as_ref()),
         ("clap-music-speech", [file, fixtures]) => sound::run(file.as_ref(), fixtures.as_ref()),
@@ -232,6 +239,7 @@ fn usage() {
     eprintln!(
         "       helicon-eval check m2m100-tokens <source folder> <tokens.json> <translations.json>"
     );
+    eprintln!("       helicon-eval check m2m100 <source folder> <file.bpk> <translations.json>");
     eprintln!("       helicon-eval check htdemucs <file.bpk> <clips.json>");
     eprintln!("       helicon-eval check clap-music-speech <file.bpk> <clips.json>");
     eprintln!(

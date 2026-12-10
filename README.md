@@ -104,6 +104,15 @@ and of every test text in six languages, and the text of each reference translat
 cargo run --release -p helicon-eval -- check m2m100-tokens /path/to/m2m100_418M crates/helicon-eval/fixtures/m2m100/tokens.json crates/helicon-eval/fixtures/m2m100/translations.json
 ```
 
+The model itself is converted from the publisher's `config.json`, `sentencepiece.bpe.model`,
+`vocab.json` and `pytorch_model.bin`, and checked against the same translations: the tokens it
+writes for each, greedily and by beam search:
+
+```sh
+cargo run --release -p helicon-convert -- m2m100-418m /path/to/m2m100_418M /path/to/out.bpk
+cargo run --release -p helicon-eval -- check m2m100 /path/to/m2m100_418M /path/to/out.bpk crates/helicon-eval/fixtures/m2m100/translations.json
+```
+
 The small language model (Qwen3 0.6B) is converted from the publisher's `config.json`,
 `tokenizer.json` and `model.safetensors`, and kept in bfloat16 as published. It's checked
 against candle's Qwen3 on chat-formatted prompts in several languages: every position's output,
