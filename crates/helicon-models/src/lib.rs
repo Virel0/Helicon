@@ -10,6 +10,7 @@
 //! - [`whisper`]: which language a recording is spoken in.
 //! - [`translation`]: a line of text in one language into another.
 //! - [`beats`]: where the beats and the bars' first beats fall in music.
+//! - [`stems`]: music split into drums, bass, vocals and the rest.
 
 #![forbid(unsafe_code)]
 
@@ -17,6 +18,7 @@ pub mod beats;
 pub mod bpe;
 pub mod image_encoder;
 pub mod language;
+pub mod stems;
 pub mod taste;
 pub mod text_encoder;
 pub mod title;
@@ -29,6 +31,7 @@ pub use beats::{BeatTracker, BeatTrackerConfig, Beats};
 pub use bpe::Bpe;
 pub use image_encoder::ImageEncoder;
 pub use language::{LanguageModel, LanguageModelConfig};
+pub use stems::StemSeparator;
 pub use text_encoder::{Pooling, Positions, TextEncoder, TextEncoderConfig};
 pub use title::title_text;
 pub use tokens::Tokens;

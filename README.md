@@ -134,6 +134,16 @@ cargo run --release -p helicon-convert -- beat-this /path/to/beat-this /path/to/
 cargo run --release -p helicon-eval -- check beat-this /path/to/out.bpk crates/helicon-eval/fixtures/beat-this/clips.json
 ```
 
+Stem separation (HT-Demucs) is converted from the publisher's checkpoint
+(`955717e8-8726e21a.th`, in the source folder). It's checked against fixtures made once with the
+publisher's Python code (`crates/helicon-eval/fixtures/htdemucs/make.py`): songs made from a
+formula both sides follow, through the model once and through the whole separation:
+
+```sh
+cargo run --release -p helicon-convert -- htdemucs /path/to/htdemucs /path/to/out.bpk
+cargo run --release -p helicon-eval -- check htdemucs /path/to/out.bpk crates/helicon-eval/fixtures/htdemucs/clips.json
+```
+
 To score and time an encoder on the test set (`flex` is the CPU; `vulkan` needs the build's
 `vulkan` feature), put `model.bpk` and `tokenizer.json` in a folder:
 

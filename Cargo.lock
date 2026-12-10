@@ -3394,6 +3394,7 @@ dependencies = [
  "burn",
  "burn-store",
  "fancy-regex 0.17.0",
+ "rustfft",
  "serde",
  "serde_json",
  "spm_precompiled",

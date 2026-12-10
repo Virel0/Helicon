@@ -19,6 +19,7 @@ vulkan = ["burn/vulkan"]
 burn.workspace = true
 burn-store.workspace = true
 fancy-regex.workspace = true
+rustfft.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 spm_precompiled.workspace = true
