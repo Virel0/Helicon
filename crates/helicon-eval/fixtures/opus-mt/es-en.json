@@ -1,0 +1,30 @@
+{
+ "model": "Helsinki-NLP/opus-mt-es-en",
+ "revision": "c96e2c5399ebfae4fc43d9669556b9afa74bb69d",
+ "beams": 4,
+ "made_with": {
+  "python": "3.12.15",
+  "torch": "2.15.0+cpu",
+  "transformers": "5.24.1",
+  "sentencepiece": "0.2.1",
+  "safetensors": "0.8.0"
+ },
+ "cases": [
+{"text": "Hola, ¿qué tal?", "source_ids": [2119, 2, 50, 2059, 781, 21, 0], "greedy_ids": [65000, 1068, 2, 370, 53, 40, 21, 0], "greedy_text": "Hey, how are you?", "beam_ids": [65000, 1068, 2, 150, 20, 9, 141, 21, 0], "beam_text": "Hey, what's up?"},
+{"text": "No sé adónde se ha ido.", "source_ids": [71, 915, 8, 12502, 26, 87, 5367, 3, 0], "greedy_ids": [65000, 33, 244, 20, 56, 161, 291, 95, 1840, 3, 0], "greedy_text": "I don't know where he went.", "beam_ids": [65000, 33, 244, 20, 56, 161, 291, 95, 1840, 3, 0], "beam_text": "I don't know where he went."},
+{"text": "Nos vemos mañana a las ocho delante de la estación.", "source_ids": [1453, 7314, 1951, 8, 18, 4850, 4940, 4, 6, 5369, 3, 0], "greedy_ids": [65000, 1829, 40, 4927, 73, 4855, 16, 2771, 7, 5, 4466, 3, 0], "greedy_text": "See you tomorrow at eight in front of the station.", "beam_ids": [65000, 1829, 40, 4927, 73, 4855, 16, 2771, 7, 5, 4466, 3, 0], "beam_text": "See you tomorrow at eight in front of the station."},
+{"text": "¡Deberías habérmelo dicho antes!", "source_ids": [107, 23554, 9, 13437, 4924, 13580, 1140, 437, 55, 0], "greedy_ids": [65000, 99, 130, 65, 1529, 74, 22414, 55, 0], "greedy_text": "You should have told me sooner!", "beam_ids": [65000, 99, 130, 65, 1529, 74, 22414, 55, 0], "beam_text": "You should have told me sooner!"},
+{"text": "«Espérame», dijo ella corriendo hacia la puerta.", "source_ids": [689, 1641, 9510, 32135, 5415, 756, 668, 19295, 789, 6, 3392, 3, 0], "greedy_ids": [65000, 52, 52478, 23, 74, 1896, 364, 323, 2, 4884, 13, 5, 3779, 3, 0], "greedy_text": "\"Wait for me,\" she said, running to the door.", "beam_ids": [65000, 52, 52478, 23, 74, 1896, 364, 323, 2, 4884, 13, 5, 3779, 3, 0], "beam_text": "\"Wait for me,\" she said, running to the door."},
+{"text": "Llovió todo el día, así que nos quedamos en casa.", "source_ids": [508, 279, 18475, 163, 14, 434, 2, 192, 15, 353, 32847, 12, 549, 3, 0], "greedy_ids": [65000, 94, 9036, 118, 81, 502, 2, 147, 85, 15022, 861, 3, 0], "greedy_text": "It rained all day, so we stayed home.", "beam_ids": [65000, 94, 9036, 118, 81, 502, 2, 147, 85, 15022, 861, 3, 0], "beam_text": "It rained all day, so we stayed home."},
+{"text": "¿Qué quieres decir con eso?", "source_ids": [50, 278, 2177, 619, 29, 338, 21, 0], "greedy_ids": [65000, 184, 113, 40, 1020, 46, 27, 21, 0], "greedy_text": "What do you mean by that?", "beam_ids": [65000, 184, 113, 40, 1020, 46, 27, 21, 0], "beam_text": "What do you mean by that?"},
+{"text": "El capitán García tiene 42 años y tres hijos.", "source_ids": [54, 11924, 11875, 236, 3222, 205, 11, 525, 1528, 3, 0], "greedy_ids": [65000, 10175, 33671, 31, 3222, 292, 1170, 10, 527, 348, 3, 0], "greedy_text": "Captain Garcia is 42 years old and three children.", "beam_ids": [65000, 10175, 33671, 31, 3222, 292, 1170, 10, 527, 348, 3, 0], "beam_text": "Captain Garcia is 42 years old and three children."},
+{"text": "Cuesta 12,50 € — es demasiado caro.", "source_ids": [2927, 6656, 367, 2, 2279, 25, 852, 352, 43, 2325, 17788, 3, 0], "greedy_ids": [65000, 94, 1558, 25, 852, 3130, 10021, 352, 48, 31, 688, 12477, 3, 0], "greedy_text": "It costs €12.50 — it is too expensive.", "beam_ids": [65000, 94, 1558, 25, 852, 3130, 10021, 352, 48, 195, 9, 688, 12477, 3, 0], "beam_text": "It costs €12.50 — it’s too expensive."},
+{"text": "No.", "source_ids": [71, 3, 0], "greedy_ids": [65000, 71, 3, 0], "greedy_text": "No.", "beam_ids": [65000, 71, 3, 0], "beam_text": "No."},
+{"text": "  Espacios   de   más  ", "source_ids": [9555, 9, 4, 72, 0], "greedy_ids": [65000, 4790, 21671, 9, 0], "greedy_text": "Overspaces", "beam_ids": [65000, 4790, 21671, 9, 0], "beam_text": "Overspaces"},
+{"text": "El verano pasado cruzamos los Pirineos en bicicleta, de Pamplona hasta Barcelona, durmiendo en una tienda casi todas las noches, y nunca olvidaré el silencio de los puertos al amanecer.", "source_ids": [54, 5612, 1217, 25005, 215, 17, 2702, 6188, 14061, 12, 17071, 2, 4, 36909, 302, 1991, 2, 28859, 12, 38, 4918, 1780, 319, 18, 6109, 2, 11, 1224, 8531, 487, 14, 10029, 4, 17, 12318, 47, 29736, 3, 0], "greedy_ids": [65000, 5975, 5890, 85, 21048, 5, 47265, 46, 23088, 2, 63, 36909, 13, 1991, 2, 14037, 16, 8, 8980, 2525, 754, 1237, 2, 10, 33, 79, 805, 5117, 5, 13038, 7, 5, 13749, 73, 24423, 3, 0], "greedy_text": "Last summer we crossed the Pyrenees by bicycle, from Pamplona to Barcelona, sleeping in a shop almost every night, and I will never forget the silence of the ports at dawn.", "beam_ids": [65000, 5975, 5890, 85, 21048, 5, 47265, 46, 23088, 2, 63, 36909, 13, 1991, 2, 14037, 16, 8, 8980, 2525, 754, 1237, 2, 10, 33, 79, 805, 5117, 5, 13038, 7, 5, 13749, 73, 24423, 3, 0], "beam_text": "Last summer we crossed the Pyrenees by bicycle, from Pamplona to Barcelona, sleeping in a shop almost every night, and I will never forget the silence of the ports at dawn."},
+{"text": "¿Dónde está la biblioteca? 📚", "source_ids": [50, 2732, 108, 6, 12536, 21, 25, 1, 0], "greedy_ids": [65000, 1320, 31, 5, 11716, 21, 0], "greedy_text": "Where is the library?", "beam_ids": [65000, 1320, 31, 5, 11716, 21, 0], "beam_text": "Where is the library?"},
+{"text": "Te quiero.", "source_ids": [605, 1276, 3, 0], "greedy_ids": [65000, 33, 864, 40, 3, 0], "greedy_text": "I love you.", "beam_ids": [65000, 33, 864, 40, 3, 0], "beam_text": "I love you."},
+{"text": "Muchas gracias, señor.", "source_ids": [6489, 1478, 2, 1583, 3, 0], "greedy_ids": [65000, 1825, 40, 310, 590, 2, 2945, 3, 0], "greedy_text": "Thank you very much, sir.", "beam_ids": [65000, 1825, 40, 310, 590, 2, 2945, 3, 0], "beam_text": "Thank you very much, sir."},
+{"text": "¡SOCORRO!", "source_ids": [107, 162, 5584, 3079, 6957, 55, 0], "greedy_ids": [65000, 25, 2038, 33, 20, 92, 64, 867, 272, 40, 25, 2038, 0], "greedy_text": "♪ I'm not gonna get you ♪", "beam_ids": [65000, 175, 3079, 18104, 55, 0], "beam_text": "SORRY!"}
+ ]
+}

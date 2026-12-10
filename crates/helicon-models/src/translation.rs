@@ -386,7 +386,9 @@ impl Translator {
         x
     }
 
-    /// Writes the model as a Burnpack at 16-bit precision.
+    /// Writes the model as a Burnpack at full precision. Rounding to 16 bits would halve the
+    /// file but not the memory (it's read back at 32 bits), and flips near-ties: a greedy choice
+    /// the publisher's model makes by 0.0005 in log-probability goes the other way.
     ///
     /// # Errors
     ///
@@ -394,7 +396,7 @@ impl Translator {
     pub fn save(&self, path: &Path) -> Result<(), Error> {
         let mut store = BurnpackStore::from_file(path)
             .auto_extension(false)
-            .with_to_adapter(FloatCastAdapter::to(DType::F16).chain(NoParamIds));
+            .with_to_adapter(FloatCastAdapter::to(DType::F32).chain(NoParamIds));
         self.save_into(&mut store)
             .map_err(|e| Error::Weights(format!("{} can't be written: {e}", path.display())))
     }

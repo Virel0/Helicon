@@ -14,7 +14,7 @@
 //! timm's `model.safetensors`, saved with 16-bit convolutions and full-precision batch norms.
 //! For `opus-mt` it's an OPUS-MT model's `config.json`, `source.spm`, `vocab.json` and
 //! `model.safetensors` or `pytorch_model.bin`: the config is checked against the preset, the
-//! tokenizer files are read as the model will read them, and it's saved at 16-bit precision.
+//! tokenizer files are read as the model will read them, and it's saved at full precision.
 //! Every weight is loaded by name, and the converter refuses if
 //! one is missing or one it doesn't know is left over. It prints the SHA-256 and size of the
 //! source and of the result, for `models.toml`. It reads and writes local files only.
