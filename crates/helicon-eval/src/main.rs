@@ -4,6 +4,7 @@
 //! helicon-eval check <preset> <source folder> <file.bpk> [recording.wav | picture.ppm ...]
 //! helicon-eval check opus-mt <source folder> <file.bpk> <fixtures.json>
 //! helicon-eval check qwen3-0.6b <source folder> <file.bpk>
+//! helicon-eval check <beat-this | beat-this-small> <file.bpk> <clips.json>
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
 //! helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>
 //! helicon-eval tokens <tokenizer.json>
@@ -36,6 +37,10 @@
 //! prompts and compares every position's output, the last position's scores and the tokens
 //! each writes greedily.
 //!
+//! `check beat-this` (or `beat-this-small`) makes the drum clips the fixtures describe and
+//! checks Helicon's spectrogram, every frame's beat and downbeat scores and the beats found
+//! against fixtures made with the publisher's Python code (`fixtures/beat-this`).
+//!
 //! `segments` prints the timestamped text of each 16 kHz mono WAV given, read by a Whisper
 //! preset's converted file with the `tokenizer.json` in the source folder, on the CPU (`flex`)
 //! or a GPU (`vulkan`, with the build's `vulkan` feature).
@@ -63,6 +68,7 @@ use std::process::ExitCode;
 
 use helicon_models::{TextEncoderConfig, TranslatorConfig};
 
+mod beats;
 mod check;
 mod encoder;
 mod image;
@@ -105,6 +111,11 @@ fn main() -> ExitCode {
         [command, preset, source, file, fixtures] if command == "check" && preset == "opus-mt" => {
             translation::run(source.as_ref(), file.as_ref(), fixtures.as_ref())
         }
+        [command, preset, file, fixtures]
+            if command == "check" && (preset == "beat-this" || preset == "beat-this-small") =>
+        {
+            beats::run(preset, file.as_ref(), fixtures.as_ref())
+        }
         [command, preset, source, file, device, recordings @ ..]
             if command == "segments" && whisper::preset(preset).is_some() =>
         {
@@ -146,28 +157,7 @@ fn main() -> ExitCode {
             Err(why) => Err(why),
         },
         _ => {
-            eprintln!("usage: helicon-eval check <preset> <source folder> <file.bpk>");
-            eprintln!(
-                "       helicon-eval check silero-vad-16k <source folder> <file.bpk> [recording.wav ...]"
-            );
-            eprintln!(
-                "       helicon-eval check whisper-tiny <source folder> <file.bpk> [recording.wav ...]"
-            );
-            eprintln!(
-                "       helicon-eval check mobilenetv4-small <source folder> <file.bpk> [picture.ppm ...]"
-            );
-            eprintln!(
-                "       helicon-eval check opus-mt <source folder> <file.bpk> <fixtures.json>"
-            );
-            eprintln!("       helicon-eval check qwen3-0.6b <source folder> <file.bpk>");
-            eprintln!(
-                "       helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>"
-            );
-            eprintln!("       helicon-eval score <encoder> <folder> [flex | vulkan]");
-            eprintln!("       helicon-eval tokens <tokenizer.json>");
-            eprintln!(
-                "       helicon-eval taste <encoder> <folder> <training set.json> <dev | test> [vectors file]"
-            );
+            usage();
             return ExitCode::from(2);
         }
     };
@@ -178,6 +168,31 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// Prints how to run each command.
+fn usage() {
+    eprintln!("usage: helicon-eval check <preset> <source folder> <file.bpk>");
+    eprintln!(
+        "       helicon-eval check silero-vad-16k <source folder> <file.bpk> [recording.wav ...]"
+    );
+    eprintln!(
+        "       helicon-eval check whisper-tiny <source folder> <file.bpk> [recording.wav ...]"
+    );
+    eprintln!(
+        "       helicon-eval check mobilenetv4-small <source folder> <file.bpk> [picture.ppm ...]"
+    );
+    eprintln!("       helicon-eval check opus-mt <source folder> <file.bpk> <fixtures.json>");
+    eprintln!("       helicon-eval check qwen3-0.6b <source folder> <file.bpk>");
+    eprintln!("       helicon-eval check <beat-this | beat-this-small> <file.bpk> <clips.json>");
+    eprintln!(
+        "       helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>"
+    );
+    eprintln!("       helicon-eval score <encoder> <folder> [flex | vulkan]");
+    eprintln!("       helicon-eval tokens <tokenizer.json>");
+    eprintln!(
+        "       helicon-eval taste <encoder> <folder> <training set.json> <dev | test> [vectors file]"
+    );
 }
 
 /// The preset called `name`.
