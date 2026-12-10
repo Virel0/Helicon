@@ -128,3 +128,70 @@ fn saved_and_loaded_it_translates_the_same() {
     };
     assert!(other.load(bytes, &device).is_err());
 }
+
+#[test]
+fn a_beam_search_of_one_beam_is_greedy() {
+    let device = Device::flex();
+    let model = tiny().init(&device);
+    let source = [5, 6, 7, 0];
+    let search = Search {
+        beams: 1,
+        longest: 8,
+    };
+    assert_eq!(
+        model.translate_beams(&source, search, &device).unwrap(),
+        model.translate(&source, 7, &device).unwrap()
+    );
+}
+
+#[test]
+fn a_beam_search_never_writes_padding_and_stops_in_time() {
+    let device = Device::flex();
+    let model = tiny().init(&device);
+    for beams in [2, 3, 5] {
+        let search = Search { beams, longest: 6 };
+        let written = model
+            .translate_beams(&[5, 6, 7, 0], search, &device)
+            .unwrap();
+        assert!(written.len() < 6, "{written:?}");
+        assert!(
+            !written.contains(&39) && !written.contains(&0),
+            "{written:?}"
+        );
+    }
+    let none = Search {
+        beams: 0,
+        longest: 6,
+    };
+    assert!(model.translate_beams(&[5, 0], none, &device).is_err());
+    let one = Search {
+        beams: 2,
+        longest: 6,
+    };
+    assert!(model.translate_beams(&[], one, &device).is_err());
+}
+
+#[test]
+fn a_reordered_cache_follows_the_beams_kept() {
+    let device = Device::flex();
+    let model = tiny().init(&device);
+    let encoded = model.encode(ids(&[5, 6, 7, 0], &device)).repeat_dim(0, 2);
+    let pair =
+        |a: i64, b: i64| Tensor::<2, Int>::from_data(TensorData::new(vec![a, b], [2, 1]), &device);
+    let mut cache = model.start_decoding(encoded.clone());
+    model.decode_next(pair(39, 39), &mut cache);
+    model.decode_next(pair(3, 9), &mut cache);
+    // Both beams carry on from the second one's tokens.
+    cache.reorder(Tensor::from_data(
+        TensorData::new(vec![1_i64, 1], [2]),
+        &device,
+    ));
+    let after = values(model.decode_next(pair(4, 4), &mut cache));
+    let mut alone = model.start_decoding(encoded);
+    model.decode_next(pair(39, 39), &mut alone);
+    model.decode_next(pair(9, 9), &mut alone);
+    let expected = values(model.decode_next(pair(4, 4), &mut alone));
+    for (a, b) in after.iter().zip(&expected) {
+        assert!((a - b).abs() < 1e-4, "{a} {b}");
+    }
+}

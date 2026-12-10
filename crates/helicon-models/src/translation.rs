@@ -25,7 +25,10 @@ use burn_store::{BurnpackStore, FloatCastAdapter, ModuleAdapter, ModuleSnapshot}
 
 use crate::{Error, NoParamIds};
 
+pub mod beams;
 pub mod text;
+
+pub use beams::Search;
 
 /// The layer norms' epsilon.
 const NORM_EPSILON: f64 = 1.0e-5;
@@ -190,6 +193,18 @@ struct LayerCache {
     tokens: Option<(Tensor<4>, Tensor<4>)>,
 }
 
+impl DecoderCache {
+    /// Keeps, for each new beam, the tokens' keys and values of the beam at its place in
+    /// `beams` (`[new beams]`), as a beam search carries its best continuations on.
+    pub fn reorder(&mut self, beams: Tensor<1, Int>) {
+        for layer in &mut self.layers {
+            if let Some((k, v)) = layer.tokens.take() {
+                layer.tokens = Some((k.select(0, beams.clone()), v.select(0, beams.clone())));
+            }
+        }
+    }
+}
+
 impl Translator {
     /// The tokens of the translation of `source`, the source text's tokens as
     /// [`text::Text::source_ids`] gives them, by greedy decoding: each step writes the token
@@ -207,13 +222,7 @@ impl Translator {
         longest: usize,
         device: &Device,
     ) -> Result<Vec<u32>, Error> {
-        if source.is_empty() || source.len() > self.positions {
-            return Err(Error::Input(format!(
-                "{} source tokens; from 1 to {} are read",
-                source.len(),
-                self.positions
-            )));
-        }
+        self.check_source(source)?;
         let encoded = self.encode(ids_tensor(source, device));
         let table = self.shared.weight.val().transpose();
         let [width, vocab] = table.dims();
@@ -254,6 +263,18 @@ impl Translator {
             last = next;
         }
         Ok(written)
+    }
+
+    /// Refuses a source the encoder can't read: empty, or longer than its positions.
+    fn check_source(&self, source: &[u32]) -> Result<(), Error> {
+        if source.is_empty() || source.len() > self.positions {
+            return Err(Error::Input(format!(
+                "{} source tokens; from 1 to {} are read",
+                source.len(),
+                self.positions
+            )));
+        }
+        Ok(())
     }
 
     /// The token embeddings of `ids` (`[batch, tokens]`) scaled, with the positions from
