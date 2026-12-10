@@ -136,11 +136,14 @@ fn log_sum_exp(values: &[f32]) -> f32 {
 }
 
 /// What one window's tokens give: its segments, `offset` seconds into the recording, and how
-/// many spectrogram frames to move on, out of the `frames` the window holds.
+/// many spectrogram frames to move on, out of the `frames` the window holds. A timestamp past
+/// the window's audio, as the model can write in the last, shorter window, is taken as its end.
 pub fn cut(tokens: &[u32], timestamps: u32, offset: f32, frames: usize) -> (Vec<Segment>, usize) {
     let is_time = |t: &u32| *t >= timestamps;
+    #[allow(clippy::cast_precision_loss, reason = "at most 3,000 frames")]
+    let audio_end = offset + frames as f32 / 100.0;
     #[allow(clippy::cast_precision_loss, reason = "at most 1,500 steps")]
-    let seconds = |t: u32| offset + (t - timestamps) as f32 * TIMESTAMP_STEP;
+    let seconds = |t: u32| (offset + (t - timestamps) as f32 * TIMESTAMP_STEP).min(audio_end);
     let text = |part: &[u32]| {
         part.iter()
             .copied()
@@ -155,8 +158,7 @@ pub fn cut(tokens: &[u32], timestamps: u32, offset: f32, frames: usize) -> (Vec<
         && tokens.last().is_some_and(is_time)
         && !tokens.iter().rev().nth(1).is_some_and(is_time);
     if meets.is_empty() {
-        #[allow(clippy::cast_precision_loss, reason = "at most 3,000 frames")]
-        let mut end = offset + frames as f32 / 100.0;
+        let mut end = audio_end;
         if let Some(&last) = tokens.iter().rev().find(|t| is_time(t))
             && last != timestamps
         {
