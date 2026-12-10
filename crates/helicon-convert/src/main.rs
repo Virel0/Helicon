@@ -17,7 +17,7 @@
 //! tokenizer files are read as the model will read them, and it's saved at full precision.
 //! For `m2m100-418m` it's `config.json`, `sentencepiece.bpe.model`, `vocab.json` and
 //! `pytorch_model.bin`: the config is checked against the preset, the tokenizer files are read
-//! as the model will read them, and it's saved at full precision.
+//! as the model will read them, and it's saved at 16-bit precision.
 //! For `beat-this` and `beat-this-small` it's the publisher's Lightning checkpoint,
 //! `final0.ckpt` or `small0.ckpt`, saved at full precision.
 //! For `qwen3-0.6b` it's `config.json`, `tokenizer.json` and `model.safetensors`: the config is

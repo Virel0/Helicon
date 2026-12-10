@@ -313,3 +313,38 @@ fn an_opus_mt_file_doesnt_load_as_m2m100() {
     assert!(tiny_many().load(many, &device).is_ok());
     assert!(tiny().load(marian, &device).is_ok());
 }
+
+#[test]
+fn m2m100_is_saved_at_16_bits_and_opus_mt_at_32() {
+    let device = Device::flex();
+    let dir = std::env::temp_dir().join(format!("helicon-precision-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (marian, many) = (dir.join("marian.bpk"), dir.join("many.bpk"));
+    // Wide enough that the weights, not the file's index, make up most of it.
+    let wider = |config: TranslatorConfig| TranslatorConfig {
+        width: 64,
+        feed_forward: 256,
+        vocab_size: 400,
+        ..config
+    };
+    wider(tiny()).init(&device).save(&marian).unwrap();
+    let model = wider(tiny_many()).init(&device);
+    model.save(&many).unwrap();
+    let marian = std::fs::read(&marian).unwrap();
+    let many = std::fs::read(&many).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    // The same layers, near enough: half the bytes for the weights.
+    assert!(
+        many.len() * 10 < marian.len() * 6,
+        "{} {}",
+        many.len(),
+        marian.len()
+    );
+    let loaded = wider(tiny_many()).load(many, &device).unwrap();
+    let source = ids(&[35, 6, 7, 2], &device);
+    let before = values(model.encode(source.clone()));
+    let after = values(loaded.encode(source));
+    for (a, b) in before.iter().zip(&after) {
+        assert!((a - b).abs() < 2e-2, "{a} {b}");
+    }
+}
