@@ -503,17 +503,23 @@ impl Translator {
         finish(&self.decoder, x)
     }
 
-    /// Writes the model as a Burnpack at full precision. Rounding to 16 bits would halve the
-    /// file but not the memory (it's read back at 32 bits), and flips near-ties: a greedy choice
-    /// the publisher's model makes by 0.0005 in log-probability goes the other way.
+    /// Writes the model as a Burnpack: OPUS-MT at full precision, m2m100 at 16 bits. Either is
+    /// read back at 32 bits. For OPUS-MT, rounding to 16 bits flips near-ties (a greedy choice
+    /// the publisher's model makes by 0.0005 in log-probability goes the other way); m2m100's
+    /// translations of the test texts are all the publisher's at 16 bits, and its file halves to
+    /// under 1 GB.
     ///
     /// # Errors
     ///
     /// The file can't be written.
     pub fn save(&self, path: &Path) -> Result<(), Error> {
+        let precision = match self.family {
+            Family::Marian => DType::F32,
+            Family::M2m100 => DType::F16,
+        };
         let mut store = BurnpackStore::from_file(path)
             .auto_extension(false)
-            .with_to_adapter(FloatCastAdapter::to(DType::F32).chain(NoParamIds));
+            .with_to_adapter(FloatCastAdapter::to(precision).chain(NoParamIds));
         self.save_into(&mut store)
             .map_err(|e| Error::Weights(format!("{} can't be written: {e}", path.display())))
     }
