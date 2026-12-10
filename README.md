@@ -95,6 +95,16 @@ cargo run --release -p helicon-convert -- opus-mt /path/to/opus-mt-fr-en /path/t
 cargo run --release -p helicon-eval -- check opus-mt /path/to/opus-mt-fr-en /path/to/out.bpk crates/helicon-eval/fixtures/opus-mt/fr-en.json
 ```
 
+The small language model (Qwen3 0.6B) is converted from the publisher's `config.json`,
+`tokenizer.json` and `model.safetensors`, and kept in bfloat16 as published. It's checked
+against candle's Qwen3 on chat-formatted prompts in several languages: every position's output,
+the last position's scores and the tokens each writes greedily:
+
+```sh
+cargo run --release -p helicon-convert -- qwen3-0.6b /path/to/qwen3-0.6b /path/to/out.bpk
+cargo run --release -p helicon-eval -- check qwen3-0.6b /path/to/qwen3-0.6b /path/to/out.bpk
+```
+
 To score and time an encoder on the test set (`flex` is the CPU; `vulkan` needs the build's
 `vulkan` feature), put `model.bpk` and `tokenizer.json` in a folder:
 

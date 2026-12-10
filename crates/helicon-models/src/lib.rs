@@ -15,6 +15,7 @@
 
 pub mod bpe;
 pub mod image_encoder;
+pub mod language;
 pub mod stems;
 pub mod taste;
 pub mod text_encoder;
@@ -26,6 +27,7 @@ pub mod whisper;
 
 pub use bpe::Bpe;
 pub use image_encoder::ImageEncoder;
+pub use language::{LanguageModel, LanguageModelConfig};
 pub use text_encoder::{Pooling, Positions, TextEncoder, TextEncoderConfig};
 pub use title::title_text;
 pub use tokens::Tokens;

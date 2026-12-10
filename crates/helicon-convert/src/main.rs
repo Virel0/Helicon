@@ -15,6 +15,9 @@
 //! For `opus-mt` it's an OPUS-MT model's `config.json`, `source.spm`, `vocab.json` and
 //! `model.safetensors` or `pytorch_model.bin`: the config is checked against the preset, the
 //! tokenizer files are read as the model will read them, and it's saved at full precision.
+//! For `qwen3-0.6b` it's `config.json`, `tokenizer.json` and `model.safetensors`: the config is
+//! checked against the preset, the tokenizer read as the model will read it, and it's saved in
+//! bfloat16, the precision it's published in.
 //! Every weight is loaded by name, and the converter refuses if
 //! one is missing or one it doesn't know is left over. It prints the SHA-256 and size of the
 //! source and of the result, for `models.toml`. It reads and writes local files only.
@@ -35,7 +38,9 @@ use burn_store::{
 };
 use helicon_models::translation::text::Text;
 use helicon_models::whisper::{self, END, FIRST_LANGUAGE, NON_SPEECH};
-use helicon_models::{ImageEncoder, Positions, TextEncoderConfig, VoiceActivity, WhisperConfig};
+use helicon_models::{
+    Bpe, ImageEncoder, Positions, TextEncoderConfig, VoiceActivity, WhisperConfig,
+};
 use sha2::{Digest, Sha256};
 
 mod config;
@@ -112,7 +117,7 @@ fn main() -> ExitCode {
     let [preset, source, out] = args.as_slice() else {
         eprintln!("usage: helicon-convert <preset> <source folder> <out.bpk>");
         eprintln!(
-            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small, opus-mt"
+            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small, opus-mt, qwen3-0.6b"
         );
         return ExitCode::from(2);
     };
@@ -132,6 +137,7 @@ fn main() -> ExitCode {
         ),
         "mobilenetv4-small" => convert_image_encoder(Path::new(source), Path::new(out)),
         "opus-mt" => convert_translator(Path::new(source), Path::new(out)),
+        "qwen3-0.6b" => convert_language_model(Path::new(source), Path::new(out)),
         _ => convert(preset, Path::new(source), Path::new(out)),
     };
     match result {
@@ -364,6 +370,45 @@ fn convert_translator(source: &Path, out: &Path) -> Result<(), String> {
     for file in ["source.spm", "vocab.json"] {
         println!("{file:<13} sha256 {}", sha256_of(&source.join(file))?);
     }
+    report(applied.applied.len(), &source_digest, out)
+}
+
+/// Converts Qwen3 0.6B. Its output shares the token table (`tie_word_embeddings`), so the
+/// published copy of that table as `lm_head.weight` is left unread, as the publisher's own code
+/// leaves it.
+fn convert_language_model(source: &Path, out: &Path) -> Result<(), String> {
+    let read = |file: &str| {
+        let path = source.join(file);
+        std::fs::read(&path).map_err(|e| format!("{} can't be read: {e}", path.display()))
+    };
+    let preset = config::qwen3_0_6b(&read("config.json")?)?;
+    let tokens = Bpe::from_bytes(&read("tokenizer.json")?).map_err(|e| e.to_string())?;
+    if tokens.vocab_size() > preset.vocab_size {
+        return Err("tokenizer.json has more tokens than config.json".to_owned());
+    }
+    let weights = source.join("model.safetensors");
+    let source_digest = sha256_of(&weights)?;
+    let device = Device::flex();
+    let mut model = preset.init(&device);
+    let mut store = SafetensorsStore::from_file(weights.clone())
+        .with_key_remapping(r"^model\.", "")
+        .with_from_adapter(PyTorchToBurnAdapter.chain(FloatCastAdapter::to(DType::F32)));
+    let applied = model
+        .load_from(&mut store)
+        .map_err(|e| format!("{} can't be read: {e}", weights.display()))?;
+    let unknown = applied.unused.iter().any(|name| name != "lm_head.weight");
+    if !applied.errors.is_empty() || !applied.missing.is_empty() || unknown {
+        return Err(format!("the weights don't fit qwen3-0.6b: {applied}"));
+    }
+    model.save(out).map_err(|e| e.to_string())?;
+    println!(
+        "preset        qwen3-0.6b ({} layers, {} wide, {} tokens)",
+        preset.layers, preset.width, preset.vocab_size
+    );
+    println!(
+        "tokenizer     sha256 {}",
+        sha256_of(&source.join("tokenizer.json"))?
+    );
     report(applied.applied.len(), &source_digest, out)
 }
 
