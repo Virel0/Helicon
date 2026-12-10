@@ -6,6 +6,7 @@
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
 //! helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>
 //! helicon-eval tokens <tokenizer.json>
+//! helicon-eval taste <encoder> <folder> <training set.json> <dev | test> [vectors file]
 //! ```
 //!
 //! `check` encodes the same texts two ways: with Hugging Face's own Rust implementation
@@ -37,6 +38,10 @@
 //! `tokens` checks Helicon's compact tokenizer gives the same ids as the general `tokenizers`
 //! crate reading the same file, on every test-set text and 20,000 seeded random ones.
 //!
+//! `taste` ranks the training set's invented titles for synthetic people with a taste model
+//! and simpler ways, from each person's made-up history; see `taste.rs`. The titles' vectors
+//! are kept in the vectors file when one is given, and read from it on later runs.
+//!
 //! `score` ranks the test set's invented titles for each of its search phrases with one
 //! encoder, and reports how often the right title comes first, in the first five and in the
 //! first ten, with how long loading, encoding every title and encoding one phrase take. The
@@ -60,6 +65,7 @@ mod potion;
 mod reference;
 mod reference_tokens;
 mod score;
+mod taste;
 mod testset;
 mod tokens;
 mod translation;
@@ -105,6 +111,24 @@ fn main() -> ExitCode {
             check::run(preset, source.as_ref(), file.as_ref())
         }
         [command, file] if command == "tokens" => tokens::run(file.as_ref()),
+        [command, encoder, folder, training_set, part, kept @ ..]
+            if command == "taste" && kept.len() <= 1 =>
+        {
+            let part = match part.as_str() {
+                "dev" => Ok(taste::Part::Development),
+                "test" => Ok(taste::Part::Test),
+                other => Err(format!("{other:?} isn't dev or test")),
+            };
+            part.and_then(|part| {
+                taste::run(
+                    encoder,
+                    folder.as_ref(),
+                    training_set.as_ref(),
+                    kept.first().map(AsRef::as_ref),
+                    part,
+                )
+            })
+        }
         [command, encoder, folder] if command == "score" => {
             score::run(encoder, folder.as_ref(), burn::tensor::Device::flex())
         }
@@ -131,6 +155,9 @@ fn main() -> ExitCode {
             );
             eprintln!("       helicon-eval score <encoder> <folder> [flex | vulkan]");
             eprintln!("       helicon-eval tokens <tokenizer.json>");
+            eprintln!(
+                "       helicon-eval taste <encoder> <folder> <training set.json> <dev | test> [vectors file]"
+            );
             return ExitCode::from(2);
         }
     };
