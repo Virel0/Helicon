@@ -24,8 +24,9 @@ const NORMAL: u64 = 1;
 const UNKNOWN: u64 = 2;
 const USER_DEFINED: u64 = 4;
 
-/// SentencePiece's Unigram model, by its number in the model file.
+/// SentencePiece's Unigram and BPE models, by their numbers in the model file.
 const UNIGRAM_MODEL: u64 = 1;
+pub(super) const BPE_MODEL: u64 = 2;
 
 /// One pair's text: its source language's pieces and the shared vocabulary.
 pub struct Text {
@@ -56,6 +57,11 @@ impl Text {
             ));
         }
         let model = SpmModel::read(source_spm)?;
+        if model.kind != UNIGRAM_MODEL {
+            return Err(fail(
+                "the SentencePiece model: not a Unigram model without byte fallback",
+            ));
+        }
         let raw: HashMap<String, u32> =
             serde_json::from_slice(vocab_json).map_err(|e| Error::Tokens(e.to_string()))?;
         let mut pieces = vec![None; raw.len()];
@@ -154,17 +160,19 @@ impl Text {
 }
 
 /// What's read from a SentencePiece model file.
-struct SpmModel {
+pub(super) struct SpmModel {
     /// Each piece, its score and whether text may be cut into it.
-    pieces: Vec<(String, f64, bool)>,
-    unknown: u32,
-    charsmap: Vec<u8>,
+    pub(super) pieces: Vec<(String, f64, bool)>,
+    pub(super) unknown: u32,
+    pub(super) charsmap: Vec<u8>,
+    /// The kind of model: [`UNIGRAM_MODEL`] or [`BPE_MODEL`].
+    pub(super) kind: u64,
 }
 
 impl SpmModel {
     /// Reads a SentencePiece model file (a protocol buffer): its pieces, its trainer's model
     /// kind and its normaliser's character map and switches.
-    fn read(bytes: &[u8]) -> Result<Self, Error> {
+    pub(super) fn read(bytes: &[u8]) -> Result<Self, Error> {
         let fail = |why: &str| Error::Tokens(format!("the SentencePiece model: {why}"));
         let mut pieces = Vec::new();
         let mut unknown = None;
@@ -207,8 +215,8 @@ impl SpmModel {
                 _ => {}
             }
         }
-        if kind != UNIGRAM_MODEL || byte_fallback {
-            return Err(fail("not a Unigram model without byte fallback"));
+        if byte_fallback {
+            return Err(fail("a model with byte fallback"));
         }
         if switches != [true, true, true] {
             return Err(fail(
@@ -219,6 +227,7 @@ impl SpmModel {
             pieces,
             unknown: unknown.ok_or_else(|| fail("no unknown piece"))?,
             charsmap: charsmap.ok_or_else(|| fail("no character map"))?,
+            kind,
         })
     }
 }
