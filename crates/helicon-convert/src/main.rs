@@ -15,6 +15,9 @@
 //! For `opus-mt` it's an OPUS-MT model's `config.json`, `source.spm`, `vocab.json` and
 //! `model.safetensors` or `pytorch_model.bin`: the config is checked against the preset, the
 //! tokenizer files are read as the model will read them, and it's saved at full precision.
+//! For `m2m100-418m` it's `config.json`, `sentencepiece.bpe.model`, `vocab.json` and
+//! `pytorch_model.bin`: the config is checked against the preset, the tokenizer files are read
+//! as the model will read them, and it's saved at full precision.
 //! For `beat-this` and `beat-this-small` it's the publisher's Lightning checkpoint,
 //! `final0.ckpt` or `small0.ckpt`, saved at full precision.
 //! For `qwen3-0.6b` it's `config.json`, `tokenizer.json` and `model.safetensors`: the config is
@@ -40,6 +43,7 @@ use burn_store::{
     FloatCastAdapter, ModuleAdapter, ModuleSnapshot, PyTorchToBurnAdapter, PytorchStore,
     SafetensorsStore,
 };
+use helicon_models::translation::languages::{LANGUAGES, ManyText};
 use helicon_models::translation::text::Text;
 use helicon_models::whisper::{self, END, FIRST_LANGUAGE, NON_SPEECH};
 use helicon_models::{
@@ -122,7 +126,7 @@ fn main() -> ExitCode {
     let [preset, source, out] = args.as_slice() else {
         eprintln!("usage: helicon-convert <preset> <source folder> <out.bpk>");
         eprintln!(
-            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small, opus-mt, qwen3-0.6b, beat-this, beat-this-small, htdemucs"
+            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small, opus-mt, m2m100-418m, qwen3-0.6b, beat-this, beat-this-small, htdemucs"
         );
         return ExitCode::from(2);
     };
@@ -142,6 +146,7 @@ fn main() -> ExitCode {
         ),
         "mobilenetv4-small" => convert_image_encoder(Path::new(source), Path::new(out)),
         "opus-mt" => convert_translator(Path::new(source), Path::new(out)),
+        "m2m100-418m" => convert_many_translator(Path::new(source), Path::new(out)),
         "qwen3-0.6b" => convert_language_model(Path::new(source), Path::new(out)),
         "beat-this" => convert_beat_tracker(
             "beat-this",
@@ -320,7 +325,7 @@ fn convert_image_encoder(source: &Path, out: &Path) -> Result<(), String> {
     report(applied.applied.len(), &source_digest, out)
 }
 
-/// Published OPUS-MT weights Helicon's model doesn't read: the fixed positions (Helicon makes
+/// Published OPUS-MT and m2m100 weights Helicon's model doesn't read: the fixed positions (Helicon makes
 /// them) and the token table's other names, all the one shared table.
 const TRANSLATOR_UNUSED: [&str; 5] = [
     "model.encoder.embed_positions.weight",
@@ -386,6 +391,62 @@ fn convert_translator(source: &Path, out: &Path) -> Result<(), String> {
         preset.encoder_layers, preset.decoder_layers, preset.width, preset.vocab_size
     );
     for file in ["source.spm", "vocab.json"] {
+        println!("{file:<13} sha256 {}", sha256_of(&source.join(file))?);
+    }
+    report(applied.applied.len(), &source_digest, out)
+}
+
+/// Converts m2m100 418M. Its token table is published three times more, for the encoder, the
+/// decoder and the output, all the same; the decoder's is read.
+fn convert_many_translator(source: &Path, out: &Path) -> Result<(), String> {
+    let read = |file: &str| {
+        let path = source.join(file);
+        std::fs::read(&path).map_err(|e| format!("{} can't be read: {e}", path.display()))
+    };
+    let preset = config::m2m100_418m(&read("config.json")?)?;
+    let text = ManyText::from_files(
+        &read("sentencepiece.bpe.model")?,
+        &read("vocab.json")?,
+        preset.positions,
+    )
+    .map_err(|e| e.to_string())?;
+    if text.vocab_size() + LANGUAGES.len() > preset.vocab_size
+        || text.pad() != preset.pad
+        || text.end() != preset.end
+    {
+        return Err("vocab.json doesn't fit config.json's vocabulary, padding or end".to_owned());
+    }
+    let weights = source.join("pytorch_model.bin");
+    let source_digest = sha256_of(&weights)?;
+    let device = Device::flex();
+    let mut model = preset.init(&device);
+    let mut store = PytorchStore::from_file(weights.clone())
+        .with_key_remapping(r"^model\.decoder\.embed_tokens\.", "shared.")
+        .with_key_remapping(r"^model\.(encoder|decoder)\.layers\.", "${1}.layers.")
+        .with_key_remapping(
+            r"^model\.(encoder|decoder)\.layer_norm\.",
+            "${1}.layer_norm.",
+        )
+        .allow_partial(true);
+    let applied = model
+        .load_from(&mut store)
+        .map_err(|e| format!("{} can't be read: {e}", weights.display()))?;
+    let unknown: Vec<&String> = applied
+        .unused
+        .iter()
+        .filter(|name| !TRANSLATOR_UNUSED.contains(&name.as_str()))
+        .collect();
+    if !applied.errors.is_empty() || !applied.missing.is_empty() || !unknown.is_empty() {
+        return Err(format!(
+            "the weights don't fit m2m100-418m: {applied}\nleft over: {unknown:?}"
+        ));
+    }
+    model.save(out).map_err(|e| e.to_string())?;
+    println!(
+        "preset        m2m100-418m ({} + {} layers, {} wide, {} tokens)",
+        preset.encoder_layers, preset.decoder_layers, preset.width, preset.vocab_size
+    );
+    for file in ["sentencepiece.bpe.model", "vocab.json"] {
         println!("{file:<13} sha256 {}", sha256_of(&source.join(file))?);
     }
     report(applied.applied.len(), &source_digest, out)

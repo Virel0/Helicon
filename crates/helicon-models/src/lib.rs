@@ -35,7 +35,7 @@ pub use stems::StemSeparator;
 pub use text_encoder::{Pooling, Positions, TextEncoder, TextEncoderConfig};
 pub use title::title_text;
 pub use tokens::Tokens;
-pub use translation::{Translator, TranslatorConfig};
+pub use translation::{Family, Translator, TranslatorConfig};
 pub use voice_activity::VoiceActivity;
 pub use whisper::{Whisper, WhisperConfig};
 
