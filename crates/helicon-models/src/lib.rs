@@ -37,6 +37,7 @@ pub use description_encoder::DescriptionEncoder;
 pub use image_encoder::ImageEncoder;
 pub use language::{LanguageModel, LanguageModelConfig};
 pub use sound_encoder::SoundEncoder;
+pub use stems::StemSeparator;
 pub use text_encoder::{Pooling, Positions, TextEncoder, TextEncoderConfig};
 pub use title::title_text;
 pub use tokens::Tokens;

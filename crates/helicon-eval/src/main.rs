@@ -6,6 +6,7 @@
 //! helicon-eval check qwen3-0.6b <source folder> <file.bpk>
 //! helicon-eval check <beat-this | beat-this-small> <file.bpk> <clips.json>
 //! helicon-eval check m2m100-tokens <source folder> <tokens.json> <translations.json>
+//! helicon-eval check htdemucs <file.bpk> <clips.json>
 //! helicon-eval check clap-music-speech <file.bpk> <clips.json>
 //! helicon-eval check clap-music-speech-text <file.bpk> <tokenizer.json> <texts.json>
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
@@ -47,6 +48,10 @@
 //! `check m2m100-tokens` checks Helicon's tokenizer for m2m100, read from the publisher's
 //! folder, against fixtures made with the reference in `transformers` (`fixtures/m2m100`): the
 //! ids of every text and the text of every translation's tokens.
+//!
+//! `check htdemucs` makes the songs the fixtures describe and checks Helicon's stems, from
+//! single segments and from whole songs, against fixtures made with the publisher's Python code
+//! (`fixtures/htdemucs`).
 //!
 //! `check clap-music-speech` makes the drum clips its fixtures describe, at 48 kHz, and checks
 //! Helicon's spectrogram, the sound encoder's pooled numbers and the embedding against fixtures
@@ -92,6 +97,7 @@ mod reference;
 mod reference_tokens;
 mod score;
 mod sound;
+mod stems;
 mod taste;
 mod testset;
 mod tokens;
@@ -135,6 +141,9 @@ fn main() -> ExitCode {
             if command == "check" && preset == "m2m100-tokens" =>
         {
             many::tokens(source.as_ref(), tokens.as_ref(), translations.as_ref())
+        }
+        [command, preset, file, fixtures] if command == "check" && preset == "htdemucs" => {
+            stems::run(file.as_ref(), fixtures.as_ref())
         }
         [command, preset, file, fixtures]
             if command == "check" && preset == "clap-music-speech" =>
@@ -218,6 +227,7 @@ fn usage() {
     eprintln!(
         "       helicon-eval check m2m100-tokens <source folder> <tokens.json> <translations.json>"
     );
+    eprintln!("       helicon-eval check htdemucs <file.bpk> <clips.json>");
     eprintln!("       helicon-eval check clap-music-speech <file.bpk> <clips.json>");
     eprintln!(
         "       helicon-eval check clap-music-speech-text <file.bpk> <tokenizer.json> <texts.json>"
