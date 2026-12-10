@@ -1,5 +1,9 @@
 use super::*;
 
+fn device() -> Device {
+    Device::flex()
+}
+
 fn tone(hz: f64, length: usize) -> Vec<f32> {
     #[allow(
         clippy::cast_precision_loss,
@@ -75,4 +79,70 @@ fn sound_too_short_to_reflect_is_refused() {
     let transforms = spectrum::Transforms::new();
     assert!(transforms.spectrogram(&[0.0; 1000]).is_err());
     assert!(transforms.spectrogram(&[0.0; 3000]).is_ok());
+}
+
+#[test]
+fn positions_are_the_publishers_sines_and_cosines() {
+    let device = device();
+    let one: Vec<f32> = positions_1d(3, 8, &device)
+        .into_data()
+        .try_to_vec::<f32>()
+        .unwrap();
+    // Position 0: cosines 1, sines 0. Position 1: periods 10,000^(i/3).
+    assert_eq!(&one[..8], &[1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0]);
+    let period = 10_000.0_f32.powf(1.0 / 3.0);
+    assert!((one[8 + 1] - (1.0 / period).cos()).abs() < 1e-6);
+    assert!((one[8 + 4] - 1.0_f32.sin()).abs() < 1e-6);
+    let two: Vec<f32> = positions_2d(8, 2, 3, &device)
+        .into_data()
+        .try_to_vec::<f32>()
+        .unwrap();
+    // Token (frame 1, frequency 0) is the third: its frame half is sin(1), cos(1), ...; its
+    // frequency half sin(0), cos(0), ...
+    let token = &two[2 * 8..3 * 8];
+    assert!((token[0] - 1.0_f32.sin()).abs() < 1e-6 && (token[1] - 1.0_f32.cos()).abs() < 1e-6);
+    assert_eq!(&token[4..6], &[0.0, 1.0]);
+}
+
+#[test]
+fn deviation_is_a_samples() {
+    let (mean, deviation) = mean_and_deviation(&[1.0, 2.0, 3.0, 4.0]);
+    assert!((mean - 2.5).abs() < 1e-12);
+    assert!((deviation - (5.0_f64 / 3.0).sqrt()).abs() < 1e-12);
+}
+
+#[test]
+fn a_model_round_trips_and_refuses_the_wrong_input() {
+    let device = device();
+    let model = init(&device);
+    let transforms = spectrum::Transforms::new();
+    assert!(
+        model
+            .segment(&[vec![0.0; 5000]], &transforms, &device)
+            .is_err()
+    );
+    assert!(
+        model
+            .segment(&[vec![0.0; 5000], vec![0.0; 4000]], &transforms, &device)
+            .is_err()
+    );
+    assert!(
+        model
+            .segment(
+                &[vec![0.0; SEGMENT + 1], vec![0.0; SEGMENT + 1]],
+                &transforms,
+                &device
+            )
+            .is_err()
+    );
+    let path = std::env::temp_dir().join(format!("helicon-stems-{}.bpk", std::process::id()));
+    model.save(&path).unwrap();
+    let bytes = std::fs::read(&path).unwrap();
+    let loaded = load(bytes.clone(), &device).unwrap();
+    std::fs::remove_file(&path).unwrap();
+    loaded.save(&path).unwrap();
+    let again = std::fs::read(&path).unwrap();
+    std::fs::remove_file(&path).unwrap();
+    // Saved at 16 bits, the weights read back are the same 16-bit numbers.
+    assert!(bytes == again);
 }
