@@ -143,6 +143,36 @@ fn a_window_with_no_pair_is_one_segment_to_its_last_timestamp() {
 }
 
 #[test]
+fn timestamps_past_the_audio_end_with_it() {
+    // The last window, 15 seconds at 60 s: [2.00] a [10.00][10.00] b [20.00]
+    let tokens = [T0 + 100, 10, T0 + 500, T0 + 500, 11, T0 + 1_000];
+    let (segments, _) = cut(&tokens, T0, 60.0, 1_500);
+    assert_eq!(
+        segments,
+        vec![
+            Segment {
+                start: 62.0,
+                end: 70.0,
+                tokens: vec![10]
+            },
+            Segment {
+                start: 70.0,
+                end: 75.0,
+                tokens: vec![11]
+            },
+        ]
+    );
+    // A whole pair past it: [0.00] a [16.00][16.00] b [18.00][18.00]
+    let tokens = [T0, 10, T0 + 800, T0 + 800, 12, T0 + 900, T0 + 900];
+    let (segments, _) = cut(&tokens, T0, 60.0, 1_500);
+    let times: Vec<(f32, f32)> = segments.iter().map(|s| (s.start, s.end)).collect();
+    assert_eq!(times, [(60.0, 75.0), (75.0, 75.0)]);
+    // A window with no pair.
+    let (segments, _) = cut(&[T0, 13, T0 + 1_000], T0, 60.0, 1_500);
+    assert_eq!((segments[0].start, segments[0].end), (60.0, 75.0));
+}
+
+#[test]
 fn a_long_recording_is_read_window_by_window() {
     let device = Device::flex();
     let model = crate::WhisperConfig {
