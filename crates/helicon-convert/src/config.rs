@@ -1,7 +1,7 @@
 //! The publisher's `config.json`, checked against a preset, so weights are never converted
 //! into a model of another shape.
 
-use helicon_models::{Positions, TextEncoderConfig, WhisperConfig};
+use helicon_models::{Positions, TextEncoderConfig, TranslatorConfig, WhisperConfig};
 use serde_json::Value;
 
 /// Whether the published `config.json` describes the model `preset` is.
@@ -69,6 +69,52 @@ pub fn whisper_matches(preset: &WhisperConfig, config_json: &[u8]) -> Result<(),
     }
     if differ.is_empty() {
         Ok(())
+    } else {
+        Err(format!("config.json: {}", differ.join("; ")))
+    }
+}
+
+/// The OPUS-MT model the published `config.json` describes, its vocabulary's size read from
+/// it, when it's one Helicon's [`TranslatorConfig::opus_mt`] can load.
+///
+/// # Errors
+///
+/// Every field that differs, or the file not being a config.
+pub fn opus_mt(config_json: &[u8]) -> Result<TranslatorConfig, String> {
+    let config: Value =
+        serde_json::from_slice(config_json).map_err(|e| format!("config.json: {e}"))?;
+    let vocab_size = config
+        .get("vocab_size")
+        .and_then(Value::as_u64)
+        .and_then(|n| usize::try_from(n).ok())
+        .ok_or("config.json: no vocab_size")?;
+    let preset = TranslatorConfig::opus_mt(vocab_size);
+    let wanted: [(&str, Value); 21] = [
+        ("model_type", "marian".into()),
+        ("d_model", preset.width.into()),
+        ("encoder_attention_heads", preset.heads.into()),
+        ("decoder_attention_heads", preset.heads.into()),
+        ("encoder_layers", preset.encoder_layers.into()),
+        ("decoder_layers", preset.decoder_layers.into()),
+        ("encoder_ffn_dim", preset.feed_forward.into()),
+        ("decoder_ffn_dim", preset.feed_forward.into()),
+        ("decoder_vocab_size", preset.vocab_size.into()),
+        ("max_position_embeddings", preset.positions.into()),
+        ("pad_token_id", preset.pad.into()),
+        ("decoder_start_token_id", preset.pad.into()),
+        ("eos_token_id", preset.end.into()),
+        ("activation_function", "swish".into()),
+        ("scale_embedding", true.into()),
+        ("normalize_before", false.into()),
+        ("normalize_embedding", false.into()),
+        ("static_position_embeddings", true.into()),
+        ("share_encoder_decoder_embeddings", true.into()),
+        ("add_final_layer_norm", false.into()),
+        ("add_bias_logits", false.into()),
+    ];
+    let differ = differing(&config, &wanted);
+    if differ.is_empty() {
+        Ok(preset)
     } else {
         Err(format!("config.json: {}", differ.join("; ")))
     }
@@ -225,6 +271,27 @@ mod tests {
         let fewer = r#"{"suppress_tokens": [1]}"#;
         assert!(non_speech_match(fewer.as_bytes(), &[1, 2], 50_257).is_err());
         assert!(non_speech_match(b"{}", &[1], 50_257).is_err());
+    }
+
+    #[test]
+    fn an_opus_mt_config_gives_its_vocabulary_and_others_are_refused() {
+        let good = r#"{"model_type": "marian", "d_model": 512, "encoder_attention_heads": 8,
+            "decoder_attention_heads": 8, "encoder_layers": 6, "decoder_layers": 6,
+            "encoder_ffn_dim": 2048, "decoder_ffn_dim": 2048, "vocab_size": 100,
+            "decoder_vocab_size": 100, "max_position_embeddings": 512, "pad_token_id": 99,
+            "decoder_start_token_id": 99, "eos_token_id": 0, "activation_function": "swish",
+            "scale_embedding": true, "normalize_before": false, "normalize_embedding": false,
+            "static_position_embeddings": true, "share_encoder_decoder_embeddings": true,
+            "add_final_layer_norm": false, "add_bias_logits": false}"#;
+        assert_eq!(opus_mt(good.as_bytes()), Ok(TranslatorConfig::opus_mt(100)));
+        let big = good.replace("\"d_model\": 512", "\"d_model\": 1024");
+        let why = opus_mt(big.as_bytes()).unwrap_err();
+        assert!(why.contains("d_model is 1024, not 512"), "{why}");
+        let pre_norm = good.replace("\"normalize_before\": false", "\"normalize_before\": true");
+        assert!(opus_mt(pre_norm.as_bytes()).is_err());
+        let other_pad = good.replace("\"pad_token_id\": 99", "\"pad_token_id\": 98");
+        assert!(opus_mt(other_pad.as_bytes()).is_err());
+        assert!(opus_mt(b"{}").is_err());
     }
 
     #[test]

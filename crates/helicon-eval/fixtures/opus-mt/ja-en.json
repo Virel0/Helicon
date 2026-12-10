@@ -1,0 +1,30 @@
+{
+ "model": "Helsinki-NLP/opus-mt-ja-en",
+ "revision": "0770961a39ba6bd66305b149c3f4110bcafca2e6",
+ "beams": 6,
+ "made_with": {
+  "python": "3.12.15",
+  "torch": "2.15.0+cpu",
+  "transformers": "5.24.1",
+  "sentencepiece": "0.2.1",
+  "safetensors": "0.8.0"
+ },
+ "cases": [
+{"text": "こんにちは、元気ですか？", "source_ids": [5966, 15168, 8612, 74, 92, 15, 0], "greedy_ids": [60715, 2133, 2, 240, 58, 27, 15, 0], "greedy_text": "Hello. How are you?", "beam_ids": [60715, 2133, 2, 240, 58, 27, 15, 0], "beam_text": "Hello. How are you?"},
+{"text": "彼がどこへ行ったのか分からない。", "source_ids": [190, 34, 1171, 629, 520, 104, 319, 3437, 72, 5832, 0], "greedy_ids": [60715, 23, 203, 12, 52, 140, 325, 71, 723, 2, 0], "greedy_text": "I don't know where he went.", "beam_ids": [60715, 23, 203, 12, 52, 140, 325, 71, 723, 2, 0], "beam_text": "I don't know where he went."},
+{"text": "明日の朝八時に駅の前で会いましょう。", "source_ids": [3385, 13, 5602, 19752, 371, 29, 10676, 13, 910, 53, 3423, 193, 347, 5832, 0], "greedy_ids": [60715, 23, 12, 214, 1392, 27, 25, 1899, 11, 5, 3796, 102, 2502, 2473, 1267, 2, 0], "greedy_text": "I'll meet you in front of the station at eight tomorrow morning.", "beam_ids": [60715, 23, 12, 214, 1392, 27, 25, 1899, 11, 5, 3796, 102, 2502, 2473, 1267, 2, 0], "beam_text": "I'll meet you in front of the station at eight tomorrow morning."},
+{"text": "もっと早く言ってくれればよかったのに！", "source_ids": [1109, 4552, 912, 352, 714, 116, 599, 13, 29, 40, 0], "greedy_ids": [60715, 87, 253, 56, 559, 79, 2825, 40, 0], "greedy_text": "You should have told me earlier!", "beam_ids": [60715, 87, 253, 56, 559, 79, 2825, 40, 0], "beam_text": "You should have told me earlier!"},
+{"text": "「待って！」と彼女はドアに向かって走りながら言った。", "source_ids": [24, 18155, 2137, 81, 40, 20056, 42, 894, 18, 4945, 29, 3642, 83, 16939, 3037, 817, 88, 5832, 0], "greedy_ids": [60715, 14, 33445, 4400, 239, 221, 68, 239, 3629, 1286, 5, 1361, 2, 0], "greedy_text": "\"Wait!\" she said as she ran toward the door.", "beam_ids": [60715, 14, 33445, 4400, 239, 221, 68, 239, 3629, 1286, 5, 1361, 2, 0], "beam_text": "\"Wait!\" she said as she ran toward the door."},
+{"text": "一日中雨が降っていたので、私たちは家にいた。", "source_ids": [4716, 311, 4239, 34, 9999, 83, 277, 13, 53, 15168, 1743, 18, 676, 29, 277, 5832, 0], "greedy_ids": [60715, 106, 28597, 97, 302, 455, 3, 139, 59, 6392, 447, 2, 0], "greedy_text": "It rained all day long, so we stayed home.", "beam_ids": [60715, 128, 6392, 447, 283, 36, 28597, 97, 302, 2, 0], "beam_text": "We stayed home because it rained all day."},
+{"text": "それはどういう意味ですか？", "source_ids": [100, 18, 665, 1794, 1436, 74, 92, 15, 0], "greedy_ids": [60715, 123, 257, 30, 519, 15, 0], "greedy_text": "What does that mean?", "beam_ids": [60715, 123, 257, 30, 519, 15, 0], "beam_text": "What does that mean?"},
+{"text": "田中さんは四十二歳で、子供が三人います。", "source_ids": [21800, 311, 647, 18, 10257, 39033, 2320, 53, 15168, 1781, 34, 5650, 220, 125, 95, 5832, 0], "greedy_ids": [60715, 893, 48624, 32, 9520, 146, 17334, 287, 555, 19, 143, 516, 421, 2, 0], "greedy_text": "Mr Tanaka is forty-two years old and has three children.", "beam_ids": [60715, 893, 48624, 32, 9520, 146, 17334, 287, 555, 19, 143, 516, 421, 2, 0], "beam_text": "Mr Tanaka is forty-two years old and has three children."},
+{"text": "これは１２５０円です。", "source_ids": [174, 18, 4261, 3771, 7052, 74, 5832, 0], "greedy_ids": [60715, 200, 32, 435, 3771, 14028, 2, 0], "greedy_text": "This is 1250 yen.", "beam_ids": [60715, 200, 32, 435, 3771, 14028, 2, 0], "beam_text": "This is 1250 yen."},
+{"text": "いいえ。", "source_ids": [1951, 5832, 0], "greedy_ids": [60715, 227, 2, 0], "greedy_text": "No.", "beam_ids": [60715, 227, 2, 0], "beam_text": "No."},
+{"text": "  余分な   空白  ", "source_ids": [14029, 93, 37292, 0], "greedy_ids": [60715, 34074, 14576, 0], "greedy_text": "Extra Space", "beam_ids": [60715, 34074, 14576, 0], "beam_text": "Extra Space"},
+{"text": "去年の夏、私たちは自転車でアルプスを越え、ほとんど毎晩テントで寝ながらジュネーブからニースまで旅をしたが、日の出の峠の静けさは決して忘れないだろう。", "source_ids": [13086, 494, 13, 6850, 15168, 1743, 18, 2969, 3668, 1123, 53, 7246, 17505, 11282, 15168, 4881, 41155, 33027, 53, 4683, 3037, 7301, 10929, 2258, 135, 4337, 563, 417, 6468, 22, 2405, 15168, 37067, 13, 47961, 13, 5638, 2314, 194, 18, 4163, 2652, 72, 61, 346, 5832, 0], "greedy_ids": [60715, 4302, 4462, 59, 8305, 96, 11961, 2394, 5, 36136, 19, 85, 26831, 8, 5284, 3, 6440, 25, 25067, 1384, 492, 705, 2, 128, 78, 384, 2512, 5, 5261, 11, 5, 25023, 2668, 2, 0], "greedy_text": "Last summer we traveled by bicycle across the Alps and from Geneva to Nice, sleeping in tents almost every night. We will never forget the calm of the sunrise pass.", "beam_ids": [60715, 4302, 4462, 59, 8305, 96, 11961, 2394, 5, 36136, 19, 85, 26831, 8, 5284, 3, 6440, 25, 25067, 1384, 492, 705, 2, 128, 78, 384, 2512, 5, 5261, 11, 5, 25023, 2668, 2, 0], "beam_text": "Last summer we traveled by bicycle across the Alps and from Geneva to Nice, sleeping in tents almost every night. We will never forget the calm of the sunrise pass."},
+{"text": "図書館はどこですか？📚", "source_ids": [11893, 5276, 18, 1171, 74, 92, 15, 1, 0], "greedy_ids": [60715, 23, 12, 111, 254, 8, 840, 27, 8, 89, 351, 2, 0], "greedy_text": "I'm going to ask you to do something.", "beam_ids": [60715, 738, 12, 17, 5, 8000, 15, 0], "beam_text": "Where's the library?"},
+{"text": "君が好きだ。", "source_ids": [335, 34, 1390, 61, 5832, 0], "greedy_ids": [60715, 23, 160, 27, 2, 0], "greedy_text": "I like you.", "beam_ids": [60715, 23, 160, 27, 2, 0], "beam_text": "I like you."},
+{"text": "𠮷野家で牛丼を食べた。", "source_ids": [24, 60714, 2956, 676, 53, 7962, 58347, 22, 2508, 88, 5832, 0], "greedy_ids": [60715, 23, 8268, 20, 11989, 15200, 102, 5, 641, 11316, 449, 2, 0], "greedy_text": "I ate a cowfish at the Sino family.", "beam_ids": [60715, 23, 8268, 20, 11989, 15200, 102, 5, 15960, 2655, 449, 2, 0], "beam_text": "I ate a cowfish at the Kuno family."},
+{"text": "助けて！", "source_ids": [570, 81, 40, 0], "greedy_ids": [60715, 3099, 40, 0], "greedy_text": "Help!", "beam_ids": [60715, 3099, 40, 0], "beam_text": "Help!"}
+ ]
+}
