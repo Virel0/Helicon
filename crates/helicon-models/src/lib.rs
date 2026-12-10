@@ -12,6 +12,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod bpe;
 pub mod image_encoder;
 pub mod taste;
 pub mod text_encoder;
@@ -21,6 +22,7 @@ pub mod translation;
 pub mod voice_activity;
 pub mod whisper;
 
+pub use bpe::Bpe;
 pub use image_encoder::ImageEncoder;
 pub use text_encoder::{Pooling, Positions, TextEncoder, TextEncoderConfig};
 pub use title::title_text;

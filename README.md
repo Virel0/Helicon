@@ -27,7 +27,7 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `models.toml` | Every published model: its file, size, tier, checksum, licence and source |
 | `crates/helicon-manifest` | Reads `models.toml` and checks it against the rules |
 | `crates/helicon-checks` | Checks on this repository: decision records and the manifest |
-| `crates/helicon-models` | The models, in Burn, and a compact SentencePiece tokenizer: given bytes, text, audio or pictures, they give numbers back |
+| `crates/helicon-models` | The models, in Burn, with a compact SentencePiece tokenizer and a byte-level BPE one: given bytes, text, audio or pictures, they give numbers back |
 | `crates/helicon-convert` | Turns a publisher's weights into the file Helicon publishes |
 | `crates/helicon-eval` | Checks a converted model and the tokenizer against the publishers' reference implementations, scores and times encoders on the test set in its `data` folder, and measures the taste ranking on synthetic people |
 | `crates/helicon-teach` | Asks an open teacher model for invented training data, through files, and screens its answers against the test set |
