@@ -9,9 +9,11 @@
 //! - [`voice_activity`]: how likely each 32 ms of a recording is to be speech.
 //! - [`whisper`]: which language a recording is spoken in.
 //! - [`translation`]: a line of text in one language into another.
+//! - [`beats`]: where the beats and the bars' first beats fall in music.
 
 #![forbid(unsafe_code)]
 
+pub mod beats;
 pub mod image_encoder;
 pub mod taste;
 pub mod text_encoder;
@@ -21,6 +23,7 @@ pub mod translation;
 pub mod voice_activity;
 pub mod whisper;
 
+pub use beats::{BeatTracker, BeatTrackerConfig, Beats};
 pub use image_encoder::ImageEncoder;
 pub use text_encoder::{Pooling, Positions, TextEncoder, TextEncoderConfig};
 pub use title::title_text;

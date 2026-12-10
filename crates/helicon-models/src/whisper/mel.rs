@@ -108,7 +108,7 @@ pub fn filters(bands: usize) -> Vec<f32> {
 }
 
 /// Hertz on Slaney's mel scale: linear below 1 kHz, logarithmic above.
-fn to_mel(hz: f64) -> f64 {
+pub(crate) fn to_mel(hz: f64) -> f64 {
     if hz < 1000.0 {
         hz * 3.0 / 200.0
     } else {
@@ -117,7 +117,7 @@ fn to_mel(hz: f64) -> f64 {
 }
 
 /// The inverse of [`to_mel`].
-fn to_hz(mel: f64) -> f64 {
+pub(crate) fn to_hz(mel: f64) -> f64 {
     if mel < 15.0 {
         mel * 200.0 / 3.0
     } else {
