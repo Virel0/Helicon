@@ -155,6 +155,15 @@ cargo run --release -p helicon-convert -- clap-music-speech /path/to/larger_clap
 cargo run --release -p helicon-eval -- check clap-music-speech /path/to/out.bpk crates/helicon-eval/fixtures/clap-music-speech/clips.json
 ```
 
+Its text half, for descriptions, is converted from the same folder (which also holds
+`tokenizer.json`) and checked against the descriptions in the same fixtures: the ids, RoBERTa's
+pooled vector and the embedding of each:
+
+```sh
+cargo run --release -p helicon-convert -- clap-music-speech-text /path/to/larger_clap_music_and_speech /path/to/out.bpk
+cargo run --release -p helicon-eval -- check clap-music-speech-text /path/to/out.bpk /path/to/larger_clap_music_and_speech/tokenizer.json crates/helicon-eval/fixtures/clap-music-speech/texts.json
+```
+
 To score and time an encoder on the test set (`flex` is the CPU; `vulkan` needs the build's
 `vulkan` feature), put `model.bpk` and `tokenizer.json` in a folder:
 

@@ -12,11 +12,13 @@
 //! - [`beats`]: where the beats and the bars' first beats fall in music.
 //! - [`stems`]: music split into drums, bass, vocals and the rest.
 //! - [`sound_encoder`]: sound into a vector that says what it sounds like.
+//! - [`description_encoder`]: a description of a sound into the same kind of vector.
 
 #![forbid(unsafe_code)]
 
 pub mod beats;
 pub mod bpe;
+pub mod description_encoder;
 pub mod image_encoder;
 pub mod language;
 pub mod sound_encoder;
@@ -31,6 +33,7 @@ pub mod whisper;
 
 pub use beats::{BeatTracker, BeatTrackerConfig, Beats};
 pub use bpe::Bpe;
+pub use description_encoder::DescriptionEncoder;
 pub use image_encoder::ImageEncoder;
 pub use language::{LanguageModel, LanguageModelConfig};
 pub use sound_encoder::SoundEncoder;
