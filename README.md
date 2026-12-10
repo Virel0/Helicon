@@ -125,6 +125,16 @@ cargo run --release -p helicon-convert -- beat-this /path/to/beat-this /path/to/
 cargo run --release -p helicon-eval -- check beat-this /path/to/out.bpk crates/helicon-eval/fixtures/beat-this/clips.json
 ```
 
+Stem separation (HT-Demucs) is converted from the publisher's checkpoint
+(`955717e8-8726e21a.th`, in the source folder). It's checked against fixtures made once with the
+publisher's Python code (`crates/helicon-eval/fixtures/htdemucs/make.py`): songs made from a
+formula both sides follow, through the model once and through the whole separation:
+
+```sh
+cargo run --release -p helicon-convert -- htdemucs /path/to/htdemucs /path/to/out.bpk
+cargo run --release -p helicon-eval -- check htdemucs /path/to/out.bpk crates/helicon-eval/fixtures/htdemucs/clips.json
+```
+
 The sound encoder (the audio half of LAION CLAP's `larger_clap_music_and_speech`) is
 converted from `pytorch_model.bin` as `transformers` publishes it. It's checked against
 fixtures made once with the reference in `transformers`
