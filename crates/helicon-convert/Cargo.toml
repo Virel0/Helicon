@@ -10,7 +10,7 @@ publish.workspace = true
 
 [dependencies]
 burn = { workspace = true, features = ["flex", "rayon", "simd"] }
-burn-store = { workspace = true, features = ["safetensors"] }
+burn-store = { workspace = true, features = ["safetensors", "pytorch"] }
 helicon-models = { path = "../helicon-models" }
 serde_json.workspace = true
 sha2.workspace = true

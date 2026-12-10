@@ -12,6 +12,9 @@
 //! every language's token and the non-speech tokens against Helicon's lists, and it's saved at
 //! 16-bit precision. For `mobilenetv4-small` it's
 //! timm's `model.safetensors`, saved with 16-bit convolutions and full-precision batch norms.
+//! For `opus-mt` it's an OPUS-MT model's `config.json`, `source.spm`, `vocab.json` and
+//! `model.safetensors` or `pytorch_model.bin`: the config is checked against the preset, the
+//! tokenizer files are read as the model will read them, and it's saved at 16-bit precision.
 //! Every weight is loaded by name, and the converter refuses if
 //! one is missing or one it doesn't know is left over. It prints the SHA-256 and size of the
 //! source and of the result, for `models.toml`. It reads and writes local files only.
@@ -27,8 +30,10 @@ use std::process::ExitCode;
 
 use burn::tensor::{DType, Device};
 use burn_store::{
-    FloatCastAdapter, ModuleAdapter, ModuleSnapshot, PyTorchToBurnAdapter, SafetensorsStore,
+    FloatCastAdapter, ModuleAdapter, ModuleSnapshot, PyTorchToBurnAdapter, PytorchStore,
+    SafetensorsStore,
 };
+use helicon_models::translation::text::Text;
 use helicon_models::whisper::{self, END, FIRST_LANGUAGE, NON_SPEECH};
 use helicon_models::{ImageEncoder, Positions, TextEncoderConfig, VoiceActivity, WhisperConfig};
 use sha2::{Digest, Sha256};
@@ -107,7 +112,7 @@ fn main() -> ExitCode {
     let [preset, source, out] = args.as_slice() else {
         eprintln!("usage: helicon-convert <preset> <source folder> <out.bpk>");
         eprintln!(
-            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small"
+            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small, opus-mt"
         );
         return ExitCode::from(2);
     };
@@ -126,6 +131,7 @@ fn main() -> ExitCode {
             Path::new(out),
         ),
         "mobilenetv4-small" => convert_image_encoder(Path::new(source), Path::new(out)),
+        "opus-mt" => convert_translator(Path::new(source), Path::new(out)),
         _ => convert(preset, Path::new(source), Path::new(out)),
     };
     match result {
@@ -287,6 +293,77 @@ fn convert_image_encoder(source: &Path, out: &Path) -> Result<(), String> {
     }
     model.save(out).map_err(|e| e.to_string())?;
     println!("preset        mobilenetv4-small (MobileNetV4 conv small, ImageNet-1k)");
+    report(applied.applied.len(), &source_digest, out)
+}
+
+/// Published OPUS-MT weights Helicon's model doesn't read: the fixed positions (Helicon makes
+/// them) and the token table's other names, all the one shared table.
+const TRANSLATOR_UNUSED: [&str; 5] = [
+    "model.encoder.embed_positions.weight",
+    "model.decoder.embed_positions.weight",
+    "model.shared.weight",
+    "model.encoder.embed_tokens.weight",
+    "lm_head.weight",
+];
+
+/// Converts an OPUS-MT translation model.
+fn convert_translator(source: &Path, out: &Path) -> Result<(), String> {
+    let read = |file: &str| {
+        let path = source.join(file);
+        std::fs::read(&path).map_err(|e| format!("{} can't be read: {e}", path.display()))
+    };
+    let preset = config::opus_mt(&read("config.json")?)?;
+    let text = Text::from_files(&read("source.spm")?, &read("vocab.json")?, preset.positions)
+        .map_err(|e| e.to_string())?;
+    if text.vocab_size() != preset.vocab_size
+        || text.pad() != preset.pad
+        || text.end() != preset.end
+    {
+        return Err("vocab.json doesn't fit config.json's vocabulary, padding or end".to_owned());
+    }
+    let safetensors = source.join("model.safetensors");
+    let weights = if safetensors.exists() {
+        safetensors
+    } else {
+        source.join("pytorch_model.bin")
+    };
+    let source_digest = sha256_of(&weights)?;
+    let device = Device::flex();
+    let mut model = preset.init(&device);
+    let applied = if weights.extension().is_some_and(|e| e == "safetensors") {
+        let mut store = SafetensorsStore::from_file(weights.clone())
+            .with_key_remapping(r"^model\.decoder\.embed_tokens\.", "shared.")
+            .with_key_remapping(r"^model\.(encoder|decoder)\.layers\.", "${1}.layers.")
+            .allow_partial(true)
+            .with_from_adapter(PyTorchToBurnAdapter.chain(FloatCastAdapter::to(DType::F32)));
+        model.load_from(&mut store).map_err(|e| e.to_string())
+    } else {
+        // PyTorch's files are always read through `PyTorchToBurnAdapter`; OPUS-MT's are 32-bit.
+        let mut store = PytorchStore::from_file(weights.clone())
+            .with_key_remapping(r"^model\.decoder\.embed_tokens\.", "shared.")
+            .with_key_remapping(r"^model\.(encoder|decoder)\.layers\.", "${1}.layers.")
+            .allow_partial(true);
+        model.load_from(&mut store).map_err(|e| e.to_string())
+    }
+    .map_err(|e| format!("{} can't be read: {e}", weights.display()))?;
+    let unknown: Vec<&String> = applied
+        .unused
+        .iter()
+        .filter(|name| !TRANSLATOR_UNUSED.contains(&name.as_str()))
+        .collect();
+    if !applied.errors.is_empty() || !applied.missing.is_empty() || !unknown.is_empty() {
+        return Err(format!(
+            "the weights don't fit opus-mt: {applied}\nleft over: {unknown:?}"
+        ));
+    }
+    model.save(out).map_err(|e| e.to_string())?;
+    println!(
+        "preset        opus-mt ({} + {} layers, {} wide, {} tokens)",
+        preset.encoder_layers, preset.decoder_layers, preset.width, preset.vocab_size
+    );
+    for file in ["source.spm", "vocab.json"] {
+        println!("{file:<13} sha256 {}", sha256_of(&source.join(file))?);
+    }
     report(applied.applied.len(), &source_digest, out)
 }
 

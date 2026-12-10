@@ -81,6 +81,19 @@ cargo run --release -p helicon-convert -- mobilenetv4-small /path/to/source /pat
 cargo run --release -p helicon-eval -- check mobilenetv4-small /path/to/source /path/to/out.bpk [frame.ppm ...]
 ```
 
+Translation (OPUS-MT, one Marian model per pair of languages) is converted from the
+publisher's `config.json`, `source.spm`, `vocab.json` and `model.safetensors` or
+`pytorch_model.bin`. It's checked against candle's Marian and against fixtures made once with
+the publisher's Python code: the same source tokens, the same greedy translation token for
+token, and the same text. `crates/helicon-eval/fixtures/opus-mt/make.py` makes them, outside
+Helicon; for a model published only as `pytorch_model.bin` it also saves the same weights as
+`reference.safetensors` for candle to read:
+
+```sh
+cargo run --release -p helicon-convert -- opus-mt /path/to/opus-mt-fr-en /path/to/out.bpk
+cargo run --release -p helicon-eval -- check opus-mt /path/to/opus-mt-fr-en /path/to/out.bpk crates/helicon-eval/fixtures/opus-mt/fr-en.json
+```
+
 To score and time an encoder on the test set (`flex` is the CPU; `vulkan` needs the build's
 `vulkan` feature), put `model.bpk` and `tokenizer.json` in a folder:
 

@@ -8,6 +8,7 @@
 //! - [`image_encoder`]: a picture into numbers that say what's in it, for small classifiers.
 //! - [`voice_activity`]: how likely each 32 ms of a recording is to be speech.
 //! - [`whisper`]: which language a recording is spoken in.
+//! - [`translation`]: a line of text in one language into another.
 
 #![forbid(unsafe_code)]
 
@@ -15,6 +16,7 @@ pub mod image_encoder;
 pub mod text_encoder;
 pub mod title;
 pub mod tokens;
+pub mod translation;
 pub mod voice_activity;
 pub mod whisper;
 
@@ -22,6 +24,7 @@ pub use image_encoder::ImageEncoder;
 pub use text_encoder::{Pooling, Positions, TextEncoder, TextEncoderConfig};
 pub use title::title_text;
 pub use tokens::Tokens;
+pub use translation::{Translator, TranslatorConfig};
 pub use voice_activity::VoiceActivity;
 pub use whisper::{Whisper, WhisperConfig};
 

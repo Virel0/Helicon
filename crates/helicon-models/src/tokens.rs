@@ -28,15 +28,21 @@ const UNKNOWN_PENALTY: f64 = 10.0;
 
 /// A model's tokenizer, with the longest sequence its model reads.
 pub struct Tokens {
+    unigram: Unigram,
+    start: u32,
+    end: u32,
+    longest: usize,
+}
+
+/// A Unigram vocabulary with its character map: text into the pieces whose scores add up
+/// highest.
+pub(crate) struct Unigram {
     charsmap: Precompiled,
     pieces: HashMap<Box<str>, u32>,
     scores: Vec<f64>,
     unknown: u32,
     unknown_score: f64,
     longest_piece: usize,
-    start: u32,
-    end: u32,
-    longest: usize,
 }
 
 /// The parts of a `tokenizer.json` read here.
@@ -87,29 +93,14 @@ impl Tokens {
         let unknown = model
             .unk_id
             .ok_or_else(|| fail("the vocabulary has no unknown token"))?;
-        let mut pieces = HashMap::with_capacity(model.vocab.len());
-        let mut scores = Vec::with_capacity(model.vocab.len());
-        let mut longest_piece = 0;
-        let mut lowest = f64::INFINITY;
-        for (id, (piece, score)) in model.vocab.into_iter().enumerate() {
-            let id = u32::try_from(id).map_err(|_| fail("the vocabulary is too large"))?;
-            longest_piece = longest_piece.max(piece.len());
-            lowest = lowest.min(score);
-            scores.push(score);
-            // A piece listed twice keeps its last id, as the published tokenizer does.
-            pieces.insert(piece.into_boxed_str(), id);
-        }
-        let known = |id: u32| (id as usize) < scores.len();
-        if !known(unknown) || !known(start) || !known(end) {
+        let vocab = model.vocab.into_iter().map(|(p, s)| (p, s, true)).collect();
+        let unigram = Unigram::new(charsmap, vocab, unknown)?;
+        let known = |id: u32| (id as usize) < unigram.scores.len();
+        if !known(start) || !known(end) {
             return Err(fail("a special token's id is outside the vocabulary"));
         }
         Ok(Self {
-            charsmap,
-            pieces,
-            scores,
-            unknown,
-            unknown_score: lowest - UNKNOWN_PENALTY,
-            longest_piece,
+            unigram,
             start,
             end,
             longest,
@@ -123,27 +114,81 @@ impl Tokens {
     ///
     /// None at present; kept so a tokenizer that can fail fits the same call.
     pub fn ids(&self, text: &str) -> Result<Vec<u32>, Error> {
-        let normal = one_space(&self.charsmap.normalize_string(text));
-        if normal.is_empty() {
-            return Ok(vec![self.start, self.end]);
-        }
-        let mut marked: String = normal
-            .chars()
-            .map(|c| if c == ' ' { WORD_MARK } else { c })
-            .collect();
-        if !marked.starts_with(WORD_MARK) {
-            marked.insert(0, WORD_MARK);
-        }
+        let normal = self.unigram.normalize(text);
         let mut ids = vec![self.start];
-        for word in words(&marked) {
-            self.pieces_of(word, &mut ids);
+        for word in words(&marked(&normal)) {
+            let found = self.unigram.spans(word);
+            ids.extend(found.iter().map(|&(from, to, id)| {
+                if id == self.unigram.unknown {
+                    // A joined run that happens to be a piece is that piece, as published.
+                    word.get(from..to)
+                        .and_then(|run| self.unigram.pieces.get(run))
+                        .copied()
+                        .unwrap_or(self.unigram.unknown)
+                } else {
+                    id
+                }
+            }));
         }
         ids.push(self.end);
         Ok(cut(&ids, self.longest))
     }
+}
 
-    /// Appends the ids of the pieces of `word` whose scores add up highest.
-    fn pieces_of(&self, word: &str, ids: &mut Vec<u32>) {
+impl Unigram {
+    /// The vocabulary `vocab` (each piece, its score and whether text may be cut into it), with
+    /// `charsmap` and `unknown`, the id standing for a character no piece covers.
+    ///
+    /// # Errors
+    ///
+    /// When the vocabulary is too large or `unknown` is outside it.
+    pub(crate) fn new(
+        charsmap: Precompiled,
+        vocab: Vec<(String, f64, bool)>,
+        unknown: u32,
+    ) -> Result<Self, Error> {
+        let fail = |why: &str| Error::Tokens(why.to_owned());
+        let mut pieces = HashMap::with_capacity(vocab.len());
+        let mut scores = Vec::with_capacity(vocab.len());
+        let mut longest_piece = 0;
+        let mut lowest = f64::INFINITY;
+        for (id, (piece, score, usable)) in vocab.into_iter().enumerate() {
+            let id = u32::try_from(id).map_err(|_| fail("the vocabulary is too large"))?;
+            scores.push(score);
+            if !usable {
+                continue;
+            }
+            longest_piece = longest_piece.max(piece.len());
+            lowest = lowest.min(score);
+            // A piece listed twice keeps its last id, as the published tokenizer does.
+            pieces.insert(piece.into_boxed_str(), id);
+        }
+        if (unknown as usize) >= scores.len() {
+            return Err(fail("a special token's id is outside the vocabulary"));
+        }
+        Ok(Self {
+            charsmap,
+            pieces,
+            scores,
+            unknown,
+            unknown_score: lowest - UNKNOWN_PENALTY,
+            longest_piece,
+        })
+    }
+
+    /// `text` through the character map, with every run of spaces made one.
+    pub(crate) fn normalize(&self, text: &str) -> String {
+        one_space(&self.charsmap.normalize_string(text))
+    }
+
+    /// The id standing for characters no piece covers.
+    pub(crate) fn unknown(&self) -> u32 {
+        self.unknown
+    }
+
+    /// The pieces of `word` whose scores add up highest, as byte ranges of it with their ids,
+    /// runs of unknown characters joined into one.
+    pub(crate) fn spans(&self, word: &str) -> Vec<(usize, usize, u32)> {
         // best[i]: the best path ending at byte i: its score, where its last piece starts,
         // and that piece's id.
         let mut best: Vec<Option<(f64, usize, u32)>> = vec![None; word.len() + 1];
@@ -190,18 +235,25 @@ impl Tokens {
             }
             to = from;
         }
-        ids.extend(found.iter().rev().map(|&(from, to, id)| {
-            if id == self.unknown {
-                // A joined run that happens to be a piece is that piece, as published.
-                word.get(from..to)
-                    .and_then(|run| self.pieces.get(run))
-                    .copied()
-                    .unwrap_or(self.unknown)
-            } else {
-                id
-            }
-        }));
+        found.reverse();
+        found
     }
+}
+
+/// `normal` (normalised text) with each space made a word mark, and one put before the first
+/// word; empty for empty text.
+pub(crate) fn marked(normal: &str) -> String {
+    if normal.is_empty() {
+        return String::new();
+    }
+    let mut marked: String = normal
+        .chars()
+        .map(|c| if c == ' ' { WORD_MARK } else { c })
+        .collect();
+    if !marked.starts_with(WORD_MARK) {
+        marked.insert(0, WORD_MARK);
+    }
+    marked
 }
 
 /// Keeps `path` as the best ending at byte `to` if none is yet or it scores higher.
@@ -225,7 +277,7 @@ fn one_space(text: &str) -> String {
 }
 
 /// `marked` split before each word mark, each part keeping the mark it starts with.
-fn words(marked: &str) -> impl Iterator<Item = &str> {
+pub(crate) fn words(marked: &str) -> impl Iterator<Item = &str> {
     let mut starts: Vec<usize> = marked
         .char_indices()
         .filter(|&(at, c)| c == WORD_MARK && at > 0)

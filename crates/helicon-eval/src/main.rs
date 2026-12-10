@@ -2,6 +2,7 @@
 //!
 //! ```text
 //! helicon-eval check <preset> <source folder> <file.bpk> [recording.wav | picture.ppm ...]
+//! helicon-eval check opus-mt <source folder> <file.bpk> <fixtures.json>
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
 //! helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>
 //! helicon-eval tokens <tokenizer.json>
@@ -24,6 +25,11 @@
 //! generated and any binary PPM files given, and compares the pooled numbers and the class
 //! scores.
 //!
+//! `check opus-mt` gives Helicon's translation model and candle's the same source tokens and
+//! compares the encoder's output and the decoder's scores, and checks Helicon's tokenizer and
+//! greedy translations against fixtures made with the publisher's Python code
+//! (`fixtures/opus-mt`).
+//!
 //! `segments` prints the timestamped text of each 16 kHz mono WAV given, read by a Whisper
 //! preset's converted file with the `tokenizer.json` in the source folder, on the CPU (`flex`)
 //! or a GPU (`vulkan`, with the build's `vulkan` feature).
@@ -45,7 +51,7 @@
 
 use std::process::ExitCode;
 
-use helicon_models::TextEncoderConfig;
+use helicon_models::{TextEncoderConfig, TranslatorConfig};
 
 mod check;
 mod encoder;
@@ -56,6 +62,7 @@ mod reference_tokens;
 mod score;
 mod testset;
 mod tokens;
+mod translation;
 mod voice;
 mod whisper;
 
@@ -79,6 +86,9 @@ fn main() -> ExitCode {
         {
             let pictures: Vec<std::path::PathBuf> = pictures.iter().map(Into::into).collect();
             image::run(source.as_ref(), file.as_ref(), &pictures)
+        }
+        [command, preset, source, file, fixtures] if command == "check" && preset == "opus-mt" => {
+            translation::run(source.as_ref(), file.as_ref(), fixtures.as_ref())
         }
         [command, preset, source, file, device, recordings @ ..]
             if command == "segments" && whisper::preset(preset).is_some() =>
@@ -114,6 +124,9 @@ fn main() -> ExitCode {
                 "       helicon-eval check mobilenetv4-small <source folder> <file.bpk> [picture.ppm ...]"
             );
             eprintln!(
+                "       helicon-eval check opus-mt <source folder> <file.bpk> <fixtures.json>"
+            );
+            eprintln!(
                 "       helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>"
             );
             eprintln!("       helicon-eval score <encoder> <folder> [flex | vulkan]");
@@ -137,6 +150,19 @@ fn preset(name: &str) -> Result<TextEncoderConfig, String> {
         "e5-small-multilingual" => Ok(TextEncoderConfig::e5_small_multilingual()),
         other => Err(format!("no preset called {other:?}")),
     }
+}
+
+/// The OPUS-MT model the publisher's `config.json` describes: its vocabulary's size read from
+/// it, the rest Helicon's preset (the converter checks the rest fits).
+fn translation_config(config_json: &[u8]) -> Result<TranslatorConfig, String> {
+    let config: serde_json::Value =
+        serde_json::from_slice(config_json).map_err(|e| format!("config.json: {e}"))?;
+    let vocab_size = config
+        .get("vocab_size")
+        .and_then(serde_json::Value::as_u64)
+        .and_then(|n| usize::try_from(n).ok())
+        .ok_or("config.json: no vocab_size")?;
+    Ok(TranslatorConfig::opus_mt(vocab_size))
 }
 
 /// The device called `name`.
