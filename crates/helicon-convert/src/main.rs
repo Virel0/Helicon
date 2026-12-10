@@ -15,6 +15,8 @@
 //! For `opus-mt` it's an OPUS-MT model's `config.json`, `source.spm`, `vocab.json` and
 //! `model.safetensors` or `pytorch_model.bin`: the config is checked against the preset, the
 //! tokenizer files are read as the model will read them, and it's saved at full precision.
+//! For `beat-this` and `beat-this-small` it's the publisher's Lightning checkpoint,
+//! `final0.ckpt` or `small0.ckpt`, saved at full precision.
 //! For `qwen3-0.6b` it's `config.json`, `tokenizer.json` and `model.safetensors`: the config is
 //! checked against the preset, the tokenizer read as the model will read it, and it's saved in
 //! bfloat16, the precision it's published in.
@@ -39,7 +41,8 @@ use burn_store::{
 use helicon_models::translation::text::Text;
 use helicon_models::whisper::{self, END, FIRST_LANGUAGE, NON_SPEECH};
 use helicon_models::{
-    Bpe, ImageEncoder, Positions, TextEncoderConfig, VoiceActivity, WhisperConfig,
+    BeatTrackerConfig, Bpe, ImageEncoder, Positions, TextEncoderConfig, VoiceActivity,
+    WhisperConfig,
 };
 use sha2::{Digest, Sha256};
 
@@ -117,7 +120,7 @@ fn main() -> ExitCode {
     let [preset, source, out] = args.as_slice() else {
         eprintln!("usage: helicon-convert <preset> <source folder> <out.bpk>");
         eprintln!(
-            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small, opus-mt, qwen3-0.6b"
+            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small, opus-mt, qwen3-0.6b, beat-this, beat-this-small"
         );
         return ExitCode::from(2);
     };
@@ -138,6 +141,18 @@ fn main() -> ExitCode {
         "mobilenetv4-small" => convert_image_encoder(Path::new(source), Path::new(out)),
         "opus-mt" => convert_translator(Path::new(source), Path::new(out)),
         "qwen3-0.6b" => convert_language_model(Path::new(source), Path::new(out)),
+        "beat-this" => convert_beat_tracker(
+            "beat-this",
+            &BeatTrackerConfig::beat_this(),
+            &Path::new(source).join("final0.ckpt"),
+            Path::new(out),
+        ),
+        "beat-this-small" => convert_beat_tracker(
+            "beat-this-small",
+            &BeatTrackerConfig::beat_this_small(),
+            &Path::new(source).join("small0.ckpt"),
+            Path::new(out),
+        ),
         _ => convert(preset, Path::new(source), Path::new(out)),
     };
     match result {
@@ -408,6 +423,64 @@ fn convert_language_model(source: &Path, out: &Path) -> Result<(), String> {
     println!(
         "tokenizer     sha256 {}",
         sha256_of(&source.join("tokenizer.json"))?
+    );
+    report(applied.applied.len(), &source_digest, out)
+}
+
+/// The publisher's names for Beat This!'s layers that Helicon's differ from (Helicon's are
+/// snake case, and name the parts of its feed-forward steps and transformer layers).
+const BEAT_RENAMES: [(&str, &str); 11] = [
+    (r"^(_orig_mod\.)?model\.(_orig_mod\.)?", ""),
+    (r"\.attnF\.", ".attn_f."),
+    (r"\.attnT\.", ".attn_t."),
+    (r"\.ffF\.", ".ff_f."),
+    (r"\.ffT\.", ".ff_t."),
+    (r"\.to_out\.0\.", ".to_out."),
+    (r"\.net\.0\.", ".norm."),
+    (r"\.net\.1\.", ".up."),
+    (r"\.net\.4\.", ".down."),
+    (
+        r"^transformer_blocks\.layers\.(\d+)\.0\.",
+        "transformer_blocks.layers.${1}.attention.",
+    ),
+    (
+        r"^transformer_blocks\.layers\.(\d+)\.1\.",
+        "transformer_blocks.layers.${1}.feed_forward.",
+    ),
+];
+
+/// Converts a Beat This! checkpoint. Only the batch norms' counts of training batches are left
+/// unread; inference doesn't use them.
+fn convert_beat_tracker(
+    name: &str,
+    preset: &BeatTrackerConfig,
+    weights: &Path,
+    out: &Path,
+) -> Result<(), String> {
+    let source_digest = sha256_of(weights)?;
+    let device = Device::flex();
+    let mut model = preset.init(&device);
+    let mut store = PytorchStore::from_file(weights).with_top_level_key("state_dict");
+    for (from, to) in BEAT_RENAMES {
+        store = store.with_key_remapping(from, to);
+    }
+    let applied = model
+        .load_from(&mut store)
+        .map_err(|e| format!("{} can't be read: {e}", weights.display()))?;
+    let unknown: Vec<&String> = applied
+        .unused
+        .iter()
+        .filter(|name| !name.ends_with(".num_batches_tracked"))
+        .collect();
+    if !applied.errors.is_empty() || !applied.missing.is_empty() || !unknown.is_empty() {
+        return Err(format!(
+            "the weights don't fit {name}: {applied}\nleft over: {unknown:?}"
+        ));
+    }
+    model.save(out).map_err(|e| e.to_string())?;
+    println!(
+        "preset        {name} ({} transformer layers, {} wide)",
+        preset.layers, preset.width
     );
     report(applied.applied.len(), &source_digest, out)
 }

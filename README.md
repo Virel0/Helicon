@@ -105,6 +105,17 @@ cargo run --release -p helicon-convert -- qwen3-0.6b /path/to/qwen3-0.6b /path/t
 cargo run --release -p helicon-eval -- check qwen3-0.6b /path/to/qwen3-0.6b /path/to/out.bpk
 ```
 
+Beat tracking (Beat This!) is converted from the publisher's Lightning checkpoint
+(`final0.ckpt` for `beat-this`, `small0.ckpt` for `beat-this-small`, in the source folder).
+With no Rust implementation to compare with, it's checked against fixtures made once with the
+publisher's Python code (`crates/helicon-eval/fixtures/beat-this/make.py`): drum clips made
+from a formula both sides follow, their spectrograms, every frame's scores and the beats found:
+
+```sh
+cargo run --release -p helicon-convert -- beat-this /path/to/beat-this /path/to/out.bpk
+cargo run --release -p helicon-eval -- check beat-this /path/to/out.bpk crates/helicon-eval/fixtures/beat-this/clips.json
+```
+
 To score and time an encoder on the test set (`flex` is the CPU; `vulkan` needs the build's
 `vulkan` feature), put `model.bpk` and `tokenizer.json` in a folder:
 
