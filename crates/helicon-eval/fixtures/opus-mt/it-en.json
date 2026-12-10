@@ -1,0 +1,30 @@
+{
+ "model": "Helsinki-NLP/opus-mt-it-en",
+ "revision": "42556a0848fc726f4d27399f20b19ff6f01afe11",
+ "beams": 6,
+ "made_with": {
+  "python": "3.12.15",
+  "torch": "2.15.0+cpu",
+  "transformers": "5.24.1",
+  "sentencepiece": "0.2.1",
+  "safetensors": "0.8.0"
+ },
+ "cases": [
+{"text": "Ciao, come stai?", "source_ids": [362, 34, 33, 3, 86, 310, 31, 19, 0], "greedy_ids": [80378, 224, 31, 3, 450, 55, 29, 19, 0], "greedy_text": "Hi, how are you?", "beam_ids": [80378, 224, 31, 3, 450, 55, 29, 19, 0], "beam_text": "Hi, how are you?"},
+{"text": "Non so dove sia andato.", "source_ids": [107, 119, 498, 242, 4608, 2, 0], "greedy_ids": [80378, 22, 274, 5, 49, 180, 335, 125, 1883, 2, 0], "greedy_text": "I don't know where he went.", "beam_ids": [80378, 22, 274, 5, 49, 180, 335, 125, 1883, 2, 0], "beam_text": "I don't know where he went."},
+{"text": "Ci vediamo domani alle otto davanti alla stazione.", "source_ids": [362, 5520, 4564, 185, 5672, 3442, 88, 3695, 2, 0], "greedy_ids": [80378, 22, 5, 218, 371, 29, 4468, 83, 440, 21, 819, 7, 2424, 8, 4, 3749, 2, 0], "greedy_text": "I'll see you tomorrow at 8:00 in front of the station.", "beam_ids": [80378, 22, 5, 218, 371, 29, 4468, 83, 440, 21, 819, 7, 2424, 8, 4, 3749, 2, 0], "beam_text": "I'll see you tomorrow at 8:00 in front of the station."},
+{"text": "Avresti dovuto dirmelo prima!", "source_ids": [3037, 52, 387, 2316, 6, 3947, 261, 283, 50, 0], "greedy_ids": [80378, 109, 200, 78, 1537, 93, 20081, 50, 0], "greedy_text": "You should have told me sooner!", "beam_ids": [80378, 109, 200, 78, 1537, 93, 20081, 50, 0], "beam_text": "You should have told me sooner!"},
+{"text": "«Aspettami», disse lei correndo verso la porta.", "source_ids": [17, 1, 143, 14423, 103, 397, 1, 3, 2880, 743, 10376, 168, 930, 15, 1125, 2, 0], "greedy_ids": [80378, 17, 1246, 3941, 49, 27, 93, 3, 402, 530, 4384, 11, 4, 3265, 2, 0], "greedy_text": "♪ Wait for me, she said running to the door.", "beam_ids": [80378, 3941, 49, 27, 93, 3, 402, 530, 4384, 2013, 4, 3265, 2, 0], "beam_text": "Wait for me, she said running towards the door."},
+{"text": "Ha piovuto tutto il giorno, quindi siamo rimasti a casa.", "source_ids": [323, 14169, 12312, 281, 18, 563, 3, 731, 773, 13910, 9, 480, 2, 0], "greedy_ids": [80378, 115, 7717, 100, 57, 501, 3, 119, 90, 11548, 812, 2, 0], "greedy_text": "It rained all day, so we stayed home.", "beam_ids": [80378, 115, 7717, 100, 57, 501, 3, 119, 90, 11548, 812, 2, 0], "beam_text": "It rained all day, so we stayed home."},
+{"text": "Che cosa vuoi dire?", "source_ids": [389, 275, 1572, 698, 19, 0], "greedy_ids": [80378, 211, 113, 29, 935, 19, 0], "greedy_text": "What do you mean?", "beam_ids": [80378, 211, 113, 29, 935, 19, 0], "beam_text": "What do you mean?"},
+{"text": "Il capitano Rossi ha 42 anni e tre figli.", "source_ids": [89, 11111, 4917, 31, 73, 4828, 304, 10, 598, 1997, 2, 0], "greedy_ids": [80378, 10026, 4917, 31, 24, 4828, 394, 1062, 13, 683, 953, 2, 0], "greedy_text": "Captain Rossi is 42 years old and three children.", "beam_ids": [80378, 10026, 4917, 31, 24, 4828, 394, 1062, 13, 683, 953, 2, 0], "beam_text": "Captain Rossi is 42 years old and three children."},
+{"text": "Costa 12,50 € — è troppo caro.", "source_ids": [4521, 9801, 1845, 419, 17, 1, 32, 1508, 10354, 2, 0], "greedy_ids": [80378, 115, 1817, 419, 2573, 12442, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 366, 658, 11085, 2, 0], "greedy_text": "It costs €12.50                     è too expensive.", "beam_ids": [80378, 115, 1817, 436, 3, 1845, 419, 13, 24, 658, 11085, 2, 0], "beam_text": "It costs 12,50 € and is too expensive."},
+{"text": "No.", "source_ids": [108, 2, 0], "greedy_ids": [80378, 108, 2, 0], "greedy_text": "No.", "beam_ids": [80378, 108, 2, 0], "beam_text": "No."},
+{"text": "  Spazi   in   più  ", "source_ids": [2768, 2046, 7, 98, 0], "greedy_ids": [80378, 12836, 8542, 0], "greedy_text": "Extra spaces", "beam_ids": [80378, 12836, 8542, 0], "beam_text": "Extra spaces"},
+{"text": "L'estate scorsa abbiamo attraversato le Alpi in bicicletta, da Torino fino a Nizza, dormendo in tenda quasi ogni notte, e non dimenticherò mai il silenzio dei passi all'alba.", "source_ids": [76, 5, 8620, 11266, 637, 11722, 75, 46, 359, 1065, 7, 13305, 3, 51, 10075, 632, 9, 19663, 3, 113, 3947, 168, 7, 17380, 1692, 376, 1703, 3, 10, 44, 6, 977, 264, 1194, 555, 18, 7238, 63, 3884, 57, 5, 192, 728, 2, 0], "greedy_ids": [80378, 3261, 3911, 90, 2598, 100, 4, 16565, 56, 16762, 3, 67, 11467, 11, 6990, 3, 11142, 7, 29261, 2433, 706, 890, 3, 13, 22, 102, 837, 5081, 4, 12150, 8, 4, 3889, 83, 21512, 2, 0], "greedy_text": "Last summer we crossed the Alps by bicycle, from Turin to Nice, sleeping in tents almost every night, and I will never forget the silence of the steps at dawn.", "beam_ids": [80378, 3261, 3911, 90, 2598, 100, 4, 16565, 56, 1087, 917, 3, 67, 11467, 11, 6990, 3, 11142, 7, 9, 19754, 2433, 706, 890, 3, 13, 22, 102, 837, 5081, 4, 12150, 8, 4, 3889, 83, 21512, 2, 0], "beam_text": "Last summer we crossed the Alps by bike, from Turin to Nice, sleeping in a tent almost every night, and I will never forget the silence of the steps at dawn."},
+{"text": "Dov'è la biblioteca? 📚", "source_ids": [3448, 5, 366, 15, 15036, 19, 17, 66435, 0], "greedy_ids": [80378, 1113, 5, 12, 4, 11886, 19, 0], "greedy_text": "Where's the library?", "beam_ids": [80378, 1113, 5, 12, 4, 11886, 19, 0], "beam_text": "Where's the library?"},
+{"text": "Ti amo.", "source_ids": [551, 9, 220, 2, 0], "greedy_ids": [80378, 22, 696, 29, 2, 0], "greedy_text": "I love you.", "beam_ids": [80378, 22, 696, 29, 2, 0], "beam_text": "I love you."},
+{"text": "Grazie mille, signore.", "source_ids": [931, 7245, 3, 3321, 2, 0], "greedy_ids": [80378, 954, 29, 325, 643, 3, 3500, 2, 0], "greedy_text": "Thank you very much, sir.", "beam_ids": [80378, 954, 29, 325, 643, 3, 3500, 2, 0], "beam_text": "Thank you very much, sir."},
+{"text": "AIUTO!", "source_ids": [17, 41931, 50, 0], "greedy_ids": [80378, 16837, 15661, 50, 0], "greedy_text": "HELP!", "beam_ids": [80378, 16837, 15661, 50, 0], "beam_text": "HELP!"}
+ ]
+}

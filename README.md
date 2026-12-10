@@ -85,7 +85,8 @@ Translation (OPUS-MT, one Marian model per pair of languages) is converted from 
 publisher's `config.json`, `source.spm`, `vocab.json` and `model.safetensors` or
 `pytorch_model.bin`. It's checked against candle's Marian and against fixtures made once with
 the publisher's Python code: the same source tokens, the same greedy and beam-search
-translations token for token, and the same text. `crates/helicon-eval/fixtures/opus-mt/make.py` makes them, outside
+translations token for token, and the same text. Fixtures cover fr-en, ja-en, de-en, es-en,
+it-en, en-fr, ja-fr, de-fr, es-fr and it-fr. `crates/helicon-eval/fixtures/opus-mt/make.py` makes them, outside
 Helicon; for a model published only as `pytorch_model.bin` it also saves the same weights as
 `reference.safetensors` for candle to read:
 

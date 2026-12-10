@@ -226,15 +226,27 @@ fn worst_rows(ours: &[f32], theirs: &[f32], width: usize) -> f32 {
     if ours.len() != theirs.len() || width == 0 {
         return 0.0;
     }
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "a cosine is between -1 and 1"
+    )]
     ours.chunks(width)
         .zip(theirs.chunks(width))
-        .map(|(a, b)| crate::cosine(&unit(a), &unit(b)))
+        .map(|(a, b)| cosine(a, b) as f32)
         .fold(1.0, f32::min)
 }
 
-fn unit(v: &[f32]) -> Vec<f32> {
-    let norm = v.iter().map(|x| x * x).sum::<f32>().sqrt().max(1e-12);
-    v.iter().map(|x| x / norm).collect()
+/// The cosine of `a` and `b`, summed at 64 bits: a row of scores is as long as the
+/// vocabulary, and adding tens of thousands of products at 32 bits loses about a thousandth.
+fn cosine(a: &[f32], b: &[f32]) -> f64 {
+    let (mut dot, mut aa, mut bb) = (0.0_f64, 0.0_f64, 0.0_f64);
+    for (&x, &y) in a.iter().zip(b) {
+        let (x, y) = (f64::from(x), f64::from(y));
+        dot += x * y;
+        aa += x * x;
+        bb += y * y;
+    }
+    dot / (aa.sqrt() * bb.sqrt()).max(1e-300)
 }
 
 /// candle's Marian from the publisher's files.
@@ -335,5 +347,34 @@ impl Reference {
             .map_err(fail)?;
         self.model.reset_kv_cache();
         Ok(scores)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn long_rows_that_agree_score_one() {
+        // Scores as large and as many as a translation model's, the second row a hair off.
+        let row: Vec<f32> = std::iter::successors(Some(0.0_f32), |x| Some(x + 0.37))
+            .take(80_000)
+            .map(|x| 12.0 * x.sin() - 4.0)
+            .collect();
+        let close: Vec<f32> = row.iter().map(|x| x + 1e-5).collect();
+        let cosine = worst_rows(
+            &[row.clone(), row].concat(),
+            &[close.clone(), close].concat(),
+            80_000,
+        );
+        assert!(cosine > 0.999_999, "{cosine}");
+    }
+
+    #[test]
+    fn rows_pointing_elsewhere_score_lower() {
+        let ours = [1.0, 0.0, 1.0, 0.0];
+        let theirs = [1.0, 0.0, 0.0, 1.0];
+        assert!((worst_rows(&ours, &theirs, 2) - 0.0).abs() < 1e-6);
+        assert!(worst_rows(&ours, &theirs[..2], 2).abs() < 1e-6);
     }
 }
