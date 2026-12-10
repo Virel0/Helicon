@@ -1,8 +1,9 @@
 //! Text into the token ids a language model reads, and back: byte-level BPE, as Qwen
-//! publishes it in a `tokenizer.json`.
+//! publishes it in a `tokenizer.json`, and as GPT-2 and RoBERTa do.
 //!
-//! The steps are the published ones. The text is put in Unicode's composed form (NFC), split
-//! by the file's pattern into words, numbers, punctuation and spaces, and each piece's UTF-8
+//! The steps are the published ones. The text is put in Unicode's composed form (NFC) if the
+//! file asks for it, split by the file's pattern (GPT-2's, for a file that names none) into
+//! words, numbers, punctuation and spaces, and each piece's UTF-8
 //! bytes are merged pairwise, the merge listed first applying first, into the vocabulary's
 //! tokens. Every byte is a token of its own, so any text can be written. Turning ids back
 //! into text joins their bytes and reads them as UTF-8.
@@ -34,7 +35,15 @@ pub struct Bpe {
     special: HashMap<Box<str>, u32>,
     /// What splits text into the pieces merged one by one.
     split: Regex,
+    /// Whether text is put in Unicode's composed form first.
+    compose: bool,
 }
+
+/// GPT-2's pattern, which a byte-level pre-tokenizer uses when the file gives none: English
+/// contractions, then runs of letters, of digits and of other characters, each with the space
+/// before it, then spaces.
+const GPT2_PATTERN: &str =
+    r"'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+";
 
 #[derive(Deserialize)]
 struct File {
@@ -82,21 +91,17 @@ impl Bpe {
     ///
     /// # Errors
     ///
-    /// The file isn't JSON, or describes another kind of tokenizer than Qwen's: one that
-    /// normalises other than by NFC, splits other than by one pattern then byte-level, or
-    /// whose BPE has dropout, an unknown token, byte fallback, prefixes or suffixes; or its
-    /// vocabulary, merges or special tokens don't fit together.
+    /// The file isn't JSON, or describes another kind of tokenizer than Qwen's or GPT-2's: one
+    /// that normalises other than by NFC, splits other than by one pattern then byte-level or
+    /// by GPT-2's pattern, adds a space before the text, or whose BPE has dropout, an unknown
+    /// token, byte fallback, prefixes or suffixes; or its vocabulary, merges or special tokens
+    /// don't fit together. A special token that is the vocabulary's own token of that name
+    /// (RoBERTa's `<s>`) is taken as it is, since text is never matched against special
+    /// tokens' names; any other must be matched by its exact name alone.
     pub fn from_bytes(json: &[u8]) -> Result<Self, Error> {
         let fail = |why: &str| Error::Tokens(why.to_owned());
         let file: File = serde_json::from_slice(json).map_err(|e| Error::Tokens(e.to_string()))?;
-        if file.normalizer.get("type").and_then(Value::as_str) != Some("NFC") {
-            return Err(fail("the tokenizer doesn't normalise by NFC"));
-        }
-        let pattern = split_pattern(&file.pre_tokenizer)
-            .ok_or_else(|| fail("the tokenizer doesn't split by one pattern, then by bytes"))?;
-        if !byte_level(&file.decoder) {
-            return Err(fail("the tokenizer doesn't decode bytes"));
-        }
+        let (pattern, compose) = layout(&file)?;
         let model = file.model;
         let plain = |s: &Option<String>| s.as_deref().is_none_or(str::is_empty);
         if model.kind != "BPE"
@@ -137,6 +142,10 @@ impl Bpe {
         }
         let mut special = HashMap::new();
         for added in &file.added_tokens {
+            if model.vocab.get(&added.content) == Some(&added.id) {
+                special.insert(added.content.clone().into_boxed_str(), added.id);
+                continue;
+            }
             if added.normalized || added.lstrip || added.rstrip || added.single_word {
                 return Err(fail(
                     "a special token is matched other than by its exact name",
@@ -183,6 +192,7 @@ impl Bpe {
             merges,
             special,
             split,
+            compose,
         })
     }
 
@@ -192,7 +202,11 @@ impl Bpe {
     ///
     /// The pattern gave up on the text, as a backtracking pattern can on a pathological one.
     pub fn ids(&self, text: &str) -> Result<Vec<u32>, Error> {
-        let normal: String = text.nfc().collect();
+        let normal: std::borrow::Cow<'_, str> = if self.compose {
+            text.nfc().collect::<String>().into()
+        } else {
+            text.into()
+        };
         let mut out = Vec::new();
         let mut from = 0;
         for found in self.split.find_iter(&normal) {
@@ -279,6 +293,24 @@ impl Bpe {
     }
 }
 
+/// The pattern a file splits text by, and whether it composes text first; or why it
+/// describes a kind of tokenizer Helicon doesn't read.
+fn layout(file: &File) -> Result<(String, bool), Error> {
+    let fail = |why: &str| Error::Tokens(why.to_owned());
+    let compose = match &file.normalizer {
+        Value::Null => false,
+        n if n.get("type").and_then(Value::as_str) == Some("NFC") => true,
+        _ => return Err(fail("the tokenizer normalises other than by NFC")),
+    };
+    let pattern = split_pattern(&file.pre_tokenizer)
+        .or_else(|| gpt2_pattern(&file.pre_tokenizer))
+        .ok_or_else(|| fail("the tokenizer doesn't split by one pattern, then by bytes"))?;
+    if file.decoder.get("type").and_then(Value::as_str) != Some("ByteLevel") {
+        return Err(fail("the tokenizer doesn't decode bytes"));
+    }
+    Ok((pattern, compose))
+}
+
 /// The pattern of a pre-tokenizer that splits by one pattern, keeping each match apart, and
 /// then maps bytes without splitting again.
 fn split_pattern(pre: &Value) -> Option<String> {
@@ -300,6 +332,12 @@ fn split_pattern(pre: &Value) -> Option<String> {
         .get("Regex")?
         .as_str()
         .map(str::to_owned)
+}
+
+/// GPT-2's pattern, for a pre-tokenizer that splits by it and maps bytes in one step without
+/// adding a space first.
+fn gpt2_pattern(pre: &Value) -> Option<String> {
+    (byte_level(pre) && pre.get("use_regex")?.as_bool()?).then(|| GPT2_PATTERN.to_owned())
 }
 
 /// Whether a step maps bytes to characters (or back) without adding a space first.

@@ -257,6 +257,23 @@ impl TextEncoder {
     /// The texts' vectors, `[batch, hidden]`, as a tensor that training can differentiate;
     /// none when there are no texts or every one is empty.
     pub fn forward_texts(&self, texts: &[Vec<u32>], device: &Device) -> Option<Tensor<2>> {
+        let (ids, positions, mask) = self.inputs(texts, device)?;
+        Some(self.forward(ids, positions, mask))
+    }
+
+    /// Every token's vector from the last layer for each text, `[batch, tokens, hidden]`,
+    /// shorter texts padded at the end; none when there are no texts or every one is empty.
+    pub fn states_of_texts(&self, texts: &[Vec<u32>], device: &Device) -> Option<Tensor<3>> {
+        let (ids, positions, mask) = self.inputs(texts, device)?;
+        Some(self.states(ids, positions, mask))
+    }
+
+    /// The texts' padded ids, positions and mask, as [`TextEncoder::forward`] takes them.
+    fn inputs(
+        &self,
+        texts: &[Vec<u32>],
+        device: &Device,
+    ) -> Option<(Tensor<2, Int>, Tensor<2, Int>, Tensor<2>)> {
         let batch = texts.len();
         let longest = texts.iter().map(Vec::len).max().unwrap_or(0);
         if batch == 0 || longest == 0 {
@@ -268,7 +285,7 @@ impl TextEncoder {
         let positions =
             Tensor::<2, Int>::from_data(TensorData::new(padded.positions, shape), device);
         let mask = Tensor::<2>::from_data(TensorData::new(padded.mask, shape), device);
-        Some(self.forward(ids, positions, mask))
+        Some((ids, positions, mask))
     }
 
     /// The same model with its token table frozen: training leaves the table as it is and
@@ -303,23 +320,8 @@ impl TextEncoder {
         positions: Tensor<2, Int>,
         mask: Tensor<2>,
     ) -> Tensor<2> {
-        let [batch, tokens] = ids.dims();
-        let types = Tensor::<2, Int>::zeros([batch, tokens], &ids.device());
-        let e = &self.embeddings;
-        let mut x = e.norm.forward(
-            e.word.forward(ids).cast(DType::F32)
-                + e.position.forward(positions)
-                + e.token_type.forward(types),
-        );
-        // Padding is left out of attention: a large negative score before the softmax.
-        let blocked = mask
-            .clone()
-            .sub_scalar(1.0)
-            .mul_scalar(1.0e9)
-            .reshape([batch, 1, 1, tokens]);
-        for layer in &self.layers {
-            x = layer.forward(x, blocked.clone(), self.heads);
-        }
+        let batch = ids.dims()[0];
+        let x = self.states(ids, positions, mask.clone());
         let pooled = if self.cls_pooling {
             let width = x.dims()[2];
             x.slice([0..batch, 0..1]).reshape([batch, width])
@@ -337,6 +339,34 @@ impl TextEncoder {
             .sqrt()
             .clamp_min(1.0e-12);
         pooled / length
+    }
+
+    /// Every token's vector from the last layer, `[batch, tokens, hidden]`, from the texts'
+    /// padded ids, positions and mask, as [`TextEncoder::forward`] takes them.
+    pub fn states(
+        &self,
+        ids: Tensor<2, Int>,
+        positions: Tensor<2, Int>,
+        mask: Tensor<2>,
+    ) -> Tensor<3> {
+        let [batch, tokens] = ids.dims();
+        let types = Tensor::<2, Int>::zeros([batch, tokens], &ids.device());
+        let e = &self.embeddings;
+        let mut x = e.norm.forward(
+            e.word.forward(ids).cast(DType::F32)
+                + e.position.forward(positions)
+                + e.token_type.forward(types),
+        );
+        // Padding is left out of attention: a large negative score before the softmax.
+        let blocked = mask
+            .clone()
+            .sub_scalar(1.0)
+            .mul_scalar(1.0e9)
+            .reshape([batch, 1, 1, tokens]);
+        for layer in &self.layers {
+            x = layer.forward(x, blocked.clone(), self.heads);
+        }
+        x
     }
 }
 

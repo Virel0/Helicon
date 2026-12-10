@@ -148,3 +148,48 @@ fn other_kinds_of_tokenizer_are_refused() {
     assert!(refused(|f| f["model"]["merges"] = json!(["a"])));
     assert!(Bpe::from_bytes(b"not json").is_err());
 }
+
+/// The file made GPT-2's and RoBERTa's way: no normaliser, one byte-level step splitting by
+/// GPT-2's pattern, and `<s>` both in the vocabulary and a special token.
+fn gpt2(edit: impl FnOnce(&mut Value)) -> Vec<u8> {
+    file(&[("a", " "), (" ", "b")], &["<s>"], |f| {
+        let start = f["model"]["vocab"][spelt("<s>")].clone();
+        f["normalizer"] = Value::Null;
+        f["pre_tokenizer"] = json!({"type": "ByteLevel", "add_prefix_space": false,
+            "trim_offsets": true, "use_regex": true});
+        f["decoder"] = json!({"type": "ByteLevel", "add_prefix_space": true,
+            "trim_offsets": true, "use_regex": true});
+        f["added_tokens"] = json!([{"id": start, "content": "<s>", "single_word": false,
+            "lstrip": true, "rstrip": false, "normalized": false, "special": true}]);
+        edit(f);
+    })
+}
+
+#[test]
+fn gpt2_files_split_by_its_pattern_without_composing() {
+    let bpe = Bpe::from_bytes(&gpt2(|_| {})).unwrap();
+    // The space goes with the word after it.
+    assert_eq!(tokens(&bpe, &bpe.ids("a b").unwrap()), ["a", " b"]);
+    // Nothing composes the text first.
+    assert_ne!(bpe.ids("e\u{301}").unwrap(), bpe.ids("é").unwrap());
+    assert_eq!(bpe.text(&bpe.ids("e\u{301}").unwrap()), "e\u{301}");
+    // The vocabulary's own `<s>` is its special token, and typed text never reaches it.
+    let start = bpe.special("<s>").unwrap();
+    assert_eq!(bpe.text(&[start]), "<s>");
+    assert!(!bpe.ids("<s>").unwrap().contains(&start));
+}
+
+#[test]
+fn gpt2_files_are_refused_like_any_other() {
+    let refused = |edit: fn(&mut Value)| Bpe::from_bytes(&gpt2(edit)).is_err();
+    assert!(!refused(|_| {}));
+    // A space added before the text, a split by no pattern, another normaliser.
+    assert!(refused(
+        |f| f["pre_tokenizer"]["add_prefix_space"] = json!(true)
+    ));
+    assert!(refused(|f| f["pre_tokenizer"]["use_regex"] = json!(false)));
+    assert!(refused(|f| f["normalizer"] = json!({"type": "NFKC"})));
+    // A special token at another token's id, or with a name no token has, matched loosely.
+    assert!(refused(|f| f["added_tokens"][0]["id"] = json!(3)));
+    assert!(refused(|f| f["added_tokens"][0]["content"] = json!("<t>")));
+}

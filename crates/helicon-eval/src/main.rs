@@ -7,6 +7,7 @@
 //! helicon-eval check <beat-this | beat-this-small> <file.bpk> <clips.json>
 //! helicon-eval check m2m100-tokens <source folder> <tokens.json> <translations.json>
 //! helicon-eval check clap-music-speech <file.bpk> <clips.json>
+//! helicon-eval check clap-music-speech-text <file.bpk> <tokenizer.json> <texts.json>
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
 //! helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>
 //! helicon-eval tokens <tokenizer.json>
@@ -50,6 +51,8 @@
 //! `check clap-music-speech` makes the drum clips its fixtures describe, at 48 kHz, and checks
 //! Helicon's spectrogram, the sound encoder's pooled numbers and the embedding against fixtures
 //! made with the reference in `transformers` (`fixtures/clap-music-speech`).
+//! `check clap-music-speech-text` checks the ids of each description in its fixtures,
+//! RoBERTa's pooled vector and the embedding, against the same reference.
 //!
 //! `segments` prints the timestamped text of each 16 kHz mono WAV given, read by a Whisper
 //! preset's converted file with the `tokenizer.json` in the source folder, on the CPU (`flex`)
@@ -138,6 +141,11 @@ fn main() -> ExitCode {
         {
             sound::run(file.as_ref(), fixtures.as_ref())
         }
+        [command, preset, file, tokenizer, fixtures]
+            if command == "check" && preset == "clap-music-speech-text" =>
+        {
+            sound::run_texts(file.as_ref(), tokenizer.as_ref(), fixtures.as_ref())
+        }
         [command, preset, source, file, device, recordings @ ..]
             if command == "segments" && whisper::preset(preset).is_some() =>
         {
@@ -211,6 +219,9 @@ fn usage() {
         "       helicon-eval check m2m100-tokens <source folder> <tokens.json> <translations.json>"
     );
     eprintln!("       helicon-eval check clap-music-speech <file.bpk> <clips.json>");
+    eprintln!(
+        "       helicon-eval check clap-music-speech-text <file.bpk> <tokenizer.json> <texts.json>"
+    );
     eprintln!(
         "       helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>"
     );
