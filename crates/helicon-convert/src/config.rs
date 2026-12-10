@@ -122,6 +122,41 @@ pub fn opus_mt(config_json: &[u8]) -> Result<TranslatorConfig, String> {
     }
 }
 
+/// m2m100 418M's preset, if the published `config.json` describes the same model.
+///
+/// # Errors
+///
+/// Every field that differs, or the file not being a config.
+pub fn m2m100_418m(config_json: &[u8]) -> Result<TranslatorConfig, String> {
+    let config: Value =
+        serde_json::from_slice(config_json).map_err(|e| format!("config.json: {e}"))?;
+    let preset = TranslatorConfig::m2m100_418m();
+    let wanted: [(&str, Value); 16] = [
+        ("model_type", "m2m_100".into()),
+        ("d_model", preset.width.into()),
+        ("encoder_attention_heads", preset.heads.into()),
+        ("decoder_attention_heads", preset.heads.into()),
+        ("encoder_layers", preset.encoder_layers.into()),
+        ("decoder_layers", preset.decoder_layers.into()),
+        ("encoder_ffn_dim", preset.feed_forward.into()),
+        ("decoder_ffn_dim", preset.feed_forward.into()),
+        ("vocab_size", preset.vocab_size.into()),
+        ("max_position_embeddings", preset.positions.into()),
+        ("pad_token_id", preset.pad.into()),
+        ("decoder_start_token_id", preset.end.into()),
+        ("eos_token_id", preset.end.into()),
+        ("activation_function", "relu".into()),
+        ("scale_embedding", true.into()),
+        ("is_encoder_decoder", true.into()),
+    ];
+    let differ = differing(&config, &wanted);
+    if differ.is_empty() {
+        Ok(preset)
+    } else {
+        Err(format!("config.json: {}", differ.join("; ")))
+    }
+}
+
 /// Qwen3 0.6B's preset, if the published `config.json` describes the same model.
 ///
 /// # Errors

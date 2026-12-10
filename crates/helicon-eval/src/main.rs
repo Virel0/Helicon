@@ -6,6 +6,7 @@
 //! helicon-eval check qwen3-0.6b <source folder> <file.bpk>
 //! helicon-eval check <beat-this | beat-this-small> <file.bpk> <clips.json>
 //! helicon-eval check m2m100-tokens <source folder> <tokens.json> <translations.json>
+//! helicon-eval check m2m100 <source folder> <file.bpk> <translations.json>
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
 //! helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>
 //! helicon-eval tokens <tokenizer.json>
@@ -44,7 +45,9 @@
 //!
 //! `check m2m100-tokens` checks Helicon's tokenizer for m2m100, read from the publisher's
 //! folder, against fixtures made with the reference in `transformers` (`fixtures/m2m100`): the
-//! ids of every text and the text of every translation's tokens.
+//! ids of every text and the text of every translation's tokens. `check m2m100` checks the
+//! converted model against the same fixtures: the tokens of every translation, greedily and by
+//! beam search.
 //!
 //! `segments` prints the timestamped text of each 16 kHz mono WAV given, read by a Whisper
 //! preset's converted file with the `tokenizer.json` in the source folder, on the CPU (`flex`)
@@ -127,6 +130,11 @@ fn main() -> ExitCode {
         {
             many::tokens(source.as_ref(), tokens.as_ref(), translations.as_ref())
         }
+        [command, preset, source, file, translations]
+            if command == "check" && preset == "m2m100" =>
+        {
+            many::run(source.as_ref(), file.as_ref(), translations.as_ref())
+        }
         [command, preset, source, file, device, recordings @ ..]
             if command == "segments" && whisper::preset(preset).is_some() =>
         {
@@ -199,6 +207,7 @@ fn usage() {
     eprintln!(
         "       helicon-eval check m2m100-tokens <source folder> <tokens.json> <translations.json>"
     );
+    eprintln!("       helicon-eval check m2m100 <source folder> <file.bpk> <translations.json>");
     eprintln!(
         "       helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>"
     );
