@@ -2,4 +2,34 @@
 # weighs and the checksum it must have. The format and its rules are in
 # crates/helicon-manifest/src/lib.rs; `cargo test` checks this file against them.
 #
-# No model is published yet.
+# No model is released yet: these are the files a release will publish. Until then an admin
+# may place them in Melete's models folder by hand, and Melete checks them all the same.
+
+[[model]]
+name = "text-encoder"
+version = 1
+tier = 1
+task = "Text into vectors, for search by description, titles like one and picks"
+file = "text-encoder-1.bpk"
+sha256 = "19f3fee54e5f9446a3143ad64198f69807860c8e86a8c1f35d404676cfd0c93f"
+bytes = 213700352
+licence = "Apache-2.0"
+
+[model.source]
+name = "Granite Embedding 107M Multilingual, revision d6cffd338414d6a1c1f5decfad5fec62eebc90d5"
+url = "https://huggingface.co/ibm-granite/granite-embedding-107m-multilingual"
+licence = "Apache-2.0"
+sha256 = "ae6f20cc5dc433041118c900b652d87532e1335dade78c37765f0b94d1161283"
+attribution = "Granite Embedding Team, IBM. Changed by Helicon: fine-tuned for eight rounds on searches for titles (docs/decisions/eight-rounds.md)"
+
+[[model.extra]]
+file = "text-encoder-1-tokenizer.json"
+what = "Its tokenizer, as Granite Embedding 107M Multilingual publishes it"
+sha256 = "7fc9e475f2ac473f070052d92b0c46ec2b91d9cd672935feb6fd837a65d33f78"
+bytes = 9081382
+
+[[model.extra]]
+file = "text-encoder-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
