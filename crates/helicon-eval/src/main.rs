@@ -8,6 +8,7 @@
 //! helicon-eval check m2m100-tokens <source folder> <tokens.json> <translations.json>
 //! helicon-eval check m2m100 <source folder> <file.bpk> <translations.json>
 //! helicon-eval check htdemucs <file.bpk> <clips.json>
+//! helicon-eval check clap-music-speech <file.bpk> <clips.json>
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
 //! helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>
 //! helicon-eval tokens <tokenizer.json>
@@ -54,6 +55,10 @@
 //! single segments and from whole songs, against fixtures made with the publisher's Python code
 //! (`fixtures/htdemucs`).
 //!
+//! `check clap-music-speech` makes the drum clips its fixtures describe, at 48 kHz, and checks
+//! Helicon's spectrogram, the sound encoder's pooled numbers and the embedding against fixtures
+//! made with the reference in `transformers` (`fixtures/clap-music-speech`).
+//!
 //! `segments` prints the timestamped text of each 16 kHz mono WAV given, read by a Whisper
 //! preset's converted file with the `tokenizer.json` in the source folder, on the CPU (`flex`)
 //! or a GPU (`vulkan`, with the build's `vulkan` feature).
@@ -91,6 +96,7 @@ mod potion;
 mod reference;
 mod reference_tokens;
 mod score;
+mod sound;
 mod stems;
 mod taste;
 mod testset;
@@ -126,23 +132,10 @@ fn main() -> ExitCode {
         [command, preset, source, file, fixtures] if command == "check" && preset == "opus-mt" => {
             translation::run(source.as_ref(), file.as_ref(), fixtures.as_ref())
         }
-        [command, preset, file, fixtures]
-            if command == "check" && (preset == "beat-this" || preset == "beat-this-small") =>
+        [command, preset, rest @ ..]
+            if command == "check" && FIXTURE_CHECKS.contains(&preset.as_str()) =>
         {
-            beats::run(preset, file.as_ref(), fixtures.as_ref())
-        }
-        [command, preset, source, tokens, translations]
-            if command == "check" && preset == "m2m100-tokens" =>
-        {
-            many::tokens(source.as_ref(), tokens.as_ref(), translations.as_ref())
-        }
-        [command, preset, source, file, translations]
-            if command == "check" && preset == "m2m100" =>
-        {
-            many::run(source.as_ref(), file.as_ref(), translations.as_ref())
-        }
-        [command, preset, file, fixtures] if command == "check" && preset == "htdemucs" => {
-            stems::run(file.as_ref(), fixtures.as_ref())
+            check_fixtures(preset, rest)
         }
         [command, preset, source, file, device, recordings @ ..]
             if command == "segments" && whisper::preset(preset).is_some() =>
@@ -198,6 +191,36 @@ fn main() -> ExitCode {
     }
 }
 
+/// The checks against fixtures made once with a publisher's Python code.
+const FIXTURE_CHECKS: [&str; 6] = [
+    "beat-this",
+    "beat-this-small",
+    "m2m100-tokens",
+    "m2m100",
+    "htdemucs",
+    "clap-music-speech",
+];
+
+/// Runs the check against fixtures `preset`, one of [`FIXTURE_CHECKS`], with its arguments.
+fn check_fixtures(preset: &str, args: &[String]) -> Result<(), String> {
+    match (preset, args) {
+        ("beat-this" | "beat-this-small", [file, fixtures]) => {
+            beats::run(preset, file.as_ref(), fixtures.as_ref())
+        }
+        ("m2m100-tokens", [source, tokens, translations]) => {
+            many::tokens(source.as_ref(), tokens.as_ref(), translations.as_ref())
+        }
+        ("m2m100", [source, file, translations]) => {
+            many::run(source.as_ref(), file.as_ref(), translations.as_ref())
+        }
+        ("htdemucs", [file, fixtures]) => stems::run(file.as_ref(), fixtures.as_ref()),
+        ("clap-music-speech", [file, fixtures]) => sound::run(file.as_ref(), fixtures.as_ref()),
+        _ => Err(format!(
+            "check {preset}: the wrong number of arguments (see the usage with no arguments)"
+        )),
+    }
+}
+
 /// Prints how to run each command.
 fn usage() {
     eprintln!("usage: helicon-eval check <preset> <source folder> <file.bpk>");
@@ -218,6 +241,7 @@ fn usage() {
     );
     eprintln!("       helicon-eval check m2m100 <source folder> <file.bpk> <translations.json>");
     eprintln!("       helicon-eval check htdemucs <file.bpk> <clips.json>");
+    eprintln!("       helicon-eval check clap-music-speech <file.bpk> <clips.json>");
     eprintln!(
         "       helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>"
     );
