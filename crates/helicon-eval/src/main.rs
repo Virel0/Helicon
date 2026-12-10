@@ -129,23 +129,10 @@ fn main() -> ExitCode {
         [command, preset, source, file, fixtures] if command == "check" && preset == "opus-mt" => {
             translation::run(source.as_ref(), file.as_ref(), fixtures.as_ref())
         }
-        [command, preset, file, fixtures]
-            if command == "check" && (preset == "beat-this" || preset == "beat-this-small") =>
+        [command, preset, rest @ ..]
+            if command == "check" && FIXTURE_CHECKS.contains(&preset.as_str()) =>
         {
-            beats::run(preset, file.as_ref(), fixtures.as_ref())
-        }
-        [command, preset, source, tokens, translations]
-            if command == "check" && preset == "m2m100-tokens" =>
-        {
-            many::tokens(source.as_ref(), tokens.as_ref(), translations.as_ref())
-        }
-        [command, preset, file, fixtures] if command == "check" && preset == "htdemucs" => {
-            stems::run(file.as_ref(), fixtures.as_ref())
-        }
-        [command, preset, file, fixtures]
-            if command == "check" && preset == "clap-music-speech" =>
-        {
-            sound::run(file.as_ref(), fixtures.as_ref())
+            check_fixtures(preset, rest)
         }
         [command, preset, source, file, device, recordings @ ..]
             if command == "segments" && whisper::preset(preset).is_some() =>
@@ -198,6 +185,32 @@ fn main() -> ExitCode {
             eprintln!("helicon-eval: {why}");
             ExitCode::FAILURE
         }
+    }
+}
+
+/// The checks against fixtures made once with a publisher's Python code.
+const FIXTURE_CHECKS: [&str; 5] = [
+    "beat-this",
+    "beat-this-small",
+    "m2m100-tokens",
+    "htdemucs",
+    "clap-music-speech",
+];
+
+/// Runs the check against fixtures `preset`, one of [`FIXTURE_CHECKS`], with its arguments.
+fn check_fixtures(preset: &str, args: &[String]) -> Result<(), String> {
+    match (preset, args) {
+        ("beat-this" | "beat-this-small", [file, fixtures]) => {
+            beats::run(preset, file.as_ref(), fixtures.as_ref())
+        }
+        ("m2m100-tokens", [source, tokens, translations]) => {
+            many::tokens(source.as_ref(), tokens.as_ref(), translations.as_ref())
+        }
+        ("htdemucs", [file, fixtures]) => stems::run(file.as_ref(), fixtures.as_ref()),
+        ("clap-music-speech", [file, fixtures]) => sound::run(file.as_ref(), fixtures.as_ref()),
+        _ => Err(format!(
+            "check {preset}: the wrong number of arguments (see the usage with no arguments)"
+        )),
     }
 }
 
