@@ -64,22 +64,22 @@ fn splitmix(state: u64) -> (u64, u64) {
     (state, z ^ (z >> 31))
 }
 
-/// The clip's samples, by the same formula as the fixtures' script: a kick on each bar's first
-/// beat, a noise snare on the other beats, a noise hi-hat every half beat and a quiet low tone,
-/// all in 64 bits.
-fn samples(clip: &Clip, sample_rate: u32) -> Vec<f32> {
+/// A drum clip's samples, by the same formula as the fixtures' scripts: a kick on each bar's
+/// first beat, a noise snare on the other beats, a noise hi-hat every half beat and a quiet low
+/// tone, all in 64 bits. No beats a minute is silence.
+pub(crate) fn drums(seconds: f64, bpm: f64, metre: u64, seed: u64, sample_rate: u32) -> Vec<f32> {
     #[allow(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
         reason = "a clip's length in samples"
     )]
-    let count = (clip.seconds * f64::from(sample_rate)).round() as usize;
-    if clip.bpm == 0.0 {
+    let count = (seconds * f64::from(sample_rate)).round() as usize;
+    if bpm == 0.0 {
         return vec![0.0; count];
     }
-    let period = 60.0 / clip.bpm;
+    let period = 60.0 / bpm;
     let half = period / 2.0;
-    let mut state = clip.seed;
+    let mut state = seed;
     let tau = std::f64::consts::TAU;
     (0..count)
         .map(|i| {
@@ -96,7 +96,7 @@ fn samples(clip: &Clip, sample_rate: u32) -> Vec<f32> {
                 clippy::cast_sign_loss,
                 reason = "a beat's number"
             )]
-            let hit = if (beat as u64).is_multiple_of(clip.metre) {
+            let hit = if (beat as u64).is_multiple_of(metre) {
                 let pitch = 50.0 + 100.0 * (-since * 30.0).exp();
                 0.9 * (tau * pitch * since).sin() * (-since * 12.0).exp()
             } else {
@@ -112,8 +112,13 @@ fn samples(clip: &Clip, sample_rate: u32) -> Vec<f32> {
         .collect()
 }
 
+/// The clip's samples.
+fn samples(clip: &Clip, sample_rate: u32) -> Vec<f32> {
+    drums(clip.seconds, clip.bpm, clip.metre, clip.seed, sample_rate)
+}
+
 /// The largest difference between two lists of the same length, or why they can't be compared.
-fn widest(ours: &[f32], theirs: &[f32]) -> Result<f32, String> {
+pub(crate) fn widest(ours: &[f32], theirs: &[f32]) -> Result<f32, String> {
     if ours.len() != theirs.len() {
         return Err(format!("{} values against {}", ours.len(), theirs.len()));
     }

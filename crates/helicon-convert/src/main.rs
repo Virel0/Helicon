@@ -20,6 +20,9 @@
 //! For `qwen3-0.6b` it's `config.json`, `tokenizer.json` and `model.safetensors`: the config is
 //! checked against the preset, the tokenizer read as the model will read it, and it's saved in
 //! bfloat16, the precision it's published in.
+//! For `clap-music-speech` it's LAION CLAP's `larger_clap_music_and_speech` as `transformers`
+//! publishes it, `pytorch_model.bin`: the audio encoder and its projection are saved at full
+//! precision, the text half left out.
 //! Every weight is loaded by name, and the converter refuses if
 //! one is missing or one it doesn't know is left over. It prints the SHA-256 and size of the
 //! source and of the result, for `models.toml`. It reads and writes local files only.
@@ -41,8 +44,8 @@ use burn_store::{
 use helicon_models::translation::text::Text;
 use helicon_models::whisper::{self, END, FIRST_LANGUAGE, NON_SPEECH};
 use helicon_models::{
-    BeatTrackerConfig, Bpe, ImageEncoder, Positions, TextEncoderConfig, VoiceActivity,
-    WhisperConfig,
+    BeatTrackerConfig, Bpe, ImageEncoder, Positions, SoundEncoder, TextEncoderConfig,
+    VoiceActivity, WhisperConfig,
 };
 use sha2::{Digest, Sha256};
 
@@ -120,7 +123,7 @@ fn main() -> ExitCode {
     let [preset, source, out] = args.as_slice() else {
         eprintln!("usage: helicon-convert <preset> <source folder> <out.bpk>");
         eprintln!(
-            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small, opus-mt, qwen3-0.6b, beat-this, beat-this-small"
+            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small, opus-mt, qwen3-0.6b, beat-this, beat-this-small, clap-music-speech"
         );
         return ExitCode::from(2);
     };
@@ -153,6 +156,7 @@ fn main() -> ExitCode {
             &Path::new(source).join("small0.ckpt"),
             Path::new(out),
         ),
+        "clap-music-speech" => convert_sound_encoder(Path::new(source), Path::new(out)),
         _ => convert(preset, Path::new(source), Path::new(out)),
     };
     match result {
@@ -482,6 +486,53 @@ fn convert_beat_tracker(
         "preset        {name} ({} transformer layers, {} wide)",
         preset.layers, preset.width
     );
+    report(applied.applied.len(), &source_digest, out)
+}
+
+/// The reference's names for CLAP's audio layers that Helicon's differ from: Helicon's leave out
+/// the wrappers around single layers.
+const SOUND_RENAMES: [(&str, &str); 6] = [
+    (r"^audio_model\.audio_encoder\.", ""),
+    (r"^audio_projection\.", "projection."),
+    (r"\.attention\.self\.", ".attention."),
+    (r"\.attention\.output\.dense\.", ".attention.output."),
+    (r"\.intermediate\.dense\.", ".intermediate."),
+    (r"\.blocks\.(\d+)\.output\.dense\.", ".blocks.${1}.output."),
+];
+
+/// Converts LAION CLAP's audio encoder and its projection. Left unread: the text half, the
+/// logit scales (only training uses them), the batch norm's count of training batches, and the
+/// tables of relative positions, which Helicon computes.
+fn convert_sound_encoder(source: &Path, out: &Path) -> Result<(), String> {
+    let weights = source.join("pytorch_model.bin");
+    let source_digest = sha256_of(&weights)?;
+    let device = Device::flex();
+    let mut model = SoundEncoder::init(&device);
+    let mut store = PytorchStore::from_file(&weights);
+    for (from, to) in SOUND_RENAMES {
+        store = store.with_key_remapping(from, to);
+    }
+    let applied = model
+        .load_from(&mut store)
+        .map_err(|e| format!("{} can't be read: {e}", weights.display()))?;
+    let unknown: Vec<&String> = applied
+        .unused
+        .iter()
+        .filter(|name| {
+            !(name.starts_with("text_model.")
+                || name.starts_with("text_projection.")
+                || name.starts_with("logit_scale_")
+                || name.ends_with(".num_batches_tracked")
+                || name.ends_with(".relative_position_index"))
+        })
+        .collect();
+    if !applied.errors.is_empty() || !applied.missing.is_empty() || !unknown.is_empty() {
+        return Err(format!(
+            "the weights don't fit clap-music-speech: {applied}\nleft over: {unknown:?}"
+        ));
+    }
+    model.save(out).map_err(|e| e.to_string())?;
+    println!("preset        clap-music-speech (audio encoder and projection)");
     report(applied.applied.len(), &source_digest, out)
 }
 

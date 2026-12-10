@@ -125,6 +125,17 @@ cargo run --release -p helicon-convert -- beat-this /path/to/beat-this /path/to/
 cargo run --release -p helicon-eval -- check beat-this /path/to/out.bpk crates/helicon-eval/fixtures/beat-this/clips.json
 ```
 
+The sound encoder (the audio half of LAION CLAP's `larger_clap_music_and_speech`) is
+converted from `pytorch_model.bin` as `transformers` publishes it. It's checked against
+fixtures made once with the reference in `transformers`
+(`crates/helicon-eval/fixtures/clap-music-speech/make.py`): drum clips of up to ten seconds at
+48 kHz, their spectrograms, the encoder's pooled numbers and the embeddings:
+
+```sh
+cargo run --release -p helicon-convert -- clap-music-speech /path/to/larger_clap_music_and_speech /path/to/out.bpk
+cargo run --release -p helicon-eval -- check clap-music-speech /path/to/out.bpk crates/helicon-eval/fixtures/clap-music-speech/clips.json
+```
+
 To score and time an encoder on the test set (`flex` is the CPU; `vulkan` needs the build's
 `vulkan` feature), put `model.bpk` and `tokenizer.json` in a folder:
 
