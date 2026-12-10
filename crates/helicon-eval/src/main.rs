@@ -137,11 +137,6 @@ fn main() -> ExitCode {
         {
             check_fixtures(preset, rest)
         }
-        [command, preset, file, tokenizer, fixtures]
-            if command == "check" && preset == "clap-music-speech-text" =>
-        {
-            sound::run_texts(file.as_ref(), tokenizer.as_ref(), fixtures.as_ref())
-        }
         [command, preset, source, file, device, recordings @ ..]
             if command == "segments" && whisper::preset(preset).is_some() =>
         {
@@ -197,12 +192,13 @@ fn main() -> ExitCode {
 }
 
 /// The checks against fixtures made once with a publisher's Python code.
-const FIXTURE_CHECKS: [&str; 5] = [
+const FIXTURE_CHECKS: [&str; 6] = [
     "beat-this",
     "beat-this-small",
     "m2m100-tokens",
     "htdemucs",
     "clap-music-speech",
+    "clap-music-speech-text",
 ];
 
 /// Runs the check against fixtures `preset`, one of [`FIXTURE_CHECKS`], with its arguments.
@@ -216,6 +212,9 @@ fn check_fixtures(preset: &str, args: &[String]) -> Result<(), String> {
         }
         ("htdemucs", [file, fixtures]) => stems::run(file.as_ref(), fixtures.as_ref()),
         ("clap-music-speech", [file, fixtures]) => sound::run(file.as_ref(), fixtures.as_ref()),
+        ("clap-music-speech-text", [file, tokenizer, fixtures]) => {
+            sound::run_texts(file.as_ref(), tokenizer.as_ref(), fixtures.as_ref())
+        }
         _ => Err(format!(
             "check {preset}: the wrong number of arguments (see the usage with no arguments)"
         )),
