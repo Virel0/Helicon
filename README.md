@@ -29,7 +29,7 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `crates/helicon-checks` | Checks on this repository: decision records and the manifest |
 | `crates/helicon-models` | The models, in Burn, and a compact SentencePiece tokenizer: given bytes, text, audio or pictures, they give numbers back |
 | `crates/helicon-convert` | Turns a publisher's weights into the file Helicon publishes |
-| `crates/helicon-eval` | Checks a converted model and the tokenizer against the publishers' reference implementations, and scores and times encoders on the test set in its `data` folder |
+| `crates/helicon-eval` | Checks a converted model and the tokenizer against the publishers' reference implementations, scores and times encoders on the test set in its `data` folder, and measures the taste ranking on synthetic people |
 | `crates/helicon-teach` | Asks an open teacher model for invented training data, through files, and screens its answers against the test set |
 | `crates/helicon-train` | Fine-tunes a text encoder on that data, on the CPU or a GPU through Vulkan |
 
@@ -156,6 +156,19 @@ The encoder folder holds `model.bpk` and `tokenizer.json`. One title in twenty i
 and how well its searches find it is printed before training and after each round; the test
 set isn't read. To score the result, put `out.bpk` as `model.bpk` in a folder with the same
 `tokenizer.json` and run `helicon-eval score`.
+
+## Taste
+
+`helicon_models::taste` ranks titles for one person from the text encoder's vectors of what
+they finished or liked, against how crowded each title's part of the library is
+([`docs/decisions/taste-model.md`](docs/decisions/taste-model.md)). `helicon-eval taste`
+measures it, and simpler ways, on synthetic people made from the training set's invented
+titles; settings are chosen on the `dev` people, and the `test` people are for reporting. The
+titles' vectors are kept in the last file given and read from it on later runs:
+
+```sh
+cargo run --release -p helicon-eval -- taste granite-107m-multilingual /path/to/encoder /path/to/train.json dev /path/to/vectors.bin
+```
 
 ## Licence
 

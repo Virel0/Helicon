@@ -13,6 +13,7 @@
 #![forbid(unsafe_code)]
 
 pub mod image_encoder;
+pub mod taste;
 pub mod text_encoder;
 pub mod title;
 pub mod tokens;
