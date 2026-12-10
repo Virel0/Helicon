@@ -16,7 +16,8 @@ use std::time::Instant;
 
 use burn::tensor::{Device, Int, Tensor, TensorData};
 use candle_transformers::models::marian as reference;
-use helicon_models::translation::{self, text::Text};
+use helicon_models::translation::{self, Search, text::Text};
+use helicon_models::{Translator, TranslatorConfig};
 use serde::Deserialize;
 
 /// The least cosine accepted between Helicon's and candle's vectors or scores.
@@ -30,6 +31,7 @@ const LONGEST: usize = 256;
 struct Fixtures {
     model: String,
     revision: String,
+    beams: usize,
     cases: Vec<Case>,
 }
 
@@ -40,6 +42,8 @@ struct Case {
     source_ids: Vec<u32>,
     greedy_ids: Vec<u32>,
     greedy_text: String,
+    beam_ids: Vec<u32>,
+    beam_text: String,
 }
 
 /// Checks the converted `file` against the model in `source` and the fixtures in `fixtures`.
@@ -60,79 +64,147 @@ pub fn run(source: &Path, file: &Path, fixtures: &Path) -> Result<(), String> {
     let ours = config
         .load(read(file)?, &device)
         .map_err(|e| e.to_string())?;
-    let mut theirs = Reference::load(source)?;
+    let mut pair = Pair {
+        theirs: Reference::load(source)?,
+        config,
+        text,
+        ours,
+        device,
+        beams: fixtures.beams,
+    };
     println!("{} at {}", fixtures.model, fixtures.revision);
-    let positions_differ = theirs.positions_differ(config.width, &device)?;
+    let positions_differ = pair
+        .theirs
+        .positions_differ(pair.config.width, &pair.device)?;
     println!("{positions_differ:.2e} the fixed positions against the stored ones");
     let mut failed = usize::from(positions_differ > 1e-4);
-    let mut seconds = 0.0;
-    let mut written = 0;
+    let (mut seconds, mut written, mut beam_seconds, mut beams_same) = (0.0, 0, 0.0, 0);
     for case in &fixtures.cases {
-        let ids = text.source_ids(&case.text);
-        let same_ids = ids == case.source_ids;
-        let encoded = ours.encode(ids_tensor(&case.source_ids, &device));
-        let encoder = worst_rows(
-            &values(encoded.clone())?,
-            &theirs.encode(&case.source_ids)?,
-            config.width,
-        );
-        let expected = case
-            .greedy_ids
-            .strip_prefix(&[config.pad])
-            .unwrap_or(&case.greedy_ids);
-        let expected = expected.strip_suffix(&[config.end]).unwrap_or(expected);
-        let mut read_ids = vec![config.pad];
-        read_ids.extend_from_slice(expected);
-        let our_scores = values(ours.scores(ours.decode(ids_tensor(&read_ids, &device), encoded)))?;
-        let their_scores = theirs.scores(&case.source_ids, &read_ids)?;
-        let scores = worst_rows(&our_scores, &their_scores, config.vocab_size);
-        let started = Instant::now();
-        let greedy = ours
-            .translate(&case.source_ids, LONGEST, &device)
-            .map_err(|e| e.to_string())?;
-        seconds += started.elapsed().as_secs_f64();
-        written += greedy.len() + 1;
-        let translated = text.text(&greedy);
-        let same_greedy = greedy == expected;
-        let same_text = translated == case.greedy_text;
-        let ok =
-            same_ids && encoder >= AGREEMENT && scores >= AGREEMENT && same_greedy && same_text;
-        failed += usize::from(!ok);
-        println!(
-            "{} tokens {}  encoder {encoder:.6}  scores {scores:.6}  greedy {}  {:?} -> {:?}",
-            if same_ids { "same" } else { "OTHER" },
-            ids.len(),
-            if same_greedy && same_text {
-                "same"
-            } else {
-                "OTHER"
-            },
-            case.text,
-            translated,
-        );
-        if !same_ids {
-            println!("    ours {ids:?}\n    theirs {:?}", case.source_ids);
-        }
-        if !same_greedy || !same_text {
-            println!(
-                "    theirs {:?} {expected:?}\n    ours {greedy:?}",
-                case.greedy_text
-            );
-        }
+        let outcome = pair.check(case)?;
+        failed += usize::from(!outcome.ok);
+        seconds += outcome.greedy_seconds;
+        written += outcome.written;
+        beam_seconds += outcome.beam_seconds;
+        beams_same += usize::from(outcome.same_beam);
     }
+    let cases = fixtures.cases.len();
     println!(
         "{:.0} tokens a second written greedily on the CPU",
         f64::from(u32::try_from(written).unwrap_or(u32::MAX)) / seconds.max(1e-9)
+    );
+    println!(
+        "beam search ({} beams): {beams_same} of {cases} the publisher's, {:.2} s a text",
+        fixtures.beams,
+        beam_seconds / f64::from(u32::try_from(cases).unwrap_or(1).max(1))
     );
     if failed == 0 {
         println!("every text agrees");
         Ok(())
     } else {
-        Err(format!(
-            "{failed} of {} checks disagree",
-            fixtures.cases.len() + 1
-        ))
+        Err(format!("{failed} of {} checks disagree", cases + 1))
     }
+}
+
+/// One pair's model, tokenizer and reference.
+struct Pair {
+    config: TranslatorConfig,
+    text: Text,
+    ours: Translator,
+    theirs: Reference,
+    device: Device,
+    beams: usize,
+}
+
+/// How one test text came out.
+struct Outcome {
+    ok: bool,
+    greedy_seconds: f64,
+    written: usize,
+    beam_seconds: f64,
+    same_beam: bool,
+}
+
+impl Pair {
+    /// Checks one test text, printing how it came out.
+    fn check(&mut self, case: &Case) -> Result<Outcome, String> {
+        let (config, device) = (&self.config, &self.device);
+        let ids = self.text.source_ids(&case.text);
+        let same_ids = ids == case.source_ids;
+        let encoded = self.ours.encode(ids_tensor(&case.source_ids, device));
+        let encoder = worst_rows(
+            &values(encoded.clone())?,
+            &self.theirs.encode(&case.source_ids)?,
+            config.width,
+        );
+        let expected = strip(&case.greedy_ids, config.pad, config.end);
+        let mut read_ids = vec![config.pad];
+        read_ids.extend_from_slice(&expected);
+        let our_scores = values(
+            self.ours
+                .scores(self.ours.decode(ids_tensor(&read_ids, device), encoded)),
+        )?;
+        let their_scores = self.theirs.scores(&case.source_ids, &read_ids)?;
+        let scores = worst_rows(&our_scores, &their_scores, config.vocab_size);
+        let started = Instant::now();
+        let greedy = self
+            .ours
+            .translate(&case.source_ids, LONGEST, device)
+            .map_err(|e| e.to_string())?;
+        let greedy_seconds = started.elapsed().as_secs_f64();
+        let translated = self.text.text(&greedy);
+        let same_greedy = greedy == expected && translated == case.greedy_text;
+        let search = Search {
+            beams: self.beams,
+            longest: LONGEST,
+        };
+        let started = Instant::now();
+        let beam = self
+            .ours
+            .translate_beams(&case.source_ids, search, device)
+            .map_err(|e| e.to_string())?;
+        let beam_seconds = started.elapsed().as_secs_f64();
+        let expected_beam = strip(&case.beam_ids, config.pad, config.end);
+        let beam_text = self.text.text(&beam);
+        let same_beam = beam == expected_beam && beam_text == case.beam_text;
+        let same = |yes: bool| if yes { "same" } else { "OTHER" };
+        println!(
+            "{} tokens {}  encoder {encoder:.6}  scores {scores:.6}  greedy {}  beams {}  {:?} -> {:?}",
+            same(same_ids),
+            ids.len(),
+            same(same_greedy),
+            same(same_beam),
+            case.text,
+            beam_text,
+        );
+        if !same_ids {
+            println!("    ours {ids:?}\n    theirs {:?}", case.source_ids);
+        }
+        if !same_greedy {
+            println!(
+                "    greedy: theirs {:?} {expected:?}\n            ours {translated:?} {greedy:?}",
+                case.greedy_text
+            );
+        }
+        if !same_beam {
+            println!(
+                "    beams: theirs {:?} {expected_beam:?}\n           ours {beam_text:?} {beam:?}",
+                case.beam_text
+            );
+        }
+        Ok(Outcome {
+            ok: same_ids && encoder >= AGREEMENT && scores >= AGREEMENT && same_greedy && same_beam,
+            greedy_seconds,
+            written: greedy.len() + 1,
+            beam_seconds,
+            same_beam,
+        })
+    }
+}
+
+/// `ids` without the padding they start from or the end they finish with.
+fn strip(ids: &[u32], pad: u32, end: u32) -> Vec<u32> {
+    let ids = ids.strip_prefix(&[pad]).unwrap_or(ids);
+    ids.strip_suffix(&[end]).unwrap_or(ids).to_vec()
 }
 
 /// `ids` as a batch of one.
