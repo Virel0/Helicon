@@ -9,11 +9,13 @@
 //! - [`voice_activity`]: how likely each 32 ms of a recording is to be speech.
 //! - [`whisper`]: which language a recording is spoken in.
 //! - [`translation`]: a line of text in one language into another.
+//! - [`stems`]: music split into drums, bass, vocals and the rest.
 
 #![forbid(unsafe_code)]
 
 pub mod bpe;
 pub mod image_encoder;
+pub mod stems;
 pub mod taste;
 pub mod text_encoder;
 pub mod title;

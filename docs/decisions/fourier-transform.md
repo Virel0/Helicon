@@ -1,0 +1,5 @@
+Decision: A long Fourier transform, such as the 4,096-point one HT-Demucs reads its spectrogram with, is computed by `rustfft` (pinned, MIT or Apache-2.0, pure Rust, no dependencies beyond small numeric crates already in the build), at 64 bits, on the CPU. `helicon_models::stems::spectrum` is HT-Demucs's spectrogram and its inverse made that way, as the publisher's `_spec` and `_ispec` make them with `torch.stft` and `torch.istft`. Short transforms with a fixed window (Whisper's and the beat tracker's front ends) stay matrix products, so they run on whatever device the model does.
+
+Why: A transform by matrix product takes the window's length squared in steps; at 4,096 points and the eight channels a separated segment turns back into sound, that's tens of times slower than a fast transform, and the matrices for both directions would take about 130 MB. The spectrogram is small next to the model, so computing it on the CPU costs nothing that matters. Checked against the publisher's: the inverse loses the same sound near a segment's ends as `torch` does (0.284649 for a test tone), and gives the rest back to 1e-5.
+
+Date: 2026-12-10
