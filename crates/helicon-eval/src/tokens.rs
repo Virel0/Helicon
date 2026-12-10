@@ -1,10 +1,16 @@
 //! Helicon's compact tokenizer against the reference, the general `tokenizers` crate reading
 //! the same file: every text of the test set, then seeded random texts built from the pieces
 //! that trip tokenizers up.
+//!
+//! A byte-level BPE file (a language model's) is read by Helicon's [`Bpe`] instead, and both
+//! the ids and the text they give back are compared. Special tokens' names in a text are read
+//! as text by both; the random texts hold none of the file's other added tokens (`<think>`),
+//! which the reference reads as tokens and Helicon as text.
 
 use std::path::Path;
 
-use helicon_models::Tokens;
+use helicon_models::{Bpe, Tokens};
+use tokenizers::Tokenizer;
 
 use crate::reference_tokens;
 use crate::testset;
@@ -76,6 +82,34 @@ const FRAGMENTS: [&str; 58] = [
     "Ǆ",
 ];
 
+/// More pieces for byte-level BPE: contractions in both cases, runs of digits, the spaces and
+/// line breaks its pattern treats apart, code, invalid-looking bytes' characters, and Qwen's
+/// special tokens' names.
+const BPE_FRAGMENTS: [&str; 22] = [
+    "'S",
+    "'ll",
+    "'RE",
+    "don't",
+    "12345",
+    "3.14",
+    "\n",
+    "\n\n",
+    " \n ",
+    "x  \n",
+    "\r\r\n",
+    "fn main() {}",
+    "    let x = 1;",
+    "<div class=\"a\">",
+    "Ā",
+    "Ġ",
+    "ĉ",
+    "<|im_start|>",
+    "<|im_end|>",
+    "<|endoftext|>",
+    "user",
+    "assistant",
+];
+
 /// A small seeded generator (splitmix64), so every run compares the same texts.
 struct Seeded(u64);
 
@@ -97,6 +131,14 @@ impl Seeded {
 /// Compares both tokenizers from `file`, printing how many texts agree.
 pub fn run(file: &Path) -> Result<(), String> {
     let json = std::fs::read(file).map_err(|e| format!("{} can't be read: {e}", file.display()))?;
+    let kind: serde_json::Value = serde_json::from_slice(&json).map_err(|e| e.to_string())?;
+    if kind
+        .pointer("/model/type")
+        .and_then(serde_json::Value::as_str)
+        == Some("BPE")
+    {
+        return run_bpe(&json);
+    }
     let ours = Tokens::from_bytes(&json, 512).map_err(|e| e.to_string())?;
     let theirs = reference_tokens::Tokens::from_bytes(&json, 512).map_err(|e| e.to_string())?;
     drop(json);
@@ -139,6 +181,62 @@ pub fn run(file: &Path) -> Result<(), String> {
     );
     if differ > 0 {
         return Err(format!("{differ} texts give other ids than the reference"));
+    }
+    Ok(())
+}
+
+/// Compares Helicon's byte-level BPE with the reference on the test set's texts and seeded
+/// random ones: the ids of each, and the text the ids give back.
+fn run_bpe(json: &[u8]) -> Result<(), String> {
+    let ours = Bpe::from_bytes(json).map_err(|e| e.to_string())?;
+    let mut theirs = Tokenizer::from_bytes(json).map_err(|e| e.to_string())?;
+    theirs.with_padding(None);
+    theirs.set_encode_special_tokens(true);
+    theirs.with_truncation(None).map_err(|e| e.to_string())?;
+
+    let set = testset::load()?;
+    let mut texts: Vec<String> = vec![String::new()];
+    for title in &set.titles {
+        texts.push(format!("{}. {}", title.name, title.description));
+    }
+    texts.extend(set.queries.iter().map(|q| q.text.clone()));
+    let pieces: Vec<&str> = FRAGMENTS.iter().chain(&BPE_FRAGMENTS).copied().collect();
+    let mut seeded = Seeded(11);
+    for _ in 0..RANDOM_TEXTS {
+        let parts = seeded.below(40);
+        let text: String = (0..parts)
+            .filter_map(|_| pieces.get(seeded.below(pieces.len())))
+            .copied()
+            .collect();
+        texts.push(text);
+    }
+
+    let mut differ = 0_usize;
+    for text in &texts {
+        let a = ours.ids(text).map_err(|e| e.to_string())?;
+        let b = theirs
+            .encode(text.as_str(), false)
+            .map_err(|e| e.to_string())?
+            .get_ids()
+            .to_vec();
+        let back = ours.text(&a);
+        let their_back = theirs.decode(&b, false).map_err(|e| e.to_string())?;
+        if a != b || back != their_back {
+            differ += 1;
+            if differ <= 5 {
+                println!(
+                    "differs: {text:?}\n  ours   {a:?} {back:?}\n  theirs {b:?} {their_back:?}"
+                );
+            }
+        }
+    }
+    println!(
+        "{} of {} texts give the same ids and the same text back",
+        texts.len() - differ,
+        texts.len()
+    );
+    if differ > 0 {
+        return Err(format!("{differ} texts differ from the reference"));
     }
     Ok(())
 }

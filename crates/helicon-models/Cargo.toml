@@ -18,9 +18,11 @@ vulkan = ["burn/vulkan"]
 [dependencies]
 burn.workspace = true
 burn-store.workspace = true
+fancy-regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 spm_precompiled.workspace = true
+unicode-normalization.workspace = true
 
 [dev-dependencies]
 burn = { workspace = true, features = ["flex", "rayon", "simd", "autodiff", "optim"] }
