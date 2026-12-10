@@ -1,7 +1,9 @@
 //! The publisher's `config.json`, checked against a preset, so weights are never converted
 //! into a model of another shape.
 
-use helicon_models::{Positions, TextEncoderConfig, TranslatorConfig, WhisperConfig};
+use helicon_models::{
+    LanguageModelConfig, Positions, TextEncoderConfig, TranslatorConfig, WhisperConfig,
+};
 use serde_json::Value;
 
 /// Whether the published `config.json` describes the model `preset` is.
@@ -111,6 +113,42 @@ pub fn opus_mt(config_json: &[u8]) -> Result<TranslatorConfig, String> {
         ("share_encoder_decoder_embeddings", true.into()),
         ("add_final_layer_norm", false.into()),
         ("add_bias_logits", false.into()),
+    ];
+    let differ = differing(&config, &wanted);
+    if differ.is_empty() {
+        Ok(preset)
+    } else {
+        Err(format!("config.json: {}", differ.join("; ")))
+    }
+}
+
+/// Qwen3 0.6B's preset, if the published `config.json` describes the same model.
+///
+/// # Errors
+///
+/// Every field that differs, or the file not being a config.
+pub fn qwen3_0_6b(config_json: &[u8]) -> Result<LanguageModelConfig, String> {
+    let config: Value =
+        serde_json::from_slice(config_json).map_err(|e| format!("config.json: {e}"))?;
+    let preset = LanguageModelConfig::qwen3_0_6b();
+    let wanted: [(&str, Value); 17] = [
+        ("model_type", "qwen3".into()),
+        ("vocab_size", preset.vocab_size.into()),
+        ("hidden_size", preset.width.into()),
+        ("num_hidden_layers", preset.layers.into()),
+        ("num_attention_heads", preset.heads.into()),
+        ("num_key_value_heads", preset.kv_heads.into()),
+        ("head_dim", preset.head_width.into()),
+        ("intermediate_size", preset.feed_forward.into()),
+        ("rope_theta", 1_000_000.into()),
+        ("rms_norm_eps", preset.norm_epsilon.into()),
+        ("max_position_embeddings", preset.positions.into()),
+        ("hidden_act", "silu".into()),
+        ("attention_bias", false.into()),
+        ("tie_word_embeddings", true.into()),
+        ("use_sliding_window", false.into()),
+        ("rope_scaling", Value::Null),
+        ("torch_dtype", "bfloat16".into()),
     ];
     let differ = differing(&config, &wanted);
     if differ.is_empty() {
@@ -241,6 +279,27 @@ mod tests {
         assert!(why.contains("d_model is 512, not 384"), "{why}");
         let scaled = published.replace("false", "true");
         assert!(whisper_matches(&tiny, scaled.as_bytes()).is_err());
+    }
+
+    #[test]
+    fn qwen3s_config_fits_and_another_doesnt() {
+        let published = r#"{"model_type": "qwen3", "vocab_size": 151936, "hidden_size": 1024,
+            "num_hidden_layers": 28, "num_attention_heads": 16, "num_key_value_heads": 8,
+            "head_dim": 128, "intermediate_size": 3072, "rope_theta": 1000000,
+            "rms_norm_eps": 1e-06, "max_position_embeddings": 40960, "hidden_act": "silu",
+            "attention_bias": false, "tie_word_embeddings": true, "use_sliding_window": false,
+            "rope_scaling": null, "torch_dtype": "bfloat16"}"#;
+        assert_eq!(
+            qwen3_0_6b(published.as_bytes()),
+            Ok(LanguageModelConfig::qwen3_0_6b())
+        );
+        let larger = published.replace("\"num_hidden_layers\": 28", "\"num_hidden_layers\": 36");
+        assert!(qwen3_0_6b(larger.as_bytes()).is_err());
+        let scaled = published.replace(
+            "\"rope_scaling\": null",
+            "\"rope_scaling\": {\"type\": \"yarn\"}",
+        );
+        assert!(qwen3_0_6b(scaled.as_bytes()).is_err());
     }
 
     #[test]

@@ -3,6 +3,7 @@
 //! ```text
 //! helicon-eval check <preset> <source folder> <file.bpk> [recording.wav | picture.ppm ...]
 //! helicon-eval check opus-mt <source folder> <file.bpk> <fixtures.json>
+//! helicon-eval check qwen3-0.6b <source folder> <file.bpk>
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
 //! helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>
 //! helicon-eval tokens <tokenizer.json>
@@ -30,6 +31,10 @@
 //! compares the encoder's output and the decoder's scores, and checks Helicon's tokenizer and
 //! greedy translations against fixtures made with the publisher's Python code
 //! (`fixtures/opus-mt`).
+//!
+//! `check qwen3-0.6b` gives Helicon's language model and candle's the same chat-formatted
+//! prompts and compares every position's output, the last position's scores and the tokens
+//! each writes greedily.
 //!
 //! `segments` prints the timestamped text of each 16 kHz mono WAV given, read by a Whisper
 //! preset's converted file with the `tokenizer.json` in the source folder, on the CPU (`flex`)
@@ -61,6 +66,7 @@ use helicon_models::{TextEncoderConfig, TranslatorConfig};
 mod check;
 mod encoder;
 mod image;
+mod language;
 mod potion;
 mod reference;
 mod reference_tokens;
@@ -92,6 +98,9 @@ fn main() -> ExitCode {
         {
             let pictures: Vec<std::path::PathBuf> = pictures.iter().map(Into::into).collect();
             image::run(source.as_ref(), file.as_ref(), &pictures)
+        }
+        [command, preset, source, file] if command == "check" && preset == "qwen3-0.6b" => {
+            language::run(source.as_ref(), file.as_ref())
         }
         [command, preset, source, file, fixtures] if command == "check" && preset == "opus-mt" => {
             translation::run(source.as_ref(), file.as_ref(), fixtures.as_ref())
@@ -150,6 +159,7 @@ fn main() -> ExitCode {
             eprintln!(
                 "       helicon-eval check opus-mt <source folder> <file.bpk> <fixtures.json>"
             );
+            eprintln!("       helicon-eval check qwen3-0.6b <source folder> <file.bpk>");
             eprintln!(
                 "       helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>"
             );
