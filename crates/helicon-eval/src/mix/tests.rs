@@ -127,6 +127,10 @@ fn scores_count_genres_by_group_and_every_other_output() {
     assert!((s.length - 0.5).abs() < 1e-6);
     assert!((s.length_kind - 1.0).abs() < 1e-6);
     assert!((s.history - 0.5).abs() < 1e-6);
+    // Only the first asks for a length, and gets the wrong one; only the second asks for a
+    // history wish, and gets the wrong one.
+    assert!(s.length_asked.abs() < 1e-6);
+    assert!(s.history_asked.abs() < 1e-6);
     let unseen = Scores::of(&held, &reads, &[false, false, true, false]);
     // Genre 2 fits the first and wasn't chosen, but is among its five likeliest.
     assert!(unseen.recall.abs() < 1e-6);

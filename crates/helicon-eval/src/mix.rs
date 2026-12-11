@@ -272,6 +272,10 @@ pub struct Scores {
     pub length_kind: f32,
     /// History wishes right.
     pub history: f32,
+    /// Of the descriptions asking for a length limit, those given exactly theirs.
+    pub length_asked: f32,
+    /// Of the descriptions asking for a history wish, those given theirs.
+    pub history_asked: f32,
 }
 
 impl Scores {
@@ -281,6 +285,7 @@ impl Scores {
         let (mut hit, mut chosen, mut wanted, mut top_hit) = (0, 0, 0, 0);
         let mut years = [0_usize; 5];
         let (mut length, mut kind, mut history) = (0, 0, 0);
+        let mut asked = [0_usize; 4];
         for (d, r) in held.iter().zip(reads) {
             let counted = |g: &usize| in_group(g) && !d.unsure.contains(g);
             let want: Vec<usize> = d.wish.genres.iter().copied().filter(counted).collect();
@@ -309,6 +314,14 @@ impl Scores {
             length += usize::from(d.wish.length == r.wish.length);
             kind += usize::from(kind_of(d.wish.length) == kind_of(r.wish.length));
             history += usize::from(d.wish.history == r.wish.history);
+            if d.wish.length != Length::Any {
+                asked[0] += 1;
+                asked[1] += usize::from(d.wish.length == r.wish.length);
+            }
+            if d.wish.history != History::Any {
+                asked[2] += 1;
+                asked[3] += usize::from(d.wish.history == r.wish.history);
+            }
         }
         #[allow(clippy::cast_precision_loss, reason = "counts of a few thousand")]
         let share = |a: usize, b: usize| {
@@ -330,6 +343,8 @@ impl Scores {
             length: share(length, n),
             length_kind: share(kind, n),
             history: share(history, n),
+            length_asked: share(asked[1], asked[0]),
+            history_asked: share(asked[3], asked[2]),
         }
     }
 }
@@ -384,7 +399,9 @@ fn table(held: &[&SetDescription], seen: &[bool], ways: &[(&str, &Vec<Read>)]) -
     row("years: none, when not asked", &|s| s.2.years_none);
     row("length: exact", &|s| s.2.length);
     row("length: none/shorter/longer", &|s| s.2.length_kind);
+    row("length: exact, when asked", &|s| s.2.length_asked);
     row("history", &|s| s.2.history);
+    row("history: right, when asked", &|s| s.2.history_asked);
     out
 }
 
