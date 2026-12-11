@@ -13,6 +13,7 @@
 //! - [`stems`]: music split into drums, bass, vocals and the rest.
 //! - [`sound_encoder`]: sound into a vector that says what it sounds like.
 //! - [`description_encoder`]: a description of a sound into the same kind of vector.
+//! - [`mix_rules`]: what a mix description asks of a smart playlist's rules.
 
 #![forbid(unsafe_code)]
 
@@ -21,6 +22,7 @@ pub mod bpe;
 pub mod description_encoder;
 pub mod image_encoder;
 pub mod language;
+pub mod mix_rules;
 pub mod sound_encoder;
 pub mod stems;
 pub mod taste;
