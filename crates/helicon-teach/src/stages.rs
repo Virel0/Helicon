@@ -389,9 +389,14 @@ pub fn summary(answers: &Answers) -> String {
 
 /// The language `seed` picks, each as often as its weight says.
 pub fn language(seed: u64) -> &'static Language {
-    let total: u64 = LANGUAGES.iter().map(|l| l.weight).sum();
+    weighted(LANGUAGES, seed)
+}
+
+/// The language of `languages` that `seed` picks, each as often as its weight says.
+pub fn weighted(languages: &'static [Language], seed: u64) -> &'static Language {
+    let total: u64 = languages.iter().map(|l| l.weight).sum();
     let mut left = mix(seed) % total.max(1);
-    for language in LANGUAGES {
+    for language in languages {
         if left < language.weight {
             return language;
         }
