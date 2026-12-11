@@ -33,3 +33,23 @@ file = "text-encoder-1-licence.txt"
 what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
 sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
 bytes = 11358
+
+# Trained by Helicon (docs/decisions/mix-rules.md) on mix descriptions and their labels written
+# by the open teacher, Qwen3-30B-A3B-Instruct-2507, Apache-2.0 (docs/decisions/open-teacher.md).
+# It reads text-encoder 1's vectors, of a description and of a library's genre names, so it
+# runs only beside that encoder.
+[[model]]
+name = "mix-rules"
+version = 1
+tier = 1
+task = "A mix description into the genres, years, song length and listening history it asks for"
+file = "mix-rules-1.bpk"
+sha256 = "34d9ba795092fa43497ea1e4e5fc075c1c9db94237e3e8d54188cd024b8b1b04"
+bytes = 409108
+licence = "Apache-2.0"
+
+[[model.extra]]
+file = "mix-rules-1-licence.txt"
+what = "The Apache License 2.0, its weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
