@@ -179,3 +179,29 @@ fn a_genre_only_one_label_chose_is_not_counted() {
     // Without it, six genres are left to rank, and the one that fits is first.
     assert!((s.recall_top - 1.0).abs() < 1e-6);
 }
+
+#[test]
+fn keywords_found_win_over_the_head() {
+    let read = |years, length, history| Read {
+        scores: vec![0.3],
+        wish: Wish {
+            genres: vec![0],
+            years,
+            length,
+            history,
+        },
+    };
+    let head = read(Some((1990, 1999)), Length::Under(4), History::Favourites);
+    let rules = read(Some((1980, 1989)), Length::Any, History::Any);
+    let both = with_keywords(&head, &rules);
+    assert_eq!(both.wish.years, Some((1980, 1989)));
+    assert_eq!(both.wish.length, Length::Under(4));
+    assert_eq!(both.wish.history, History::Favourites);
+    assert_eq!(both.wish.genres, [0]);
+    let none = with_keywords(
+        &read(None, Length::Any, History::Any),
+        &read(None, Length::Over(7), History::NeverPlayed),
+    );
+    assert_eq!(none.wish.length, Length::Over(7));
+    assert_eq!(none.wish.history, History::NeverPlayed);
+}

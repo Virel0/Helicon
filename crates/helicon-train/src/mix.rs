@@ -10,8 +10,9 @@ use burn::tensor::{Device, Tensor, TensorData};
 use helicon_models::MixRules;
 use helicon_models::mix_rules::{DECADES, History, Length, MixSet, decades_of, years_of};
 
-/// Passes over the training descriptions.
-pub const ROUNDS: usize = 60;
+/// Passes over the training descriptions: 120 did a little better than 60 on descriptions
+/// held back from training data only, and no worse on any output.
+pub const ROUNDS: usize = 120;
 
 /// Descriptions in a batch.
 pub const BATCH: usize = 64;
@@ -26,6 +27,9 @@ pub const WEIGHT_DECAY: f32 = 0.05;
 /// How much a genre that fits counts against one that doesn't: a description fits a few of a
 /// few hundred, and without it the head learns to choose none.
 pub const FIT_WEIGHT: f32 = 4.0;
+
+/// The seed of the head's random starting weights, so a training run can be repeated.
+pub const SEED: u64 = 77;
 
 /// One training description in this many sets the thresholds instead.
 pub const DEV_ONE_IN: usize = 10;
@@ -192,6 +196,7 @@ pub fn run(train: &Rows, dev: &Rows, device: &Device) -> Result<MixRules, String
         .first()
         .map(Vec::len)
         .ok_or("nothing to train on")?;
+    device.seed(SEED);
     let mut head = MixRules::init(width, device).train();
     let mut optimizer = AdamWConfig::new().with_weight_decay(WEIGHT_DECAY).init();
     println!(

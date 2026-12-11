@@ -1,7 +1,9 @@
 //! Scores the mix head on the held-back descriptions of its set, against a way with no
 //! training: genres by the plain likeness of the description's vector and each genre name's,
 //! chosen past the threshold that does best on the training descriptions; years, song length
-//! and history by keyword rules, which give none when no keyword is found.
+//! and history by keyword rules, which give none when no keyword is found. It also scores
+//! giving nothing at all, and the head with the keyword rules' years, length and history
+//! wherever a keyword was found.
 //!
 //! Genres are scored against every genre name in the set, those held back from training
 //! included, and reported for the genre names trained on and those never seen apart. A genre
@@ -65,10 +67,16 @@ pub fn run(set: &Path, head: &Path) -> Result<(), String> {
             wish: nothing(),
         })
         .collect();
+    let both: Vec<Read> = learned
+        .iter()
+        .zip(&plain)
+        .map(|(head, rules)| with_keywords(head, rules))
+        .collect();
     let ways = [
         ("no training", &plain),
         ("nothing", &none),
         ("head", &learned),
+        ("head+rules", &both),
     ];
     println!("{}", table(&held, &seen, &ways));
     println!("By language (genre F1 over every genre; years exact; length; history):");
@@ -91,6 +99,29 @@ pub fn run(set: &Path, head: &Path) -> Result<(), String> {
         println!("{line}");
     }
     Ok(())
+}
+
+/// The head's reading, with the keyword rules' years, length and history wherever a
+/// keyword was found.
+pub fn with_keywords(head: &Read, rules: &Read) -> Read {
+    let (h, r) = (&head.wish, &rules.wish);
+    Read {
+        scores: head.scores.clone(),
+        wish: Wish {
+            genres: h.genres.clone(),
+            years: r.years.or(h.years),
+            length: if r.length == Length::Any {
+                h.length
+            } else {
+                r.length
+            },
+            history: if r.history == History::Any {
+                h.history
+            } else {
+                r.history
+            },
+        },
+    }
 }
 
 /// A wish for nothing in particular.
