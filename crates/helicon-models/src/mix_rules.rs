@@ -3,16 +3,36 @@
 //! library's genres fit, a range of years, a limit on a song's length, and which part of the
 //! listening history. Names of artists and albums are left to the app's own rules.
 //!
-//! This holds what a description asks, as a [`Wish`], and the set of described mixes the
-//! head that reads them is trained and scored on, as `helicon-teach mix-collect` writes it.
+//! A small head reads the description's vector from the text encoder. Genres are scored from
+//! the genre names' own vectors, by the same encoder: the score is the likeness of the two
+//! vectors, weighted, plus a learned low-rank comparison of them, so any genre a library
+//! has gets a score, names never seen in training included. Years are read as the decades a
+//! description fits, length and history as one class each. Thresholds are part of the
+//! weights: an output is chosen when its probability passes one half.
 
+use std::path::Path;
+
+use burn::module::{Module, Param};
+use burn::nn::{Linear, LinearConfig};
+use burn::tensor::activation::{relu, sigmoid, softmax};
+use burn::tensor::{Bytes, DType, Device, Tensor, TensorData};
+use burn_store::{BurnpackStore, FloatCastAdapter, ModuleAdapter, ModuleSnapshot};
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+use crate::{Error, NoParamIds};
 
 /// The first year a year range may start at; the first decade read is the one it starts.
 pub const FIRST_YEAR: i32 = 1900;
 
 /// Decades read, from [`FIRST_YEAR`]'s on: up to the 2020s.
 pub const DECADES: usize = 13;
+
+/// The width of the learned comparison of a description with a genre name.
+pub const RANK: usize = 64;
+
+/// The width of the layer the years, length and history are read from.
+pub const HIDDEN: usize = 128;
 
 /// A limit on how long each song may be, in whole minutes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -176,6 +196,280 @@ pub fn years_of(decades: &[bool]) -> Option<(i32, i32)> {
     let last = decades.iter().rposition(|&d| d)?;
     let start = |d: usize| FIRST_YEAR + 10 * i32::try_from(d).unwrap_or(0);
     Some((start(first), start(last) + 9))
+}
+
+/// The head's weights.
+#[derive(Module, Debug)]
+pub struct MixRules {
+    /// The description's side of the learned comparison with a genre name.
+    phrase: Linear,
+    /// The genre name's side of it.
+    genre: Linear,
+    /// How much the likeness of the two vectors counts, and the genres' threshold.
+    likeness: Param<Tensor<1>>,
+    /// The layer the years, length and history are read from.
+    hidden: Linear,
+    /// Each decade's score.
+    decades: Linear,
+    /// Each length limit's score.
+    length: Linear,
+    /// Each history wish's score.
+    history: Linear,
+}
+
+/// Every score the head gives for a batch of descriptions.
+pub struct Scores {
+    /// Each genre's, `[descriptions, genres]`, before the sigmoid.
+    pub genres: Tensor<2>,
+    /// Each decade's, `[descriptions, DECADES]`, before the sigmoid.
+    pub decades: Tensor<2>,
+    /// Each length limit's, `[descriptions, 9]`, before the softmax.
+    pub length: Tensor<2>,
+    /// Each history wish's, `[descriptions, 5]`, before the softmax.
+    pub history: Tensor<2>,
+}
+
+impl MixRules {
+    /// A head for vectors `width` wide, with random weights: the genres are scored by the
+    /// plain likeness of the vectors until it's trained.
+    pub fn init(width: usize, device: &Device) -> Self {
+        let linear = |from, to, bias| LinearConfig::new(from, to).with_bias(bias).init(device);
+        let mut head = Self {
+            phrase: linear(width, RANK, false),
+            genre: linear(width, RANK, false),
+            likeness: Param::from_tensor(Tensor::from_data(
+                TensorData::new(vec![10.0_f32, -5.0], [2]),
+                device,
+            )),
+            hidden: linear(width, HIDDEN, true),
+            decades: linear(HIDDEN, DECADES, true),
+            length: linear(HIDDEN, Length::ALL.len(), true),
+            history: linear(HIDDEN, History::ALL.len(), true),
+        };
+        // The learned comparison starts at nothing, so training starts from the likeness.
+        head.genre.weight = head.genre.weight.map(|w| w.mul_scalar(0.0));
+        head
+    }
+
+    /// The head with the weights in `burnpack`, a file `save` wrote.
+    ///
+    /// # Errors
+    ///
+    /// When `burnpack` isn't a Burnpack, or its weights don't fit the head for `width`-wide
+    /// vectors exactly.
+    pub fn load(width: usize, burnpack: Vec<u8>, device: &Device) -> Result<Self, Error> {
+        let mut head = Self::init(width, device);
+        let mut store = BurnpackStore::from_bytes(Some(Bytes::from_bytes_vec(burnpack)))
+            .with_from_adapter(FloatCastAdapter::to(DType::F32));
+        let applied = head
+            .load_from(&mut store)
+            .map_err(|e| Error::Weights(e.to_string()))?;
+        if !applied.errors.is_empty() || !applied.missing.is_empty() || !applied.unused.is_empty() {
+            return Err(Error::Weights(applied.to_string()));
+        }
+        Ok(head)
+    }
+
+    /// Writes the weights to `path` as a Burnpack file, at 32 bits, without the random
+    /// parameter ids only training uses.
+    ///
+    /// # Errors
+    ///
+    /// When the file can't be written.
+    pub fn save(&self, path: &Path) -> Result<(), Error> {
+        let mut store = BurnpackStore::from_file(path)
+            .auto_extension(false)
+            .with_to_adapter(FloatCastAdapter::to(DType::F32).chain(NoParamIds));
+        self.save_into(&mut store)
+            .map_err(|e| Error::Weights(format!("{} can't be written: {e}", path.display())))
+    }
+
+    /// Every score for `phrases`, `[descriptions, width]`, against `genres`, `[genres,
+    /// width]`, both unit vectors from the text encoder.
+    pub fn forward(&self, phrases: Tensor<2>, genres: Tensor<2>) -> Scores {
+        let likeness = self.likeness.val();
+        let weight = likeness.clone().narrow(0, 0, 1).unsqueeze::<2>();
+        let bias = likeness.narrow(0, 1, 1).unsqueeze::<2>();
+        let plain = phrases.clone().matmul(genres.clone().transpose());
+        let learned = self
+            .phrase
+            .forward(phrases.clone())
+            .matmul(self.genre.forward(genres).transpose());
+        let hidden = relu(self.hidden.forward(phrases));
+        Scores {
+            genres: plain * weight + learned + bias,
+            decades: self.decades.forward(hidden.clone()),
+            length: self.length.forward(hidden.clone()),
+            history: self.history.forward(hidden),
+        }
+    }
+
+    /// Moves each threshold so that what passed at `genres` and `decades` (probabilities)
+    /// passes at one half: the head stores its thresholds in its biases.
+    #[must_use]
+    pub fn with_thresholds(mut self, genres: f32, decades: f32) -> Self {
+        let logit = |p: f32| {
+            let p = p.clamp(1.0e-4, 1.0 - 1.0e-4);
+            (p / (1.0 - p)).ln()
+        };
+        let (g, d) = (logit(genres), logit(decades));
+        let likeness = self.likeness.val();
+        let device = likeness.device();
+        let shift = Tensor::<1>::from_data(TensorData::new(vec![0.0_f32, -g], [2]), &device);
+        self.likeness = Param::from_tensor(likeness + shift);
+        if let Some(bias) = self.decades.bias.take() {
+            self.decades.bias = Some(bias.map(|b| b.sub_scalar(d)));
+        }
+        self
+    }
+
+    /// What `phrase` (a unit vector from the text encoder) asks of a mix from a library whose
+    /// genre names have the vectors `genres`: the genres whose probability passes one half,
+    /// likeliest first, with their probabilities.
+    ///
+    /// # Errors
+    ///
+    /// When a vector's width isn't the head's, or the scores can't be read back.
+    pub fn read(
+        &self,
+        phrase: &[f32],
+        genres: &[&[f32]],
+        device: &Device,
+    ) -> Result<Reading, Error> {
+        let width = phrase.len();
+        if genres.iter().any(|g| g.len() != width) {
+            return Err(Error::Input("genre vectors differ in width".to_owned()));
+        }
+        let phrases = Tensor::<2>::from_data(TensorData::new(phrase.to_vec(), [1, width]), device);
+        let flat: Vec<f32> = genres.iter().flat_map(|g| g.iter().copied()).collect();
+        let names = Tensor::<2>::from_data(TensorData::new(flat, [genres.len(), width]), device);
+        let scores = self.forward(phrases, names);
+        let read = |t: Tensor<2>| {
+            t.into_data()
+                .try_to_vec::<f32>()
+                .map_err(|e| Error::Output(format!("{e:?}")))
+        };
+        let genre_p = if genres.is_empty() {
+            Vec::new()
+        } else {
+            read(sigmoid(scores.genres))?
+        };
+        let decade_p = read(sigmoid(scores.decades))?;
+        let length_p = read(softmax(scores.length, 1))?;
+        let history_p = read(softmax(scores.history, 1))?;
+        Ok(Reading::from_probabilities(
+            &genre_p, &decade_p, &length_p, &history_p,
+        ))
+    }
+}
+
+/// What the head read from one description.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Reading {
+    /// The genres that fit, by their place in the names given, likeliest first, with each
+    /// one's probability.
+    pub genres: Vec<(usize, f32)>,
+    /// Every genre's probability, in the order given.
+    pub genre_probabilities: Vec<f32>,
+    /// What it asks, as a [`Wish`].
+    pub wish: Wish,
+}
+
+impl Reading {
+    /// The reading from the head's probabilities: genres and decades chosen past one half,
+    /// the likeliest length and history.
+    pub fn from_probabilities(
+        genres: &[f32],
+        decades: &[f32],
+        length: &[f32],
+        history: &[f32],
+    ) -> Self {
+        let mut chosen: Vec<(usize, f32)> = genres
+            .iter()
+            .copied()
+            .enumerate()
+            .filter(|(_, p)| *p > 0.5)
+            .collect();
+        chosen.sort_by(|a, b| b.1.total_cmp(&a.1));
+        let decades: Vec<bool> = decades.iter().map(|p| *p > 0.5).collect();
+        let likeliest = |p: &[f32]| {
+            p.iter()
+                .enumerate()
+                .max_by(|a, b| a.1.total_cmp(b.1))
+                .map_or(0, |(i, _)| i)
+        };
+        Self {
+            genre_probabilities: genres.to_vec(),
+            wish: Wish {
+                genres: chosen.iter().map(|(i, _)| *i).collect(),
+                years: years_of(&decades),
+                length: Length::ALL
+                    .get(likeliest(length))
+                    .copied()
+                    .unwrap_or(Length::Any),
+                history: History::ALL
+                    .get(likeliest(history))
+                    .copied()
+                    .unwrap_or(History::Any),
+            },
+            genres: chosen,
+        }
+    }
+}
+
+/// The most genres a rule set names.
+pub const MOST_GENRES: usize = 5;
+
+/// `wish` as a smart playlist's rule set, `{match, rules}`, with the fields and operators
+/// Melete's mixes use, for a library whose genres are `names`.
+///
+/// Rules are either all met or any met, never grouped. Several genres alone are any of them;
+/// with a year, length or history rule as well, every rule must hold, so only the likeliest
+/// genre is kept. A wish of nothing is an empty rule set that every song meets.
+pub fn rules(wish: &Wish, names: &[String]) -> Value {
+    let genres: Vec<&String> = wish
+        .genres
+        .iter()
+        .filter_map(|&g| names.get(g))
+        .take(MOST_GENRES)
+        .collect();
+    let mut others = Vec::new();
+    if let Some((from, to)) = wish.years {
+        others.push(json!({ "field": "year", "op": "greaterThan", "value": from - 1 }));
+        others.push(json!({ "field": "year", "op": "lessThan", "value": to + 1 }));
+    }
+    let minutes = |m: u32| i64::from(m) * 60_000;
+    match wish.length {
+        Length::Any => {}
+        Length::Under(m) => {
+            others.push(json!({ "field": "duration_ms", "op": "lessThan", "value": minutes(m) }));
+        }
+        Length::Over(m) => {
+            others
+                .push(json!({ "field": "duration_ms", "op": "greaterThan", "value": minutes(m) }));
+        }
+    }
+    match wish.history {
+        History::Any => {}
+        History::Favourites => others.push(json!({ "field": "liked", "op": "is", "value": true })),
+        History::RarelyPlayed => {
+            others.push(json!({ "field": "play_count", "op": "lessThan", "value": 3 }));
+        }
+        History::NotLately => {
+            others.push(json!({ "field": "last_played", "op": "notInTheLast", "value": "-6m" }));
+        }
+        History::NeverPlayed => {
+            others.push(json!({ "field": "play_count", "op": "is", "value": 0 }));
+        }
+    }
+    let genre = |name: &String| json!({ "field": "genre", "op": "is", "value": name });
+    if others.is_empty() && genres.len() > 1 {
+        let rules: Vec<Value> = genres.into_iter().map(genre).collect();
+        return json!({ "match": "any", "rules": rules });
+    }
+    let mut rules: Vec<Value> = genres.first().map(|g| genre(g)).into_iter().collect();
+    rules.extend(others);
+    json!({ "match": "all", "rules": rules })
 }
 
 #[cfg(test)]
