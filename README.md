@@ -239,6 +239,35 @@ titles' vectors are kept in the last file given and read from it on later runs:
 cargo run --release -p helicon-eval -- taste granite-107m-multilingual /path/to/encoder /path/to/train.json dev /path/to/vectors.bin
 ```
 
+## Mix rules
+
+`helicon_models::mix_rules` reads a description of a mix ("rainy Sunday jazz", "musique pour
+courir", "late-night 80s synth, nothing over 5 minutes") from the text encoder's vector and
+says what a smart playlist's rules should ask: which of a library's genres fit, a range of
+years, a limit on song length, and which part of the listening history (favourites, rarely
+played, not heard lately, never played). Genres are scored from the genre names' own vectors,
+so it works with whatever genres a library has. `mix_rules::rules` turns a reading into rules
+with the fields Melete's mixes use. Names of artists and albums are left to the app
+([`docs/decisions/mix-rules.md`](docs/decisions/mix-rules.md)).
+
+Its data is invented by the teacher in three rounds, then gathered with every vector worked
+out once; one genre name in six and one description in seven are held back for scoring and
+never trained on:
+
+```sh
+helicon-teach mix-genres /path/to/work         # then post genres/requests
+helicon-teach mix-descriptions /path/to/work   # then post descriptions/requests
+helicon-teach mix-labels /path/to/work         # then post labels/requests
+helicon-teach mix-collect /path/to/work /path/to/encoder /path/to/mix-set.json
+cargo run --release -p helicon-train -- mix-rules /path/to/mix-set.json /path/to/mix-rules.bpk
+cargo run --release -p helicon-eval -- mix-rules /path/to/mix-set.json /path/to/mix-rules.bpk
+```
+
+Training runs on the CPU in under a minute. The score compares the head with a way that needs
+no training (genres by the plain likeness of the vectors, years, length and history by keyword
+rules) on the held-back descriptions, for genre names seen in training and never seen apart,
+and by language.
+
 ## Licence
 
 The code is GPL-3.0-or-later ([`LICENSE`](LICENSE)). Models Helicon trains itself are published

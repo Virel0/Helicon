@@ -14,6 +14,7 @@
 //! helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>
 //! helicon-eval tokens <tokenizer.json>
 //! helicon-eval taste <encoder> <folder> <training set.json> <dev | test> [vectors file]
+//! helicon-eval mix-rules <mix set.json> <head.bpk>
 //! ```
 //!
 //! `check` encodes the same texts two ways: with Hugging Face's own Rust implementation
@@ -73,6 +74,9 @@
 //! and simpler ways, from each person's made-up history; see `taste.rs`. The titles' vectors
 //! are kept in the vectors file when one is given, and read from it on later runs.
 //!
+//! `mix-rules` scores the mix head on its set's held-back descriptions, against the plain
+//! likeness of vectors for genres and keyword rules for the rest; see `mix.rs`.
+//!
 //! `score` ranks the test set's invented titles for each of its search phrases with one
 //! encoder, and reports how often the right title comes first, in the first five and in the
 //! first ten, with how long loading, encoding every title and encoding one phrase take. The
@@ -95,6 +99,7 @@ mod encoder;
 mod image;
 mod language;
 mod many;
+mod mix;
 mod potion;
 mod reference;
 mod reference_tokens;
@@ -155,6 +160,7 @@ fn main() -> ExitCode {
             check::run(preset, source.as_ref(), file.as_ref())
         }
         [command, file] if command == "tokens" => tokens::run(file.as_ref()),
+        [command, set, head] if command == "mix-rules" => mix::run(set.as_ref(), head.as_ref()),
         [command, encoder, folder, training_set, part, kept @ ..]
             if command == "taste" && kept.len() <= 1 =>
         {
@@ -260,6 +266,7 @@ fn usage() {
     eprintln!(
         "       helicon-eval taste <encoder> <folder> <training set.json> <dev | test> [vectors file]"
     );
+    eprintln!("       helicon-eval mix-rules <mix set.json> <head.bpk>");
 }
 
 /// The preset called `name`.
