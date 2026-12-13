@@ -4,6 +4,7 @@
 //! ```text
 //! helicon-train <train.json> <encoder folder> <out.bpk> [flex | vulkan]
 //! helicon-train mix-rules <mix set.json> <out.bpk>
+//! helicon-train speech <lines.jsonl> <speaker.json> <tokenizer.json> <model.bpk> <out folder> [flex | vulkan]
 //! ```
 //!
 //! The encoder folder holds `model.bpk` and `tokenizer.json`. One title in twenty is held back
@@ -14,6 +15,12 @@
 //! `mix-rules` trains the mix head (`helicon_models::mix_rules`) on the set `helicon-teach
 //! mix-collect` writes, on the CPU, leaving out its held-back descriptions and genre names;
 //! `helicon-eval mix-rules` scores it on them.
+//!
+//! `speech` fine-tunes a narrator's voice into the speech model (`helicon-convert
+//! qwen3-tts-12hz-1.7b-base`) from lines read in that voice: a JSON Lines file with each
+//! line's `text` and its frames' `audio_codes`, and the voice's speaker vector as a JSON list.
+//! `tokenizer.json` is Qwen3's, whose vocabulary and merges the speech model's text uses. Each
+//! pass's voice and the metrics are written into the out folder, which mustn't exist.
 
 #![allow(
     clippy::print_stdout,
@@ -30,6 +37,7 @@ use helicon_models::{TextEncoderConfig, Tokens};
 mod check;
 mod data;
 mod mix;
+mod speech;
 mod train;
 
 fn main() -> ExitCode {
@@ -39,6 +47,14 @@ fn main() -> ExitCode {
     {
         return finish(mix_rules(Path::new(set), Path::new(out)));
     }
+    if let [command, lines, speaker, tokenizer, model, out, rest @ ..] = args.as_slice()
+        && command == "speech"
+        && rest.len() <= 1
+    {
+        let device = rest.first().map_or(Ok(Device::flex()), |d| self::device(d));
+        let paths = [lines, speaker, tokenizer, model, out].map(Path::new);
+        return finish(device.and_then(|device| speech(paths, &device)));
+    }
     let (set, encoder, out, device) = match args.as_slice() {
         [set, encoder, out] => (set, encoder, out, Ok(Device::flex())),
         [set, encoder, out, device] => (set, encoder, out, self::device(device)),
@@ -47,6 +63,9 @@ fn main() -> ExitCode {
                 "usage: helicon-train <train.json> <encoder folder> <out.bpk> [flex | vulkan]"
             );
             eprintln!("       helicon-train mix-rules <mix set.json> <out.bpk>");
+            eprintln!(
+                "       helicon-train speech <lines.jsonl> <speaker.json> <tokenizer.json> <model.bpk> <out folder> [flex | vulkan]"
+            );
             return ExitCode::from(2);
         }
     };
@@ -77,6 +96,26 @@ fn mix_rules(set: &Path, out: &Path) -> Result<(), String> {
     let (train, dev) = mix::Rows::from_set(&set);
     let head = mix::run(&train, &dev, &Device::flex())?;
     head.save(out).map_err(|e| e.to_string())?;
+    println!("written to {}", out.display());
+    Ok(())
+}
+
+/// Fine-tunes a voice into the speech model: `[lines, speaker, tokenizer, model, out]`.
+fn speech(
+    [lines, speaker, tokenizer, model, out]: [&Path; 5],
+    device: &Device,
+) -> Result<(), String> {
+    if out.exists() {
+        return Err(format!("{} exists; nothing was overwritten", out.display()));
+    }
+    let tokenizer_json = std::fs::read(tokenizer)
+        .map_err(|e| format!("{} can't be read: {e}", tokenizer.display()))?;
+    let bpe = helicon_models::Bpe::from_bytes(&tokenizer_json).map_err(|e| e.to_string())?;
+    let lines = speech::read_lines(lines, &bpe)?;
+    let speaker = speech::read_speaker(speaker)?;
+    std::fs::create_dir_all(out).map_err(|e| format!("{}: {e}", out.display()))?;
+    let config = helicon_models::SpeechConfig::qwen3_tts_1_7b();
+    speech::run(&config, &lines, &speaker, model, out, device)?;
     println!("written to {}", out.display());
     Ok(())
 }
