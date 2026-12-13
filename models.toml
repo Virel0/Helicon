@@ -53,3 +53,90 @@ file = "mix-rules-1-licence.txt"
 what = "The Apache License 2.0, its weights' licence (licences/Apache-2.0.txt)"
 sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
 bytes = 11358
+
+# Speech to text (docs/decisions/speech-to-text-model.md, timestamped-segments.md), for
+# subtitles where a video has none. Converted as published, at 16 bits, with OpenAI's own
+# tokenizer file beside it, which the model's text is read back with.
+[[model]]
+name = "speech-to-text"
+version = 1
+tier = 2
+task = "Speech into timestamped text, in the language spoken, for subtitles"
+file = "speech-to-text-1.bpk"
+sha256 = "e4a4f863ff92e09ba801d9910e27fbcdcf154689660ba8c798f14f565ad92fd5"
+bytes = 1617806336
+licence = "MIT"
+
+[model.source]
+name = "Whisper large-v3 turbo"
+url = "https://huggingface.co/openai/whisper-large-v3-turbo"
+licence = "MIT"
+sha256 = "542566a422ae4f3fd23f1ba11add198fca01bbf82e66e6a2857b3f608b1eb9d1"
+attribution = "Copyright (c) 2022 OpenAI. Changed by Helicon: converted to Burn at 16 bits"
+
+[[model.extra]]
+file = "speech-to-text-1-tokenizer.json"
+what = "Its tokenizer, as Whisper large-v3 turbo publishes it"
+sha256 = "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd"
+bytes = 2710337
+
+[[model.extra]]
+file = "speech-to-text-1-licence.txt"
+what = "The MIT licence, the source weights' licence (licences/MIT-OpenAI.txt)"
+sha256 = "b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d"
+bytes = 1063
+
+# The small speech to text model, for servers too slow for the one above: far quicker, and
+# far less accurate in languages other than English (docs/decisions/speech-to-text-model.md).
+[[model]]
+name = "speech-to-text-tiny"
+version = 1
+tier = 1
+task = "Speech into timestamped text, quickly and less accurately, for subtitles"
+file = "speech-to-text-tiny-1.bpk"
+sha256 = "0ffe9c59aa32c8dcd738c9054cf57b2ec3862ebb6bf48b2a56a4d9fcc386f42e"
+bytes = 75535616
+licence = "Apache-2.0"
+
+[model.source]
+name = "Whisper tiny"
+url = "https://huggingface.co/openai/whisper-tiny"
+licence = "Apache-2.0"
+sha256 = "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"
+attribution = "OpenAI. Changed by Helicon: converted to Burn at 16 bits"
+
+[[model.extra]]
+file = "speech-to-text-tiny-1-tokenizer.json"
+what = "Its tokenizer, as Whisper tiny publishes it"
+sha256 = "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566"
+bytes = 2480466
+
+[[model.extra]]
+file = "speech-to-text-tiny-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
+
+# Where people speak (docs/decisions/voice-activity.md): speech to text reads only those parts.
+[[model]]
+name = "voice-activity"
+version = 1
+tier = 1
+task = "How likely each 32 ms of a recording is to be speech"
+file = "voice-activity-1.bpk"
+sha256 = "a5cfad03af023bc5e79e33402d647257d3532c8d5ccc192175f40fd032948304"
+bytes = 1239556
+licence = "MIT"
+
+[model.source]
+name = "Silero VAD v5, 16 kHz (silero_vad_16k.safetensors)"
+url = "https://github.com/snakers4/silero-vad"
+licence = "MIT"
+sha256 = "64cf7fecff23d5f1c4053940a94290b21959efae78b32b6e535f69758591797d"
+attribution = "Copyright (c) 2020-present Silero Team. Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "voice-activity-1-licence.txt"
+what = "The MIT licence, the source weights' licence (licences/MIT-Silero.txt)"
+sha256 = "2e63e9a38b6e8fc0c7bc37ce174caca1862870856c6daf5697cfb785e925520b"
+bytes = 1075
