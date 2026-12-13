@@ -126,10 +126,15 @@ cargo run --release -p helicon-eval -- check qwen3-0.6b /path/to/qwen3-0.6b /pat
 The speech model (Qwen3-TTS 12 Hz 1.7B Base) writes a line of text as the codes of a speech
 codec, for reading aloud in a narrator's voice. Its talker and code predictor are converted
 from the publisher's `config.json` and `model.safetensors` and kept in bfloat16 as published;
-the speaker encoder is left out:
+the speaker encoder is left out. With no Rust implementation to compare with, it's checked
+against fixtures made once with the publisher's `qwen_tts` code
+(`crates/helicon-eval/fixtures/qwen3-tts/make.py`): two lines laid out as fine-tuning lays
+them out, with codes and a speaker's vector from formulas both sides follow, every position's
+scores and the two losses fine-tuning lowers:
 
 ```sh
 cargo run --release -p helicon-convert -- qwen3-tts-12hz-1.7b-base /path/to/Qwen3-TTS-12Hz-1.7B-Base /path/to/out.bpk
+cargo run --release -p helicon-eval -- check qwen3-tts-12hz-1.7b-base /path/to/out.bpk crates/helicon-eval/fixtures/qwen3-tts/batch.json
 ```
 
 Beat tracking (Beat This!) is converted from the publisher's Lightning checkpoint
