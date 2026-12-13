@@ -1,7 +1,7 @@
 //! The publisher's `config.json`, checked against a preset, so weights are never converted
 //! into a model of another shape.
 
-use helicon_models::speech::SpeakerConfig;
+use helicon_models::speech::{CodecConfig, SpeakerConfig};
 use helicon_models::{
     LanguageModelConfig, Positions, SpeechConfig, TextEncoderConfig, TranslatorConfig,
     WhisperConfig,
@@ -413,6 +413,78 @@ pub fn non_speech_match(
     }
 }
 
+/// Whether the published speech tokenizer's `config.json` describes Qwen3-TTS 12 Hz's codec,
+/// with the talker reading its first sixteen codebooks.
+///
+/// # Errors
+///
+/// Every field that differs, or the file not being a config.
+pub fn qwen3_tts_codec_encoder(config_json: &[u8]) -> Result<CodecConfig, String> {
+    let config: Value =
+        serde_json::from_slice(config_json).map_err(|e| format!("config.json: {e}"))?;
+    let preset = CodecConfig::qwen3_tts_12hz();
+    let ratios: Vec<usize> = preset.strides.iter().rev().copied().collect();
+    let top: [(&str, Value); 3] = [
+        ("encoder_valid_num_quantizers", preset.codebooks.into()),
+        ("input_sample_rate", 24_000.into()),
+        ("encode_downsample_rate", preset.hop().into()),
+    ];
+    let wanted: [(&str, Value); 25] = [
+        ("audio_channels", 1.into()),
+        ("sampling_rate", 24_000.into()),
+        ("num_filters", preset.filters.into()),
+        ("kernel_size", preset.kernel.into()),
+        ("upsampling_ratios", ratios.into()),
+        ("num_residual_layers", 1.into()),
+        ("residual_kernel_size", preset.residual_kernel.into()),
+        ("compress", preset.compress.into()),
+        ("use_conv_shortcut", false.into()),
+        ("last_kernel_size", preset.last_kernel.into()),
+        ("use_causal_conv", true.into()),
+        ("pad_mode", "constant".into()),
+        ("hidden_size", preset.width.into()),
+        ("num_hidden_layers", preset.layers.into()),
+        ("num_attention_heads", preset.heads.into()),
+        ("num_key_value_heads", preset.heads.into()),
+        ("head_dim", (preset.width / preset.heads).into()),
+        ("intermediate_size", preset.feed_forward.into()),
+        ("hidden_act", "gelu".into()),
+        ("attention_bias", false.into()),
+        ("rope_theta", preset.rope_theta.into()),
+        ("norm_eps", preset.norm_epsilon.into()),
+        ("codebook_size", preset.entries.into()),
+        ("codebook_dim", preset.entry_width.into()),
+        ("num_semantic_quantizers", 1.into()),
+    ];
+    let empty = Value::Null;
+    let encoder = config.get("encoder_config").unwrap_or(&empty);
+    let mut differ = differing(&config, &top);
+    differ.extend(
+        differing(encoder, &wanted)
+            .into_iter()
+            .map(|d| format!("encoder_config.{d}")),
+    );
+    // At least the codebooks the talker reads, at the width they're projected to.
+    let quantizers = encoder.get("num_quantizers").and_then(Value::as_u64);
+    if quantizers.is_none_or(|q| q < preset.codebooks as u64) {
+        differ.push(format!(
+            "encoder_config.num_quantizers is {quantizers:?}, fewer than {}",
+            preset.codebooks
+        ));
+    }
+    if encoder.get("vector_quantization_hidden_dimension") != Some(&preset.entry_width.into()) {
+        differ.push(format!(
+            "encoder_config.vector_quantization_hidden_dimension isn't {}",
+            preset.entry_width
+        ));
+    }
+    if differ.is_empty() {
+        Ok(preset)
+    } else {
+        Err(format!("config.json: {}", differ.join("; ")))
+    }
+}
+
 fn differing(config: &Value, wanted: &[(&str, Value)]) -> Vec<String> {
     wanted
         .iter()
@@ -569,6 +641,36 @@ mod tests {
         let plain = QWEN3_TTS.replace("\"interleaved\": true", "\"interleaved\": false");
         assert!(qwen3_tts_1_7b(plain.as_bytes()).is_err());
         assert!(qwen3_tts_1_7b(b"{}").is_err());
+    }
+
+    /// The speech tokenizer's config as published, without its decoder's.
+    const CODEC: &str = r#"{"encoder_valid_num_quantizers": 16, "input_sample_rate": 24000,
+        "encode_downsample_rate": 1920, "encoder_config": {"audio_channels": 1,
+        "sampling_rate": 24000, "num_filters": 64, "kernel_size": 7,
+        "upsampling_ratios": [8, 6, 5, 4], "num_residual_layers": 1,
+        "residual_kernel_size": 3, "compress": 2, "use_conv_shortcut": false,
+        "last_kernel_size": 3, "use_causal_conv": true, "pad_mode": "constant",
+        "hidden_size": 512, "num_hidden_layers": 8, "num_attention_heads": 8,
+        "num_key_value_heads": 8, "head_dim": 64, "intermediate_size": 2048,
+        "hidden_act": "gelu", "attention_bias": false, "rope_theta": 10000.0,
+        "norm_eps": 1e-05, "codebook_size": 2048, "codebook_dim": 256,
+        "num_semantic_quantizers": 1, "num_quantizers": 32,
+        "vector_quantization_hidden_dimension": 256}}"#;
+
+    #[test]
+    fn the_codec_encoder_fits_and_another_shape_doesnt() {
+        let published = CODEC.to_owned();
+        assert!(qwen3_tts_codec_encoder(published.as_bytes()).is_ok());
+        let narrow = published.replace("\"hidden_size\": 512", "\"hidden_size\": 256");
+        let why = qwen3_tts_codec_encoder(narrow.as_bytes()).unwrap_err();
+        assert!(why.contains("encoder_config.hidden_size"), "{why}");
+        let fewer = published.replace(
+            "\"encoder_valid_num_quantizers\": 16",
+            "\"encoder_valid_num_quantizers\": 8",
+        );
+        let why = qwen3_tts_codec_encoder(fewer.as_bytes()).unwrap_err();
+        assert!(why.contains("encoder_valid_num_quantizers"), "{why}");
+        assert!(qwen3_tts_codec_encoder(b"{}").is_err());
     }
 
     #[test]
