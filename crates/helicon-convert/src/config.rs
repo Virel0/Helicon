@@ -2,7 +2,8 @@
 //! into a model of another shape.
 
 use helicon_models::{
-    LanguageModelConfig, Positions, TextEncoderConfig, TranslatorConfig, WhisperConfig,
+    LanguageModelConfig, Positions, SpeechConfig, TextEncoderConfig, TranslatorConfig,
+    WhisperConfig,
 };
 use serde_json::Value;
 
@@ -186,6 +187,94 @@ pub fn qwen3_0_6b(config_json: &[u8]) -> Result<LanguageModelConfig, String> {
         ("torch_dtype", "bfloat16".into()),
     ];
     let differ = differing(&config, &wanted);
+    if differ.is_empty() {
+        Ok(preset)
+    } else {
+        Err(format!("config.json: {}", differ.join("; ")))
+    }
+}
+
+/// Whether the published `config.json` describes Qwen3-TTS 12 Hz 1.7B Base: the talker, the
+/// code predictor and the ids around a line, as Helicon's preset has them. The talker's
+/// rotary positions are published as three interleaved sections (`mrope`); text and codec
+/// tokens give all three the same position, which turns them into the plain rotary positions
+/// Helicon uses, so the sections are checked as published.
+///
+/// # Errors
+///
+/// Every field that differs, or the file not being a config.
+pub fn qwen3_tts_1_7b(config_json: &[u8]) -> Result<SpeechConfig, String> {
+    let config: Value =
+        serde_json::from_slice(config_json).map_err(|e| format!("config.json: {e}"))?;
+    let preset = SpeechConfig::qwen3_tts_1_7b();
+    let s = &preset.specials;
+    let top: [(&str, Value); 6] = [
+        ("model_type", "qwen3_tts".into()),
+        ("tts_model_type", "base".into()),
+        ("tts_model_size", "1b7".into()),
+        ("tts_pad_token_id", s.text_pad.into()),
+        ("tts_bos_token_id", s.text_start.into()),
+        ("tts_eos_token_id", s.text_end.into()),
+    ];
+    let t = &preset.talker;
+    let talker: [(&str, Value); 23] = [
+        ("hidden_size", t.width.into()),
+        ("num_hidden_layers", t.layers.into()),
+        ("num_attention_heads", t.heads.into()),
+        ("num_key_value_heads", t.kv_heads.into()),
+        ("head_dim", t.head_width.into()),
+        ("intermediate_size", t.feed_forward.into()),
+        ("vocab_size", preset.codec_vocab.into()),
+        ("text_vocab_size", preset.text_vocab.into()),
+        ("text_hidden_size", preset.text_width.into()),
+        ("num_code_groups", helicon_models::speech::GROUPS.into()),
+        ("rope_theta", 1_000_000.into()),
+        ("rms_norm_eps", preset.norm_epsilon.into()),
+        ("hidden_act", "silu".into()),
+        ("attention_bias", false.into()),
+        ("use_sliding_window", false.into()),
+        (
+            "rope_scaling",
+            serde_json::json!({"interleaved": true, "mrope_section": [24, 20, 20],
+                "rope_type": "default", "type": "default"}),
+        ),
+        ("codec_pad_id", s.codec_pad.into()),
+        ("codec_bos_id", s.codec_start.into()),
+        ("codec_eos_token_id", s.codec_end.into()),
+        ("codec_nothink_id", s.no_thinking.into()),
+        ("codec_think_bos_id", s.thinking_start.into()),
+        ("codec_think_eos_id", s.thinking_end.into()),
+        ("spk_id", serde_json::json!({})),
+    ];
+    let p = &preset.predictor;
+    let predictor: [(&str, Value); 12] = [
+        ("hidden_size", p.width.into()),
+        ("num_hidden_layers", p.layers.into()),
+        ("num_attention_heads", p.heads.into()),
+        ("num_key_value_heads", p.kv_heads.into()),
+        ("head_dim", p.head_width.into()),
+        ("intermediate_size", p.feed_forward.into()),
+        ("vocab_size", preset.code_vocab.into()),
+        ("num_code_groups", helicon_models::speech::GROUPS.into()),
+        ("rope_theta", 1_000_000.into()),
+        ("rms_norm_eps", preset.norm_epsilon.into()),
+        ("hidden_act", "silu".into()),
+        ("rope_scaling", Value::Null),
+    ];
+    let empty = Value::Null;
+    let talker_config = config.get("talker_config").unwrap_or(&empty);
+    let predictor_config = talker_config.get("code_predictor_config").unwrap_or(&empty);
+    let mut differ = differing(&config, &top);
+    differ.extend(
+        differing(talker_config, &talker)
+            .into_iter()
+            .map(|d| format!("talker_config.{d}")),
+    );
+    differ.extend(
+        differing(predictor_config, &predictor)
+            .into_iter()
+            .map(|d| format!("code_predictor_config.{d}")),
+    );
     if differ.is_empty() {
         Ok(preset)
     } else {
@@ -386,6 +475,47 @@ mod tests {
         let other_pad = good.replace("\"pad_token_id\": 99", "\"pad_token_id\": 98");
         assert!(opus_mt(other_pad.as_bytes()).is_err());
         assert!(opus_mt(b"{}").is_err());
+    }
+
+    /// The fields Helicon checks in Qwen3-TTS 12 Hz 1.7B Base's `config.json`, as published.
+    const QWEN3_TTS: &str = r#"{"model_type": "qwen3_tts", "tts_model_type": "base",
+        "tts_model_size": "1b7", "tts_pad_token_id": 151671, "tts_bos_token_id": 151672,
+        "tts_eos_token_id": 151673, "talker_config": {"hidden_size": 2048,
+        "num_hidden_layers": 28, "num_attention_heads": 16, "num_key_value_heads": 8,
+        "head_dim": 128, "intermediate_size": 6144, "vocab_size": 3072,
+        "text_vocab_size": 151936, "text_hidden_size": 2048, "num_code_groups": 16,
+        "rope_theta": 1000000, "rms_norm_eps": 1e-06, "hidden_act": "silu",
+        "attention_bias": false, "use_sliding_window": false, "rope_scaling":
+        {"interleaved": true, "mrope_section": [24, 20, 20], "rope_type": "default",
+        "type": "default"}, "codec_pad_id": 2148, "codec_bos_id": 2149,
+        "codec_eos_token_id": 2150, "codec_nothink_id": 2155, "codec_think_bos_id": 2156,
+        "codec_think_eos_id": 2157, "spk_id": {}, "code_predictor_config": {
+        "hidden_size": 1024, "num_hidden_layers": 5, "num_attention_heads": 16,
+        "num_key_value_heads": 8, "head_dim": 128, "intermediate_size": 3072,
+        "vocab_size": 2048, "num_code_groups": 16, "rope_theta": 1000000,
+        "rms_norm_eps": 1e-06, "hidden_act": "silu", "rope_scaling": null}}}"#;
+
+    #[test]
+    fn qwen3_tts_fits_and_a_trained_voice_or_another_size_doesnt() {
+        assert_eq!(
+            qwen3_tts_1_7b(QWEN3_TTS.as_bytes()),
+            Ok(SpeechConfig::qwen3_tts_1_7b())
+        );
+        let voice = QWEN3_TTS.replace("\"base\"", "\"custom_voice\"");
+        let why = qwen3_tts_1_7b(voice.as_bytes()).unwrap_err();
+        assert!(why.contains("tts_model_type"), "{why}");
+        let small = QWEN3_TTS.replace("\"hidden_size\": 2048", "\"hidden_size\": 1024");
+        let why = qwen3_tts_1_7b(small.as_bytes()).unwrap_err();
+        assert!(why.contains("talker_config.hidden_size"), "{why}");
+        let deep = QWEN3_TTS.replace("\"num_hidden_layers\": 5", "\"num_hidden_layers\": 6");
+        let why = qwen3_tts_1_7b(deep.as_bytes()).unwrap_err();
+        assert!(
+            why.contains("code_predictor_config.num_hidden_layers"),
+            "{why}"
+        );
+        let plain = QWEN3_TTS.replace("\"interleaved\": true", "\"interleaved\": false");
+        assert!(qwen3_tts_1_7b(plain.as_bytes()).is_err());
+        assert!(qwen3_tts_1_7b(b"{}").is_err());
     }
 
     #[test]

@@ -123,6 +123,15 @@ cargo run --release -p helicon-convert -- qwen3-0.6b /path/to/qwen3-0.6b /path/t
 cargo run --release -p helicon-eval -- check qwen3-0.6b /path/to/qwen3-0.6b /path/to/out.bpk
 ```
 
+The speech model (Qwen3-TTS 12 Hz 1.7B Base) writes a line of text as the codes of a speech
+codec, for reading aloud in a narrator's voice. Its talker and code predictor are converted
+from the publisher's `config.json` and `model.safetensors` and kept in bfloat16 as published;
+the speaker encoder is left out:
+
+```sh
+cargo run --release -p helicon-convert -- qwen3-tts-12hz-1.7b-base /path/to/Qwen3-TTS-12Hz-1.7B-Base /path/to/out.bpk
+```
+
 Beat tracking (Beat This!) is converted from the publisher's Lightning checkpoint
 (`final0.ckpt` for `beat-this`, `small0.ckpt` for `beat-this-small`, in the source folder).
 With no Rust implementation to compare with, it's checked against fixtures made once with the

@@ -361,7 +361,7 @@ impl FeedForward {
 /// The cosines and sines turning positions `first..first + count` of heads `head` wide
 /// (`[1, 1, count, head]`): angle `position / theta^(2i / head)` for the `i`th of each half's
 /// numbers, the same in both halves.
-fn rotations(
+pub(crate) fn rotations(
     first: usize,
     count: usize,
     head: usize,
@@ -391,7 +391,7 @@ fn rotations(
 
 /// `x` (`[batch, heads, count, head]`) turned by its positions' `cos` and `sin`: each number
 /// in the first half paired with the one half a head on.
-fn rotate(x: Tensor<4>, cos: &Tensor<4>, sin: &Tensor<4>) -> Tensor<4> {
+pub(crate) fn rotate(x: Tensor<4>, cos: &Tensor<4>, sin: &Tensor<4>) -> Tensor<4> {
     let [batch, heads, count, head] = x.dims();
     let half = head / 2;
     let first = x.clone().slice([0..batch, 0..heads, 0..count, 0..half]);
