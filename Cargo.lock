@@ -3418,6 +3418,7 @@ version = "0.0.0"
 dependencies = [
  "burn",
  "helicon-models",
+ "hound",
  "serde",
  "serde_json",
 ]

@@ -5,6 +5,7 @@
 //! helicon-train <train.json> <encoder folder> <out.bpk> [flex | vulkan]
 //! helicon-train mix-rules <mix set.json> <out.bpk>
 //! helicon-train speech <lines.jsonl> <speaker.json> <tokenizer.json> <model.bpk> <out folder> [flex | vulkan]
+//! helicon-train speaker <recording.wav> <speaker encoder.bpk> <speaker.json> [flex | vulkan]
 //! ```
 //!
 //! The encoder folder holds `model.bpk` and `tokenizer.json`. One title in twenty is held back
@@ -21,6 +22,9 @@
 //! line's `text` and its frames' `audio_codes`, and the voice's speaker vector as a JSON list.
 //! `tokenizer.json` is Qwen3's, whose vocabulary and merges the speech model's text uses. Each
 //! pass's voice and the metrics are written into the out folder, which mustn't exist.
+//!
+//! `speaker` makes the speaker vector `speech` reads from a recording of the voice (24 kHz
+//! mono) with the speaker encoder (`helicon-convert qwen3-tts-12hz-1.7b-speaker-encoder`).
 
 #![allow(
     clippy::print_stdout,
@@ -55,6 +59,14 @@ fn main() -> ExitCode {
         let paths = [lines, speaker, tokenizer, model, out].map(Path::new);
         return finish(device.and_then(|device| speech(paths, &device)));
     }
+    if let [command, recording, encoder, out, rest @ ..] = args.as_slice()
+        && command == "speaker"
+        && rest.len() <= 1
+    {
+        let device = rest.first().map_or(Ok(Device::flex()), |d| self::device(d));
+        let paths = [recording, encoder, out].map(Path::new);
+        return finish(device.and_then(|device| speaker(paths, &device)));
+    }
     let (set, encoder, out, device) = match args.as_slice() {
         [set, encoder, out] => (set, encoder, out, Ok(Device::flex())),
         [set, encoder, out, device] => (set, encoder, out, self::device(device)),
@@ -65,6 +77,9 @@ fn main() -> ExitCode {
             eprintln!("       helicon-train mix-rules <mix set.json> <out.bpk>");
             eprintln!(
                 "       helicon-train speech <lines.jsonl> <speaker.json> <tokenizer.json> <model.bpk> <out folder> [flex | vulkan]"
+            );
+            eprintln!(
+                "       helicon-train speaker <recording.wav> <speaker encoder.bpk> <speaker.json> [flex | vulkan]"
             );
             return ExitCode::from(2);
         }
@@ -116,6 +131,30 @@ fn speech(
     std::fs::create_dir_all(out).map_err(|e| format!("{}: {e}", out.display()))?;
     let config = helicon_models::SpeechConfig::qwen3_tts_1_7b();
     speech::run(&config, &lines, &speaker, model, out, device)?;
+    println!("written to {}", out.display());
+    Ok(())
+}
+
+/// Writes the speaker vector of the voice in `recording`, made with the speaker encoder in
+/// `encoder`, to `out` as a JSON list.
+fn speaker([recording, encoder, out]: [&Path; 3], device: &Device) -> Result<(), String> {
+    if out.exists() {
+        return Err(format!("{} exists; nothing was overwritten", out.display()));
+    }
+    let samples = speech::read_recording(recording)?;
+    let bytes =
+        std::fs::read(encoder).map_err(|e| format!("{} can't be read: {e}", encoder.display()))?;
+    let encoder = helicon_models::SpeakerConfig::qwen3_tts_1_7b()
+        .load(bytes, device)
+        .map_err(|e| e.to_string())?;
+    let vector = encoder
+        .embed(&samples, device)
+        .map_err(|e| e.to_string())?
+        .into_data()
+        .try_to_vec::<f32>()
+        .map_err(|e| format!("{e:?}"))?;
+    let json = serde_json::to_vec(&vector).map_err(|e| e.to_string())?;
+    std::fs::write(out, json).map_err(|e| format!("{} can't be written: {e}", out.display()))?;
     println!("written to {}", out.display());
     Ok(())
 }

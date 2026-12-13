@@ -21,6 +21,7 @@ use burn::module::{Module, ModuleMapper, ModuleVisitor, Param, ParamId};
 use burn::optim::GradientsParams;
 use burn::tensor::{DType, Device, FloatDType, Tensor, TensorData, bf16};
 use helicon_models::Bpe;
+use helicon_models::speech::speaker::mel;
 use helicon_models::speech::{Batch, GROUPS, Line, Precision, Speech, SpeechConfig};
 use serde::Deserialize;
 
@@ -392,6 +393,44 @@ fn train_step(
 pub fn read_speaker(path: &Path) -> Result<Vec<f32>, String> {
     let text = std::fs::read(path).map_err(|e| format!("{} can't be read: {e}", path.display()))?;
     serde_json::from_slice(&text).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// A 24 kHz mono WAV's samples, from -1 to 1, as the speaker encoder reads them.
+///
+/// # Errors
+///
+/// The file can't be read, or isn't 24 kHz mono.
+pub fn read_recording(path: &Path) -> Result<Vec<f32>, String> {
+    let fail = |e: hound::Error| format!("{} can't be read: {e}", path.display());
+    let mut reader = hound::WavReader::open(path).map_err(fail)?;
+    let spec = reader.spec();
+    if spec.sample_rate != mel::SAMPLE_RATE || spec.channels != 1 {
+        return Err(format!(
+            "{}: {} Hz, {} channels; {} Hz mono is needed",
+            path.display(),
+            spec.sample_rate,
+            spec.channels,
+            mel::SAMPLE_RATE
+        ));
+    }
+    match spec.sample_format {
+        hound::SampleFormat::Float => reader.samples::<f32>().map(|s| s.map_err(fail)).collect(),
+        hound::SampleFormat::Int => {
+            #[allow(clippy::cast_precision_loss, reason = "samples are at most 32 bits")]
+            let scale = (1_i64 << (spec.bits_per_sample - 1)) as f32;
+            reader
+                .samples::<i32>()
+                .map(|s| {
+                    s.map(|v| {
+                        #[allow(clippy::cast_precision_loss, reason = "a sample")]
+                        let v = v as f32;
+                        v / scale
+                    })
+                    .map_err(fail)
+                })
+                .collect()
+        }
+    }
 }
 
 #[cfg(test)]

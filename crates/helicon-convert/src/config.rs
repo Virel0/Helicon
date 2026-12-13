@@ -1,6 +1,7 @@
 //! The publisher's `config.json`, checked against a preset, so weights are never converted
 //! into a model of another shape.
 
+use helicon_models::speech::SpeakerConfig;
 use helicon_models::{
     LanguageModelConfig, Positions, SpeechConfig, TextEncoderConfig, TranslatorConfig,
     WhisperConfig,
@@ -282,6 +283,58 @@ pub fn qwen3_tts_1_7b(config_json: &[u8]) -> Result<SpeechConfig, String> {
     }
 }
 
+/// The speaker encoder of the published Qwen3-TTS 12 Hz 1.7B Base, from its `config.json`.
+/// The publisher's config gives only the vector's width and the sample rate; every other
+/// field it may give must be the publisher's code's default, which the preset is.
+///
+/// # Errors
+///
+/// Every field that differs, or the file not being a config.
+pub fn qwen3_tts_speaker_encoder(config_json: &[u8]) -> Result<SpeakerConfig, String> {
+    let config: Value =
+        serde_json::from_slice(config_json).map_err(|e| format!("config.json: {e}"))?;
+    let preset = SpeakerConfig::qwen3_tts_1_7b();
+    let given: [(&str, Value); 2] = [
+        ("enc_dim", preset.width.into()),
+        ("sample_rate", 24_000.into()),
+    ];
+    let mut kernels = vec![preset.first_kernel];
+    let mut dilations = vec![1];
+    for &(kernel, dilation) in &preset.blocks {
+        kernels.push(kernel);
+        dilations.push(dilation);
+    }
+    kernels.push(1);
+    dilations.push(1);
+    let mut channels = vec![preset.channels; preset.blocks.len() + 1];
+    channels.push(preset.channels * preset.blocks.len());
+    let defaults: [(&str, Value); 7] = [
+        ("mel_dim", preset.bands.into()),
+        ("enc_channels", channels.into()),
+        ("enc_kernel_sizes", kernels.into()),
+        ("enc_dilations", dilations.into()),
+        ("enc_attention_channels", preset.attention.into()),
+        ("enc_res2net_scale", preset.scale.into()),
+        ("enc_se_channels", preset.squeeze.into()),
+    ];
+    let empty = Value::Null;
+    let encoder = config.get("speaker_encoder_config").unwrap_or(&empty);
+    let mut differ = differing(encoder, &given);
+    let present: Vec<(&str, Value)> = defaults
+        .into_iter()
+        .filter(|(key, _)| encoder.get(key).is_some())
+        .collect();
+    differ.extend(differing(encoder, &present));
+    if differ.is_empty() {
+        Ok(preset)
+    } else {
+        Err(format!(
+            "config.json: speaker_encoder_config.{}",
+            differ.join("; speaker_encoder_config.")
+        ))
+    }
+}
+
 /// Whether the published `generation_config.json` gives each of `languages` the token Helicon
 /// expects: `first` for the first, one more for each after it.
 ///
@@ -516,6 +569,27 @@ mod tests {
         let plain = QWEN3_TTS.replace("\"interleaved\": true", "\"interleaved\": false");
         assert!(qwen3_tts_1_7b(plain.as_bytes()).is_err());
         assert!(qwen3_tts_1_7b(b"{}").is_err());
+    }
+
+    #[test]
+    fn the_speaker_encoder_fits_and_another_shape_doesnt() {
+        let published = r#"{"speaker_encoder_config": {"enc_dim": 2048, "sample_rate": 24000}}"#;
+        assert_eq!(
+            qwen3_tts_speaker_encoder(published.as_bytes()),
+            Ok(SpeakerConfig::qwen3_tts_1_7b())
+        );
+        let spelled = r#"{"speaker_encoder_config": {"enc_dim": 2048, "sample_rate": 24000,
+            "mel_dim": 128, "enc_channels": [512, 512, 512, 512, 1536],
+            "enc_kernel_sizes": [5, 3, 3, 3, 1], "enc_dilations": [1, 2, 3, 4, 1],
+            "enc_attention_channels": 128, "enc_res2net_scale": 8, "enc_se_channels": 128}}"#;
+        assert!(qwen3_tts_speaker_encoder(spelled.as_bytes()).is_ok());
+        let narrow = published.replace("2048", "1024");
+        let why = qwen3_tts_speaker_encoder(narrow.as_bytes()).unwrap_err();
+        assert!(why.contains("speaker_encoder_config.enc_dim"), "{why}");
+        let other = spelled.replace("[1, 2, 3, 4, 1]", "[1, 2, 2, 2, 1]");
+        let why = qwen3_tts_speaker_encoder(other.as_bytes()).unwrap_err();
+        assert!(why.contains("enc_dilations"), "{why}");
+        assert!(qwen3_tts_speaker_encoder(b"{}").is_err());
     }
 
     #[test]
