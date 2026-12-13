@@ -11,6 +11,7 @@
 //! helicon-eval check clap-music-speech <file.bpk> <clips.json>
 //! helicon-eval check clap-music-speech-text <file.bpk> <tokenizer.json> <texts.json>
 //! helicon-eval check qwen3-tts-12hz-1.7b-base <file.bpk> <batch.json> [flex | vulkan]
+//! helicon-eval check qwen3-tts-12hz-1.7b-speaker-encoder <file.bpk> <speaker.json> [flex | vulkan]
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
 //! helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>
 //! helicon-eval tokens <tokenizer.json>
@@ -67,6 +68,8 @@
 //! `check qwen3-tts-12hz-1.7b-base` lays out the lines its fixtures describe as fine-tuning
 //! does and checks the speech model's scores for every position and frame, and the two
 //! losses, against fixtures made with the publisher's Python code (`fixtures/qwen3-tts`).
+//! `check qwen3-tts-12hz-1.7b-speaker-encoder` makes the recording its fixtures describe, at
+//! 24 kHz, and checks the spectrogram and the speaker's vector against the same code.
 //!
 //! `segments` prints the timestamped text of each 16 kHz mono WAV given, read by a Whisper
 //! preset's converted file with the `tokenizer.json` in the source folder, on the CPU (`flex`)
@@ -110,6 +113,7 @@ mod reference;
 mod reference_tokens;
 mod score;
 mod sound;
+mod speaker;
 mod speech;
 mod stems;
 mod taste;
@@ -207,7 +211,7 @@ fn main() -> ExitCode {
 }
 
 /// The checks against fixtures made once with a publisher's Python code.
-const FIXTURE_CHECKS: [&str; 8] = [
+const FIXTURE_CHECKS: [&str; 9] = [
     "beat-this",
     "beat-this-small",
     "m2m100-tokens",
@@ -216,6 +220,7 @@ const FIXTURE_CHECKS: [&str; 8] = [
     "clap-music-speech",
     "clap-music-speech-text",
     "qwen3-tts-12hz-1.7b-base",
+    "qwen3-tts-12hz-1.7b-speaker-encoder",
 ];
 
 /// Runs the check against fixtures `preset`, one of [`FIXTURE_CHECKS`], with its arguments.
@@ -242,6 +247,13 @@ fn check_fixtures(preset: &str, args: &[String]) -> Result<(), String> {
         ),
         ("qwen3-tts-12hz-1.7b-base", [file, fixtures, device]) => self::device(device)
             .and_then(|device| speech::run(file.as_ref(), fixtures.as_ref(), &device)),
+        ("qwen3-tts-12hz-1.7b-speaker-encoder", [file, fixtures]) => speaker::run(
+            file.as_ref(),
+            fixtures.as_ref(),
+            &burn::tensor::Device::flex(),
+        ),
+        ("qwen3-tts-12hz-1.7b-speaker-encoder", [file, fixtures, device]) => self::device(device)
+            .and_then(|device| speaker::run(file.as_ref(), fixtures.as_ref(), &device)),
         _ => Err(format!(
             "check {preset}: the wrong number of arguments (see the usage with no arguments)"
         )),
@@ -277,6 +289,9 @@ fn usage() {
     );
     eprintln!(
         "       helicon-eval check qwen3-tts-12hz-1.7b-base <file.bpk> <batch.json> [flex | vulkan]"
+    );
+    eprintln!(
+        "       helicon-eval check qwen3-tts-12hz-1.7b-speaker-encoder <file.bpk> <speaker.json> [flex | vulkan]"
     );
     eprintln!("       helicon-eval score <encoder> <folder> [flex | vulkan]");
     eprintln!("       helicon-eval tokens <tokenizer.json>");

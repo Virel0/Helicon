@@ -43,7 +43,7 @@ pub use image_encoder::ImageEncoder;
 pub use language::{LanguageModel, LanguageModelConfig};
 pub use mix_rules::MixRules;
 pub use sound_encoder::SoundEncoder;
-pub use speech::{Speech, SpeechConfig};
+pub use speech::{SpeakerConfig, SpeakerEncoder, Speech, SpeechConfig};
 pub use stems::StemSeparator;
 pub use text_encoder::{Pooling, Positions, TextEncoder, TextEncoderConfig};
 pub use title::title_text;
