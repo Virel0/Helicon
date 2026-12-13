@@ -28,6 +28,10 @@
 //! published, and the speaker encoder is left out.
 //! For `qwen3-tts-12hz-1.7b-speaker-encoder` it's the same folder: only the speaker encoder is
 //! saved, in bfloat16 as published.
+//! For `qwen3-tts-12hz-codec-encoder` it's the same model's `speech_tokenizer` folder,
+//! `config.json` and `model.safetensors`: the config is checked against the preset, and the
+//! codec's encoder with the sixteen codebooks the talker reads is saved at full precision as
+//! published; its decoder and other sixteen codebooks are left out.
 //! For `htdemucs` it's the publisher's `955717e8-8726e21a.th`, saved at 16-bit precision as
 //! published.
 //! For `clap-music-speech` it's LAION CLAP's `larger_clap_music_and_speech` as `transformers`
@@ -136,7 +140,7 @@ fn main() -> ExitCode {
     let [preset, source, out] = args.as_slice() else {
         eprintln!("usage: helicon-convert <preset> <source folder> <out.bpk>");
         eprintln!(
-            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small, opus-mt, m2m100-418m, qwen3-0.6b, qwen3-tts-12hz-1.7b-base, qwen3-tts-12hz-1.7b-speaker-encoder, beat-this, beat-this-small, htdemucs, clap-music-speech, clap-music-speech-text"
+            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small, opus-mt, m2m100-418m, qwen3-0.6b, qwen3-tts-12hz-1.7b-base, qwen3-tts-12hz-1.7b-speaker-encoder, qwen3-tts-12hz-codec-encoder, beat-this, beat-this-small, htdemucs, clap-music-speech, clap-music-speech-text"
         );
         return ExitCode::from(2);
     };
@@ -162,6 +166,7 @@ fn main() -> ExitCode {
         "qwen3-tts-12hz-1.7b-speaker-encoder" => {
             convert_speaker_encoder(Path::new(source), Path::new(out))
         }
+        "qwen3-tts-12hz-codec-encoder" => convert_codec_encoder(Path::new(source), Path::new(out)),
         "beat-this" => convert_beat_tracker(
             "beat-this",
             &BeatTrackerConfig::beat_this(),
@@ -588,6 +593,119 @@ fn convert_speaker_encoder(source: &Path, out: &Path) -> Result<(), String> {
         preset.blocks.len(),
         preset.channels,
         preset.width
+    );
+    report(applied.applied.len(), &source_digest, out)
+}
+
+/// The publisher's names for the speech codec encoder's layers that Helicon's differ from: the
+/// SEANet encoder's are numbered in one list with its ELUs there, and are named by what they
+/// do here; the codebooks drop a level. Each is applied in turn.
+const CODEC_RENAMES: [(&str, &str); 19] = [
+    (r"^encoder\.encoder\.layers\.0\.conv\.", "first."),
+    (
+        r"^encoder\.encoder\.layers\.1\.block\.1\.conv\.",
+        "stages.0.residual.narrow.",
+    ),
+    (
+        r"^encoder\.encoder\.layers\.1\.block\.3\.conv\.",
+        "stages.0.residual.widen.",
+    ),
+    (r"^encoder\.encoder\.layers\.3\.conv\.", "stages.0.down."),
+    (
+        r"^encoder\.encoder\.layers\.4\.block\.1\.conv\.",
+        "stages.1.residual.narrow.",
+    ),
+    (
+        r"^encoder\.encoder\.layers\.4\.block\.3\.conv\.",
+        "stages.1.residual.widen.",
+    ),
+    (r"^encoder\.encoder\.layers\.6\.conv\.", "stages.1.down."),
+    (
+        r"^encoder\.encoder\.layers\.7\.block\.1\.conv\.",
+        "stages.2.residual.narrow.",
+    ),
+    (
+        r"^encoder\.encoder\.layers\.7\.block\.3\.conv\.",
+        "stages.2.residual.widen.",
+    ),
+    (r"^encoder\.encoder\.layers\.9\.conv\.", "stages.2.down."),
+    (
+        r"^encoder\.encoder\.layers\.10\.block\.1\.conv\.",
+        "stages.3.residual.narrow.",
+    ),
+    (
+        r"^encoder\.encoder\.layers\.10\.block\.3\.conv\.",
+        "stages.3.residual.widen.",
+    ),
+    (r"^encoder\.encoder\.layers\.12\.conv\.", "stages.3.down."),
+    (r"^encoder\.encoder\.layers\.14\.conv\.", "last."),
+    (r"^encoder\.encoder_transformer\.layers\.", "transformer."),
+    (r"^encoder\.downsample\.conv\.", "downsample."),
+    (
+        r"^encoder\.quantizer\.semantic_residual_vector_quantizer\.",
+        "semantic.",
+    ),
+    (
+        r"^encoder\.quantizer\.acoustic_residual_vector_quantizer\.",
+        "acoustic.",
+    ),
+    (
+        r"^(semantic|acoustic)\.layers\.(\d+)\.codebook\.",
+        "${1}.codebooks.${2}.",
+    ),
+];
+
+/// Whether a published weight the codec encoder doesn't read is one it leaves out: the
+/// decoder's, the quantizers' projections back (only the decoder uses them), whether a codebook
+/// was initialised in training, and the acoustic codebooks after the first `acoustic`.
+fn left_out_of_codec(name: &str, acoustic: usize) -> bool {
+    if name.starts_with("decoder.")
+        || name.ends_with(".initialized")
+        || name.ends_with(".output_proj.weight")
+    {
+        return true;
+    }
+    name.strip_prefix("acoustic.codebooks.")
+        .and_then(|rest| rest.split('.').next())
+        .and_then(|n| n.parse::<usize>().ok())
+        .is_some_and(|n| n >= acoustic)
+}
+
+/// Converts Qwen3-TTS 12 Hz's speech codec encoder from the `speech_tokenizer` folder, saved at
+/// full precision as published, with the codebooks the talker reads.
+fn convert_codec_encoder(source: &Path, out: &Path) -> Result<(), String> {
+    let path = source.join("config.json");
+    let published =
+        std::fs::read(&path).map_err(|e| format!("{} can't be read: {e}", path.display()))?;
+    let preset = config::qwen3_tts_codec_encoder(&published)?;
+    let weights = source.join("model.safetensors");
+    let source_digest = sha256_of(&weights)?;
+    let device = Device::flex();
+    let mut model = preset.init(&device);
+    let mut store = CODEC_RENAMES.iter().fold(
+        SafetensorsStore::from_file(weights.clone())
+            .allow_partial(true)
+            .with_from_adapter(PyTorchToBurnAdapter),
+        |s, (from, to)| s.with_key_remapping(from, *to),
+    );
+    let applied = model
+        .load_from(&mut store)
+        .map_err(|e| format!("{} can't be read: {e}", weights.display()))?;
+    let acoustic = preset.codebooks.saturating_sub(1);
+    let unknown: Vec<&String> = applied
+        .unused
+        .iter()
+        .filter(|name| !left_out_of_codec(name, acoustic))
+        .collect();
+    if !applied.errors.is_empty() || !applied.missing.is_empty() || !unknown.is_empty() {
+        return Err(format!(
+            "the weights don't fit qwen3-tts-12hz-codec-encoder: {applied}; unknown: {unknown:?}"
+        ));
+    }
+    model.save(out).map_err(|e| e.to_string())?;
+    println!(
+        "preset        qwen3-tts-12hz-codec-encoder ({} transformer layers, {} wide; {} codebooks of {})",
+        preset.layers, preset.width, preset.codebooks, preset.entries
     );
     report(applied.applied.len(), &source_digest, out)
 }

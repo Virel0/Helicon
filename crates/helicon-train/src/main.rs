@@ -6,6 +6,7 @@
 //! helicon-train mix-rules <mix set.json> <out.bpk>
 //! helicon-train speech <lines.jsonl> <speaker.json> <tokenizer.json> <model.bpk> <out folder> [flex | vulkan]
 //! helicon-train speaker <recording.wav> <speaker encoder.bpk> <speaker.json> [flex | vulkan]
+//! helicon-train codes <lines.jsonl> <codec encoder.bpk> <out.jsonl> [flex | vulkan]
 //! ```
 //!
 //! The encoder folder holds `model.bpk` and `tokenizer.json`. One title in twenty is held back
@@ -25,6 +26,10 @@
 //!
 //! `speaker` makes the speaker vector `speech` reads from a recording of the voice (24 kHz
 //! mono) with the speaker encoder (`helicon-convert qwen3-tts-12hz-1.7b-speaker-encoder`).
+//!
+//! `codes` adds the `audio_codes` `speech` reads to lines that name their recordings (`audio`,
+//! 24 kHz mono WAV), made with the speech codec's encoder (`helicon-convert
+//! qwen3-tts-12hz-codec-encoder`).
 
 #![allow(
     clippy::print_stdout,
@@ -39,6 +44,7 @@ use burn::tensor::Device;
 use helicon_models::{TextEncoderConfig, Tokens};
 
 mod check;
+mod codes;
 mod data;
 mod mix;
 mod speech;
@@ -67,6 +73,21 @@ fn main() -> ExitCode {
         let paths = [recording, encoder, out].map(Path::new);
         return finish(device.and_then(|device| speaker(paths, &device)));
     }
+    if let [command, lines, encoder, out, rest @ ..] = args.as_slice()
+        && command == "codes"
+        && rest.len() <= 1
+    {
+        let device = rest.first().map_or(Ok(Device::flex()), |d| self::device(d));
+        let out = Path::new(out);
+        if out.exists() {
+            return finish(Err(format!(
+                "{} exists; nothing was overwritten",
+                out.display()
+            )));
+        }
+        let paths = [Path::new(lines), Path::new(encoder), out];
+        return finish(device.and_then(|device| codes::run(paths, &device)));
+    }
     let (set, encoder, out, device) = match args.as_slice() {
         [set, encoder, out] => (set, encoder, out, Ok(Device::flex())),
         [set, encoder, out, device] => (set, encoder, out, self::device(device)),
@@ -80,6 +101,9 @@ fn main() -> ExitCode {
             );
             eprintln!(
                 "       helicon-train speaker <recording.wav> <speaker encoder.bpk> <speaker.json> [flex | vulkan]"
+            );
+            eprintln!(
+                "       helicon-train codes <lines.jsonl> <codec encoder.bpk> <out.jsonl> [flex | vulkan]"
             );
             return ExitCode::from(2);
         }

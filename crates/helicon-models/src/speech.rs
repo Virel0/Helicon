@@ -26,9 +26,11 @@ use crate::language::{rotate, rotations};
 use crate::{Error, NoParamIds};
 
 pub mod batch;
+pub mod codec;
 pub mod speaker;
 
 pub use batch::{Batch, Line};
+pub use codec::{CodecConfig, CodecEncoder};
 pub use speaker::{SpeakerConfig, SpeakerEncoder};
 
 /// Codebooks in a frame: the talker scores the first, the code predictor the others.

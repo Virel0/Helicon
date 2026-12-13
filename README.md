@@ -148,6 +148,18 @@ cargo run --release -p helicon-convert -- qwen3-tts-12hz-1.7b-speaker-encoder /p
 cargo run --release -p helicon-eval -- check qwen3-tts-12hz-1.7b-speaker-encoder /path/to/speaker.bpk crates/helicon-eval/fixtures/qwen3-tts/speaker.json
 ```
 
+The speech codec's encoder, which turns a recording into the codes the speech model reads, is
+converted from the same model's `speech_tokenizer` folder and checked against fixtures made
+with the same code (`crates/helicon-eval/fixtures/qwen3-tts/make_codec.py`): a recording of
+tones from a formula, what its quantizers read and every frame's codes, which are checked
+against candle's Mimi reading the publisher's file as well
+([`docs/decisions/speech-codec-encoder.md`](docs/decisions/speech-codec-encoder.md)):
+
+```sh
+cargo run --release -p helicon-convert -- qwen3-tts-12hz-codec-encoder /path/to/Qwen3-TTS-12Hz-1.7B-Base/speech_tokenizer /path/to/codec.bpk
+cargo run --release -p helicon-eval -- check qwen3-tts-12hz-codec-encoder /path/to/Qwen3-TTS-12Hz-1.7B-Base/speech_tokenizer /path/to/codec.bpk crates/helicon-eval/fixtures/qwen3-tts/codec.json
+```
+
 Beat tracking (Beat This!) is converted from the publisher's Lightning checkpoint
 (`final0.ckpt` for `beat-this`, `small0.ckpt` for `beat-this-small`, in the source folder).
 With no Rust implementation to compare with, it's checked against fixtures made once with the
@@ -258,10 +270,13 @@ set isn't read. To score the result, put `out.bpk` as `model.bpk` in a folder wi
 Lines file with each line's `text` and its frames' `audio_codes` (the speech codec's 16 codes a
 frame), the voice's speaker vector as a JSON list of 2,048 numbers, Qwen3's `tokenizer.json`
 (the speech model's text uses its vocabulary and merges) and the converted model.
-`helicon-train speaker` makes the speaker vector from a recording of the voice (24 kHz mono):
+`helicon-train speaker` makes the speaker vector from a recording of the voice (24 kHz mono),
+and `helicon-train codes` adds each line's `audio_codes` to lines that name their recordings
+(`audio`, 24 kHz mono WAV) with the speech codec's encoder:
 
 ```sh
 cargo run --release -p helicon-train -- speaker /path/to/voice.wav /path/to/speaker.bpk /path/to/speaker.json
+cargo run --release -p helicon-train -- codes /path/to/recorded.jsonl /path/to/codec.bpk /path/to/lines.jsonl
 cargo run --release -p helicon-train --features vulkan -- speech /path/to/lines.jsonl /path/to/speaker.json /path/to/qwen3-0.6b/tokenizer.json /path/to/speech.bpk /path/to/out vulkan
 ```
 
