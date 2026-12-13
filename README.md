@@ -31,7 +31,7 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `crates/helicon-convert` | Turns a publisher's weights into the file Helicon publishes |
 | `crates/helicon-eval` | Checks a converted model and the tokenizer against the publishers' reference implementations, scores and times encoders on the test set in its `data` folder, and measures the taste ranking on synthetic people |
 | `crates/helicon-teach` | Asks an open teacher model for invented training data, through files, and screens its answers against the test set |
-| `crates/helicon-train` | Fine-tunes a text encoder on that data, on the CPU or a GPU through Vulkan |
+| `crates/helicon-train` | Fine-tunes a text encoder on that data, and a narrator's voice into the speech model, on the CPU or a GPU through Vulkan |
 
 ## Converting a published model
 
@@ -239,6 +239,22 @@ The encoder folder holds `model.bpk` and `tokenizer.json`. One title in twenty i
 and how well its searches find it is printed before training and after each round; the test
 set isn't read. To score the result, put `out.bpk` as `model.bpk` in a folder with the same
 `tokenizer.json` and run `helicon-eval score`.
+
+## A narrator's voice
+
+`helicon-train speech` fine-tunes a voice into the speech model from lines read in that voice
+([`docs/decisions/narrator-training.md`](docs/decisions/narrator-training.md)). It reads a JSON
+Lines file with each line's `text` and its frames' `audio_codes` (the speech codec's 16 codes a
+frame), the voice's speaker vector as a JSON list of 2,048 numbers, Qwen3's `tokenizer.json`
+(the speech model's text uses its vocabulary and merges) and the converted model:
+
+```sh
+cargo run --release -p helicon-train --features vulkan -- speech /path/to/lines.jsonl /path/to/speaker.json /path/to/qwen3-0.6b/tokenizer.json /path/to/speech.bpk /path/to/out vulkan
+```
+
+Each pass's voice is written as `epoch-<n>.bpk`, with the speaker vector as codec token 3000,
+and each step's losses and gradient length go to `metrics.jsonl`. The model needs a GPU with
+about 24 GB, and the AdamW moments 13 GB of the computer's memory.
 
 ## Taste
 

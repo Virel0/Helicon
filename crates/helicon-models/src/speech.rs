@@ -351,6 +351,16 @@ pub struct Read {
     pub residual: Tensor<3>,
 }
 
+/// The codec's embedding tables, widened to 32 bits once for a reading: the talker's, and
+/// codebooks 1 to 15's. Both the talker's inputs and the code predictor's read them, and a
+/// weight kept at 16 bits must be widened once, so training adds its two gradients at 32
+/// bits; GPUs that store bfloat16 needn't add it.
+#[derive(Debug, Clone)]
+pub struct Tables {
+    codec: Tensor<2>,
+    residual: Vec<Tensor<2>>,
+}
+
 /// The losses fine-tuning lowers.
 #[derive(Debug, Clone)]
 pub struct Losses {
@@ -361,9 +371,64 @@ pub struct Losses {
 }
 
 impl Speech {
+    /// The codec's embedding tables, widened once for a reading.
+    pub fn tables(&self) -> Tables {
+        Tables {
+            codec: full(self.talker.model.codec_embedding.weight.val()),
+            residual: self
+                .talker
+                .code_predictor
+                .model
+                .codec_embedding
+                .iter()
+                .map(|table| full(table.weight.val()))
+                .collect(),
+        }
+    }
+
+    /// The same model with the text's embedding table frozen: fine-tuning leaves it as it is.
+    /// It holds every text token's row, most of which a voice's lines never read.
+    #[must_use]
+    pub fn freeze_text_table(mut self) -> Self {
+        self.talker.model.text_embedding = self.talker.model.text_embedding.freeze();
+        self
+    }
+
+    /// The same model with `vector` (`[width]`) as the talker's codec token `row`: how a
+    /// fine-tuned voice keeps its speaker, read as that token instead of a recording's vector.
+    ///
+    /// # Errors
+    ///
+    /// The row is past the codec's tokens, or the vector isn't the talker's width.
+    pub fn with_codec_row(mut self, row: usize, vector: Tensor<1>) -> Result<Self, Error> {
+        let table = &self.talker.model.codec_embedding;
+        let [rows, width] = table.weight.dims();
+        if row >= rows || vector.dims() != [width] {
+            return Err(Error::Input(format!(
+                "row {row} of {rows}, a vector of {:?} for {width}",
+                vector.dims()
+            )));
+        }
+        let dtype = table.weight.val().dtype();
+        let embedding = self.talker.model.codec_embedding;
+        let weight = embedding.weight.map(|w| {
+            full(w)
+                .slice_assign([row..row + 1, 0..width], full(vector).reshape([1, width]))
+                .cast(dtype)
+        });
+        self.talker.model.codec_embedding = Embedding { weight };
+        Ok(self)
+    }
+
     /// The talker's inputs for `batch`, `[rows, length, width]`, with `speaker`'s vector
     /// (`[width]`) where the layout puts it.
-    pub fn inputs(&self, batch: &Batch, speaker: Tensor<1>, device: &Device) -> Tensor<3> {
+    pub fn inputs(
+        &self,
+        tables: &Tables,
+        batch: &Batch,
+        speaker: Tensor<1>,
+        device: &Device,
+    ) -> Tensor<3> {
         let cells = batch.rows * batch.length;
         let model = &self.talker.model;
         let ids =
@@ -379,19 +444,12 @@ impl Speech {
                 .select(0, ids(&batch.text)),
         );
         let text = self.talker.text_projection.forward(text) * on(&batch.text_on);
-        let codec = full(model.codec_embedding.weight.val()).select(0, ids(&batch.codec));
+        let codec = tables.codec.clone().select(0, ids(&batch.codec));
         let mut x =
             text + codec * on(&batch.codec_on) + on(&batch.speaker_on) * full(speaker).unsqueeze();
         let frame_on = on(&batch.frame_on);
-        for (table, codes) in self
-            .talker
-            .code_predictor
-            .model
-            .codec_embedding
-            .iter()
-            .zip(&batch.residual)
-        {
-            x = x + full(table.weight.val()).select(0, ids(codes)) * frame_on.clone();
+        for (table, codes) in tables.residual.iter().zip(&batch.residual) {
+            x = x + table.clone().select(0, ids(codes)) * frame_on.clone();
         }
         let width = x.dims()[1];
         x.reshape([batch.rows, batch.length, width])
@@ -416,22 +474,18 @@ impl Speech {
 
     /// Codebooks 1 to 15's scores for frames whose codes are `frames` (`[count, 16]`), each read
     /// after the talker's state before it (`before`, `[count, width]`).
-    pub fn residual_scores(&self, before: Tensor<2>, frames: Tensor<2, Int>) -> Tensor<3> {
+    pub fn residual_scores(
+        &self,
+        tables: &Tables,
+        before: Tensor<2>,
+        frames: Tensor<2, Int>,
+    ) -> Tensor<3> {
         let [count, _] = frames.dims();
         let predictor = &self.talker.code_predictor;
         let column = |g: usize| frames.clone().slice([0..count, g..g + 1]).reshape([count]);
-        let mut parts = vec![
-            before,
-            full(self.talker.model.codec_embedding.weight.val()).select(0, column(0)),
-        ];
-        for (g, table) in predictor
-            .model
-            .codec_embedding
-            .iter()
-            .take(GROUPS - 2)
-            .enumerate()
-        {
-            parts.push(full(table.weight.val()).select(0, column(g + 1)));
+        let mut parts = vec![before, tables.codec.clone().select(0, column(0))];
+        for (g, table) in tables.residual.iter().take(GROUPS - 2).enumerate() {
+            parts.push(table.clone().select(0, column(g + 1)));
         }
         let x = linear(&predictor.small_to_mtp_projection, Tensor::stack(parts, 1));
         let h = stack(
@@ -460,7 +514,8 @@ impl Speech {
 
     /// The talker's and the code predictor's scores for `batch`, read with `speaker`'s vector.
     pub fn read(&self, batch: &Batch, speaker: Tensor<1>, device: &Device) -> Read {
-        let states = self.talker_states(self.inputs(batch, speaker, device));
+        let tables = self.tables();
+        let states = self.talker_states(self.inputs(&tables, batch, speaker, device));
         let [rows, length, width] = states.dims();
         let frames = batch.frames();
         let before = states.clone().reshape([rows * length, width]).select(
@@ -478,7 +533,7 @@ impl Speech {
         let codes = Tensor::<2, Int>::from_data(TensorData::new(codes, [frames, GROUPS]), device);
         Read {
             scores: self.codec_scores(states),
-            residual: self.residual_scores(before, codes),
+            residual: self.residual_scores(&tables, before, codes),
         }
     }
 
