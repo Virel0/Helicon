@@ -23,6 +23,11 @@
 //! For `qwen3-0.6b` it's `config.json`, `tokenizer.json` and `model.safetensors`: the config is
 //! checked against the preset, the tokenizer read as the model will read it, and it's saved in
 //! bfloat16, the precision it's published in.
+//! For `qwen3-tts-12hz-1.7b-base` it's `config.json` and `model.safetensors`: the config is
+//! checked against the preset, the talker and the code predictor are saved in bfloat16 as
+//! published, and the speaker encoder is left out.
+//! For `qwen3-tts-12hz-1.7b-speaker-encoder` it's the same folder: only the speaker encoder is
+//! saved, in bfloat16 as published.
 //! For `htdemucs` it's the publisher's `955717e8-8726e21a.th`, saved at 16-bit precision as
 //! published.
 //! For `clap-music-speech` it's LAION CLAP's `larger_clap_music_and_speech` as `transformers`
@@ -131,7 +136,7 @@ fn main() -> ExitCode {
     let [preset, source, out] = args.as_slice() else {
         eprintln!("usage: helicon-convert <preset> <source folder> <out.bpk>");
         eprintln!(
-            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small, opus-mt, m2m100-418m, qwen3-0.6b, beat-this, beat-this-small, htdemucs, clap-music-speech, clap-music-speech-text"
+            "presets: granite-107m-multilingual, e5-small-multilingual, silero-vad-16k, whisper-tiny, whisper-large-v3-turbo, mobilenetv4-small, opus-mt, m2m100-418m, qwen3-0.6b, qwen3-tts-12hz-1.7b-base, qwen3-tts-12hz-1.7b-speaker-encoder, beat-this, beat-this-small, htdemucs, clap-music-speech, clap-music-speech-text"
         );
         return ExitCode::from(2);
     };
@@ -153,6 +158,10 @@ fn main() -> ExitCode {
         "opus-mt" => convert_translator(Path::new(source), Path::new(out)),
         "m2m100-418m" => convert_many_translator(Path::new(source), Path::new(out)),
         "qwen3-0.6b" => convert_language_model(Path::new(source), Path::new(out)),
+        "qwen3-tts-12hz-1.7b-base" => convert_speech(Path::new(source), Path::new(out)),
+        "qwen3-tts-12hz-1.7b-speaker-encoder" => {
+            convert_speaker_encoder(Path::new(source), Path::new(out))
+        }
         "beat-this" => convert_beat_tracker(
             "beat-this",
             &BeatTrackerConfig::beat_this(),
@@ -494,6 +503,91 @@ fn convert_language_model(source: &Path, out: &Path) -> Result<(), String> {
     println!(
         "tokenizer     sha256 {}",
         sha256_of(&source.join("tokenizer.json"))?
+    );
+    report(applied.applied.len(), &source_digest, out)
+}
+
+/// Converts Qwen3-TTS 12 Hz 1.7B Base: the talker and the code predictor, kept in bfloat16 as
+/// published. The speaker encoder (`speaker_encoder.*`) makes a speaker's vector from a
+/// recording; it's left out, and every other weight must load.
+fn convert_speech(source: &Path, out: &Path) -> Result<(), String> {
+    let path = source.join("config.json");
+    let published =
+        std::fs::read(&path).map_err(|e| format!("{} can't be read: {e}", path.display()))?;
+    let preset = config::qwen3_tts_1_7b(&published)?;
+    let weights = source.join("model.safetensors");
+    let source_digest = sha256_of(&weights)?;
+    let device = Device::flex();
+    let mut model = preset.init(&device);
+    let mut store = SafetensorsStore::from_file(weights.clone())
+        .allow_partial(true)
+        .with_from_adapter(PyTorchToBurnAdapter);
+    let applied = model
+        .load_from(&mut store)
+        .map_err(|e| format!("{} can't be read: {e}", weights.display()))?;
+    let unknown = applied
+        .unused
+        .iter()
+        .any(|name| !name.starts_with("speaker_encoder."));
+    if !applied.errors.is_empty() || !applied.missing.is_empty() || unknown {
+        return Err(format!(
+            "the weights don't fit qwen3-tts-12hz-1.7b-base: {applied}"
+        ));
+    }
+    model.save(out).map_err(|e| e.to_string())?;
+    println!(
+        "preset        qwen3-tts-12hz-1.7b-base (talker {} layers, {} wide; code predictor {} layers, {} wide)",
+        preset.talker.layers, preset.talker.width, preset.predictor.layers, preset.predictor.width
+    );
+    report(applied.applied.len(), &source_digest, out)
+}
+
+/// The publisher's names for the speaker encoder's layers that Helicon's differ from: its
+/// first convolution has a name of its own, and the blocks after it are numbered from 0. Each
+/// is applied in turn, so the blocks are renumbered upwards.
+const SPEAKER_RENAMES: [(&str, &str); 5] = [
+    (r"^speaker_encoder\.blocks\.0\.", "first."),
+    (r"^speaker_encoder\.blocks\.1\.", "blocks.0."),
+    (r"^speaker_encoder\.blocks\.2\.", "blocks.1."),
+    (r"^speaker_encoder\.blocks\.3\.", "blocks.2."),
+    (r"^speaker_encoder\.", ""),
+];
+
+/// Converts Qwen3-TTS 12 Hz 1.7B Base's speaker encoder (`speaker_encoder.*`), saved in
+/// bfloat16 as published; every other weight is the talker's or the code predictor's.
+fn convert_speaker_encoder(source: &Path, out: &Path) -> Result<(), String> {
+    let path = source.join("config.json");
+    let published =
+        std::fs::read(&path).map_err(|e| format!("{} can't be read: {e}", path.display()))?;
+    let preset = config::qwen3_tts_speaker_encoder(&published)?;
+    let weights = source.join("model.safetensors");
+    let source_digest = sha256_of(&weights)?;
+    let device = Device::flex();
+    let mut model = preset.init(&device);
+    let mut store = SPEAKER_RENAMES.iter().fold(
+        SafetensorsStore::from_file(weights.clone())
+            .allow_partial(true)
+            .with_from_adapter(PyTorchToBurnAdapter),
+        |s, (from, to)| s.with_key_remapping(from, *to),
+    );
+    let applied = model
+        .load_from(&mut store)
+        .map_err(|e| format!("{} can't be read: {e}", weights.display()))?;
+    let unknown = applied
+        .unused
+        .iter()
+        .any(|name| !name.starts_with("talker."));
+    if !applied.errors.is_empty() || !applied.missing.is_empty() || unknown {
+        return Err(format!(
+            "the weights don't fit qwen3-tts-12hz-1.7b-speaker-encoder: {applied}"
+        ));
+    }
+    model.save(out).map_err(|e| e.to_string())?;
+    println!(
+        "preset        qwen3-tts-12hz-1.7b-speaker-encoder ({} blocks of {} channels, {} wide)",
+        preset.blocks.len(),
+        preset.channels,
+        preset.width
     );
     report(applied.applied.len(), &source_digest, out)
 }

@@ -12,6 +12,7 @@
 //! - [`beats`]: where the beats and the bars' first beats fall in music.
 //! - [`stems`]: music split into drums, bass, vocals and the rest.
 //! - [`sound_encoder`]: sound into a vector that says what it sounds like.
+//! - [`speech`]: a line of text into the codes of a speech codec, for reading aloud.
 //! - [`description_encoder`]: a description of a sound into the same kind of vector.
 //! - [`mix_rules`]: a mix description's vector into the genres, years, song length and
 //!   listening history a smart playlist's rules should ask for.
@@ -25,6 +26,7 @@ pub mod image_encoder;
 pub mod language;
 pub mod mix_rules;
 pub mod sound_encoder;
+pub mod speech;
 pub mod stems;
 pub mod taste;
 pub mod text_encoder;
@@ -41,6 +43,7 @@ pub use image_encoder::ImageEncoder;
 pub use language::{LanguageModel, LanguageModelConfig};
 pub use mix_rules::MixRules;
 pub use sound_encoder::SoundEncoder;
+pub use speech::{SpeakerConfig, SpeakerEncoder, Speech, SpeechConfig};
 pub use stems::StemSeparator;
 pub use text_encoder::{Pooling, Positions, TextEncoder, TextEncoderConfig};
 pub use title::title_text;

@@ -31,7 +31,7 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `crates/helicon-convert` | Turns a publisher's weights into the file Helicon publishes |
 | `crates/helicon-eval` | Checks a converted model and the tokenizer against the publishers' reference implementations, scores and times encoders on the test set in its `data` folder, and measures the taste ranking on synthetic people |
 | `crates/helicon-teach` | Asks an open teacher model for invented training data, through files, and screens its answers against the test set |
-| `crates/helicon-train` | Fine-tunes a text encoder on that data, on the CPU or a GPU through Vulkan |
+| `crates/helicon-train` | Fine-tunes a text encoder on that data, and a narrator's voice into the speech model, on the CPU or a GPU through Vulkan |
 
 ## Converting a published model
 
@@ -121,6 +121,31 @@ the last position's scores and the tokens each writes greedily:
 ```sh
 cargo run --release -p helicon-convert -- qwen3-0.6b /path/to/qwen3-0.6b /path/to/out.bpk
 cargo run --release -p helicon-eval -- check qwen3-0.6b /path/to/qwen3-0.6b /path/to/out.bpk
+```
+
+The speech model (Qwen3-TTS 12 Hz 1.7B Base) writes a line of text as the codes of a speech
+codec, for reading aloud in a narrator's voice. Its talker and code predictor are converted
+from the publisher's `config.json` and `model.safetensors` and kept in bfloat16 as published;
+the speaker encoder is left out. With no Rust implementation to compare with, it's checked
+against fixtures made once with the publisher's `qwen_tts` code
+(`crates/helicon-eval/fixtures/qwen3-tts/make.py`): two lines laid out as fine-tuning lays
+them out, with codes and a speaker's vector from formulas both sides follow, every position's
+scores and the two losses fine-tuning lowers:
+
+```sh
+cargo run --release -p helicon-convert -- qwen3-tts-12hz-1.7b-base /path/to/Qwen3-TTS-12Hz-1.7B-Base /path/to/out.bpk
+cargo run --release -p helicon-eval -- check qwen3-tts-12hz-1.7b-base /path/to/out.bpk crates/helicon-eval/fixtures/qwen3-tts/batch.json
+```
+
+Its speaker encoder, which makes a speaker's vector from a recording of a voice, is converted
+on its own from the same folder and checked against fixtures made with the same code
+(`crates/helicon-eval/fixtures/qwen3-tts/make_speaker.py`): a recording of tones from a
+formula, its spectrogram and the speaker's vector
+([`docs/decisions/speaker-encoder.md`](docs/decisions/speaker-encoder.md)):
+
+```sh
+cargo run --release -p helicon-convert -- qwen3-tts-12hz-1.7b-speaker-encoder /path/to/Qwen3-TTS-12Hz-1.7B-Base /path/to/speaker.bpk
+cargo run --release -p helicon-eval -- check qwen3-tts-12hz-1.7b-speaker-encoder /path/to/speaker.bpk crates/helicon-eval/fixtures/qwen3-tts/speaker.json
 ```
 
 Beat tracking (Beat This!) is converted from the publisher's Lightning checkpoint
@@ -225,6 +250,24 @@ The encoder folder holds `model.bpk` and `tokenizer.json`. One title in twenty i
 and how well its searches find it is printed before training and after each round; the test
 set isn't read. To score the result, put `out.bpk` as `model.bpk` in a folder with the same
 `tokenizer.json` and run `helicon-eval score`.
+
+## A narrator's voice
+
+`helicon-train speech` fine-tunes a voice into the speech model from lines read in that voice
+([`docs/decisions/narrator-training.md`](docs/decisions/narrator-training.md)). It reads a JSON
+Lines file with each line's `text` and its frames' `audio_codes` (the speech codec's 16 codes a
+frame), the voice's speaker vector as a JSON list of 2,048 numbers, Qwen3's `tokenizer.json`
+(the speech model's text uses its vocabulary and merges) and the converted model.
+`helicon-train speaker` makes the speaker vector from a recording of the voice (24 kHz mono):
+
+```sh
+cargo run --release -p helicon-train -- speaker /path/to/voice.wav /path/to/speaker.bpk /path/to/speaker.json
+cargo run --release -p helicon-train --features vulkan -- speech /path/to/lines.jsonl /path/to/speaker.json /path/to/qwen3-0.6b/tokenizer.json /path/to/speech.bpk /path/to/out vulkan
+```
+
+Each pass's voice is written as `epoch-<n>.bpk`, with the speaker vector as codec token 3000,
+and each step's losses and gradient length go to `metrics.jsonl`. The model needs a GPU with
+about 24 GB, and the AdamW moments 13 GB of the computer's memory.
 
 ## Taste
 
