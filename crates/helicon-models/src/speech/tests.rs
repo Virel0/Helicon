@@ -271,11 +271,17 @@ fn mixed_precision_reads_close_to_widened_weights() {
     let a = stored.read(&batch, speaker(&device), &device);
     let b = mixed.read(&batch, speaker(&device), &device);
     assert_eq!(b.scores.dtype(), DType::F32);
-    // Products in bfloat16 keep about three significant digits.
-    a.scores
-        .into_data()
-        .assert_approx_eq::<f32>(&b.scores.into_data(), Tolerance::absolute(2e-2));
-    a.residual
-        .into_data()
-        .assert_approx_eq::<f32>(&b.residual.into_data(), Tolerance::absolute(2e-2));
+    // Products in bfloat16 keep about three significant digits, so the gap grows with the size
+    // of what's read: each read is held to 4% of its largest value. The weights are random, and
+    // a fixed gap failed about one init in thirty while staying under 2% of the largest score.
+    let close = |stored: TensorData, mixed: TensorData| {
+        let largest = stored
+            .try_to_vec::<f32>()
+            .unwrap()
+            .into_iter()
+            .fold(0f32, |m, x| m.max(x.abs()));
+        stored.assert_approx_eq::<f32>(&mixed, Tolerance::absolute(0.04 * largest));
+    };
+    close(a.scores.into_data(), b.scores.into_data());
+    close(a.residual.into_data(), b.residual.into_data());
 }
