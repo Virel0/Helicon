@@ -123,6 +123,14 @@ cargo run --release -p helicon-convert -- qwen3-0.6b /path/to/qwen3-0.6b /path/t
 cargo run --release -p helicon-eval -- check qwen3-0.6b /path/to/qwen3-0.6b /path/to/out.bpk
 ```
 
+`helicon-eval filters` scores it on what Melete would ask of it first, turning phrases into
+music search filters, against filters written for 30 phrases
+([`docs/decisions/language-model-filters.md`](docs/decisions/language-model-filters.md)):
+
+```sh
+cargo run --release -p helicon-eval --features vulkan -- filters /path/to/qwen3-0.6b /path/to/out.bpk crates/helicon-eval/fixtures/music-filters/phrases.json vulkan
+```
+
 The speech model (Qwen3-TTS 12 Hz 1.7B Base) writes a line of text as the codes of a speech
 codec, for reading aloud in a narrator's voice. Its talker and code predictor are converted
 from the publisher's `config.json` and `model.safetensors` and kept in bfloat16 as published;

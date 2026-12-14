@@ -1,0 +1,303 @@
+{
+ "about": "Phrases someone might type to find music, and the filters each should become: Melete's music search prompt (src/ai/music_search.rs there) asks a language model for them as JSON. Only the fields given are scored; a null means the field must be null. Written by hand for Helicon; no library's data.",
+ "genres": [
+  "Rock",
+  "Pop",
+  "Jazz",
+  "Classical",
+  "Hip-Hop",
+  "Electronic",
+  "Folk",
+  "Blues",
+  "Metal",
+  "Soul",
+  "Reggae",
+  "Country",
+  "Ambient",
+  "Punk",
+  "R&B",
+  "Soundtrack"
+ ],
+ "phrases": [
+  {
+   "phrase": "some jazz from the sixties",
+   "want": {
+    "genres": [
+     "Jazz"
+    ],
+    "from_year": 1960,
+    "to_year": 1969,
+    "liked_only": false,
+    "ordering": "by_name",
+    "search_term": null
+   }
+  },
+  {
+   "phrase": "my favourite rock songs",
+   "want": {
+    "genres": [
+     "Rock"
+    ],
+    "from_year": null,
+    "to_year": null,
+    "liked_only": true,
+    "ordering": "by_name",
+    "search_term": null
+   }
+  },
+  {
+   "phrase": "play something random",
+   "want": {
+    "genres": [],
+    "liked_only": false,
+    "ordering": "random",
+    "search_term": null
+   }
+  },
+  {
+   "phrase": "eighties pop",
+   "want": {
+    "genres": [
+     "Pop"
+    ],
+    "from_year": 1980,
+    "to_year": 1989,
+    "liked_only": false,
+    "ordering": "by_name"
+   }
+  },
+  {
+   "phrase": "the newest electronic music",
+   "want": {
+    "genres": [
+     "Electronic"
+    ],
+    "liked_only": false,
+    "ordering": "newest_first"
+   }
+  },
+  {
+   "phrase": "songs by Miles Davis",
+   "want": {
+    "search_term": "Miles Davis",
+    "liked_only": false,
+    "from_year": null,
+    "to_year": null
+   }
+  },
+  {
+   "phrase": "what I've been listening to lately",
+   "want": {
+    "ordering": "recently_played",
+    "liked_only": false
+   }
+  },
+  {
+   "phrase": "most played metal",
+   "want": {
+    "genres": [
+     "Metal"
+    ],
+    "ordering": "most_played",
+    "liked_only": false
+   }
+  },
+  {
+   "phrase": "classical music from before 1900",
+   "want": {
+    "genres": [
+     "Classical"
+    ],
+    "to_year": 1899
+   }
+  },
+  {
+   "phrase": "loved soul and R&B tracks from the seventies",
+   "want": {
+    "genres": [
+     "Soul",
+     "R&B"
+    ],
+    "from_year": 1970,
+    "to_year": 1979,
+    "liked_only": true
+   }
+  },
+  {
+   "phrase": "calm ambient music for sleeping",
+   "want": {
+    "genres": [
+     "Ambient"
+    ],
+    "liked_only": false,
+    "ordering": "by_name"
+   }
+  },
+  {
+   "phrase": "punk from 1977",
+   "want": {
+    "genres": [
+     "Punk"
+    ],
+    "from_year": 1977,
+    "to_year": 1977
+   }
+  },
+  {
+   "phrase": "anything from the album Kind of Blue",
+   "want": {
+    "search_term": "Kind of Blue"
+   }
+  },
+  {
+   "phrase": "starred hip-hop",
+   "want": {
+    "genres": [
+     "Hip-Hop"
+    ],
+    "liked_only": true
+   }
+  },
+  {
+   "phrase": "country songs from 2000 to 2010",
+   "want": {
+    "genres": [
+     "Country"
+    ],
+    "from_year": 2000,
+    "to_year": 2010,
+    "liked_only": false
+   }
+  },
+  {
+   "phrase": "reggae, shuffled",
+   "want": {
+    "genres": [
+     "Reggae"
+    ],
+    "ordering": "random"
+   }
+  },
+  {
+   "phrase": "film scores",
+   "want": {
+    "genres": [
+     "Soundtrack"
+    ],
+    "liked_only": false
+   }
+  },
+  {
+   "phrase": "folk and blues from the fifties",
+   "want": {
+    "genres": [
+     "Folk",
+     "Blues"
+    ],
+    "from_year": 1950,
+    "to_year": 1959
+   }
+  },
+  {
+   "phrase": "un peu de jazz des années quatre-vingt",
+   "want": {
+    "genres": [
+     "Jazz"
+    ],
+    "from_year": 1980,
+    "to_year": 1989
+   }
+  },
+  {
+   "phrase": "Rockmusik aus den Neunzigern",
+   "want": {
+    "genres": [
+     "Rock"
+    ],
+    "from_year": 1990,
+    "to_year": 1999
+   }
+  },
+  {
+   "phrase": "my most played songs",
+   "want": {
+    "genres": [],
+    "ordering": "most_played"
+   }
+  },
+  {
+   "phrase": "the latest additions to the library",
+   "want": {
+    "ordering": "newest_first",
+    "genres": []
+   }
+  },
+  {
+   "phrase": "k-pop",
+   "want": {
+    "genres": []
+   }
+  },
+  {
+   "phrase": "dance music from the 2010s",
+   "want": {
+    "from_year": 2010,
+    "to_year": 2019
+   }
+  },
+  {
+   "phrase": "Bohemian Rhapsody",
+   "want": {
+    "search_term": "Bohemian Rhapsody",
+    "genres": []
+   }
+  },
+  {
+   "phrase": "songs I like from the nineties",
+   "want": {
+    "liked_only": true,
+    "from_year": 1990,
+    "to_year": 1999
+   }
+  },
+  {
+   "phrase": "heavy metal and punk",
+   "want": {
+    "genres": [
+     "Metal",
+     "Punk"
+    ],
+    "liked_only": false
+   }
+  },
+  {
+   "phrase": "old blues recordings from the 1930s and 1940s",
+   "want": {
+    "genres": [
+     "Blues"
+    ],
+    "from_year": 1930,
+    "to_year": 1949
+   }
+  },
+  {
+   "phrase": "jazz, most played first",
+   "want": {
+    "genres": [
+     "Jazz"
+    ],
+    "ordering": "most_played"
+   }
+  },
+  {
+   "phrase": "música clásica",
+   "want": {
+    "genres": [
+     "Classical"
+    ],
+    "from_year": null,
+    "to_year": null
+   }
+  }
+ ]
+}
