@@ -7,7 +7,9 @@ release's notes (`docs/decisions/release-workflow.md`).
 
 The first release: every model Melete runs, each with its licence beside it, its checksum in
 `models.toml` and `SHA256SUMS`, and, when made from published weights, their source, revision
-and attribution.
+and attribution. Every file is attested: converted models where they were built from their
+publisher's files, and the two Helicon trained (`text-encoder-1`, `mix-rules-1`) as published
+from the release's commit, where their weights are stored (`docs/decisions/trained-weights.md`).
 
 - `text-encoder-1`: text into vectors, for search by description, titles like one and picks.
   Granite Embedding 107M Multilingual, fine-tuned here on searches for titles. Tier 1.

@@ -11,5 +11,8 @@ publish.workspace = true
 [dependencies]
 helicon-manifest = { path = "../helicon-manifest" }
 
+[dev-dependencies]
+sha2.workspace = true
+
 [lints]
 workspace = true

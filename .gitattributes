@@ -1,0 +1,2 @@
+# Files over GitHub's 100 MB limit are stored with Git LFS, each named here (crates/helicon-checks/tests/release.rs).
+weights/text-encoder-1.bpk filter=lfs diff=lfs merge=lfs -text

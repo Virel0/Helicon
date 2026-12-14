@@ -3,6 +3,7 @@
 //!
 //! ```text
 //! helicon-manifest checksums <models.toml> [model ...]   # `sha256sum --check` lines, every file
+//! helicon-manifest sizes <models.toml> [model ...]       # `<bytes>  <file>` lines, every file
 //! helicon-manifest file <models.toml> <model>            # the name of the model's weights
 //! helicon-manifest source <models.toml> <model>          # the SHA-256 of the weights it's made from
 //! ```
@@ -36,7 +37,7 @@ fn main() -> ExitCode {
 
 /// What the command asked for prints, or why it can't.
 fn run(args: &[&str]) -> Result<String, String> {
-    let usage = "usage: helicon-manifest checksums <models.toml> [model ...] | file <models.toml> <model> | source <models.toml> <model>";
+    let usage = "usage: helicon-manifest checksums <models.toml> [model ...] | sizes <models.toml> [model ...] | file <models.toml> <model> | source <models.toml> <model>";
     let (command, path, names) = match args {
         [command, path, names @ ..] => (*command, *path, names),
         _ => return Err(usage.to_owned()),
@@ -45,6 +46,7 @@ fn run(args: &[&str]) -> Result<String, String> {
     let manifest = helicon_manifest::read(&text).map_err(|e| e.to_string())?;
     match (command, names) {
         ("checksums", names) => manifest.checksums(names),
+        ("sizes", names) => manifest.sizes(names),
         ("file", [name]) => Ok(format!("{}\n", model(&manifest, name)?.file)),
         ("source", [name]) => match &model(&manifest, name)?.source {
             Some(source) => Ok(format!("{}\n", source.sha256)),

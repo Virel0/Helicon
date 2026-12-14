@@ -3430,6 +3430,7 @@ name = "helicon-checks"
 version = "0.0.0"
 dependencies = [
  "helicon-manifest",
+ "sha2",
 ]
 
 [[package]]

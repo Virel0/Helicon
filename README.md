@@ -32,6 +32,7 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `crates/helicon-eval` | Checks a converted model and the tokenizer against the publishers' reference implementations, scores and times encoders on the test set in its `data` folder, and measures the taste ranking on synthetic people |
 | `crates/helicon-teach` | Asks an open teacher model for invented training data, through files, and screens its answers against the test set |
 | `crates/helicon-train` | Fine-tunes a text encoder on that data, and a narrator's voice into the speech model, on the CPU or a GPU through Vulkan |
+| `weights` | The weights Helicon trained itself, published from here by the release workflow; the text encoder's in Git LFS |
 
 ## Converting a published model
 
@@ -342,9 +343,16 @@ A release is made by pushing a version tag (`v1.2.3`) on `main` by hand, after r
 `CHANGELOG.md`'s `Unreleased` section to that version
 ([`docs/decisions/release-workflow.md`](docs/decisions/release-workflow.md)). The release
 workflow converts every model made from published weights from its publisher's files at the
-pinned revision, checks every checksum against `models.toml`, attests where each file was built
-and makes a draft release. The trained weights (`text-encoder-1.bpk`, `mix-rules-1.bpk`) are
-attached to the draft by hand, then an admin publishes it.
+pinned revision, takes the weights Helicon trained (`text-encoder-1.bpk`, `mix-rules-1.bpk`)
+from `weights/` in the tagged commit, checks every file's checksum against `models.toml`,
+attests each file and makes a draft release, which an admin publishes. A converted file's
+attestation says where it was built; a trained one's says only that it was published from that
+commit, since training needs a GPU and can't be repeated there.
+
+`weights/text-encoder-1.bpk` is over GitHub's 100 MB limit, so it's stored with
+[Git LFS](https://git-lfs.com). A clone without Git LFS has a small pointer file in its place,
+which `cargo test` checks against `models.toml` all the same; to get the weights themselves,
+install Git LFS and run `git lfs pull`.
 
 Each release holds every model's files, `SHA256SUMS` and `models.toml`. To check a download:
 

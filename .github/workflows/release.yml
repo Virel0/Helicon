@@ -1,14 +1,16 @@
 name: Release
 
 # Runs only when someone pushes a version tag (v1.2.3) by hand: merging a change to this file
-# publishes nothing. From the tagged commit it converts every model it can from its publisher's
-# files at the revision pinned below, checks each file against models.toml, attests where each
-# was built, and makes a draft release with the files, SHA256SUMS and models.toml. A draft is
-# seen by no one but the repository's admins until one of them publishes it.
+# publishes nothing. From the tagged commit it converts every model made from published weights
+# from its publisher's files at the revision pinned below, takes the weights Helicon trained
+# from weights/, checks each file against models.toml, attests where each was built or
+# published from, and makes a draft release with the files, SHA256SUMS and models.toml. A draft
+# is seen by no one but the repository's admins until one of them publishes it.
 #
-# The text encoder and the mix-rules head are trained, not converted, so their weights can't be
-# rebuilt here: the draft's notes list them, an admin attaches them by hand, and SHA256SUMS
-# already holds the checksums they must have.
+# The text encoder and the mix-rules head are trained, not converted: training needs a GPU and
+# isn't reproducible, so their weights are stored in the repository (the larger in Git LFS) and
+# published from the tagged commit as they are. Their attestation says they were published from
+# that commit, not that they were trained there.
 
 on:
   push:
@@ -93,28 +95,15 @@ jobs:
       fail-fast: true
       max-parallel: 6
       matrix:
-        # Each model in models.toml, and how its files are made:
-        #   preset   helicon-convert's preset; empty for a model Helicon trains
+        # Each model in models.toml made from published weights (the trained ones are in the
+        # next job), and how its files are made:
+        #   preset   helicon-convert's preset
         #   base     where its publisher's files are, at the revision pinned
         #   files    the publisher's files to download
-        #   weights  which of them models.toml's source checksum is for; empty for a trained model
+        #   weights  which of them models.toml's source checksum is for
         #   copy     publisher's files published as they are: <file>=<part>, as <model>-<version>-<part>
         #   licence  the licence text in licences/, published as <model>-<version>-licence.txt
         include:
-          - model: text-encoder
-            preset: ""
-            base: https://huggingface.co/ibm-granite/granite-embedding-107m-multilingual/resolve/d6cffd338414d6a1c1f5decfad5fec62eebc90d5
-            files: tokenizer.json
-            weights: ""
-            copy: tokenizer.json=tokenizer.json
-            licence: Apache-2.0.txt
-          - model: mix-rules
-            preset: ""
-            base: ""
-            files: ""
-            weights: ""
-            copy: ""
-            licence: Apache-2.0.txt
           - model: speech-to-text
             preset: whisper-large-v3-turbo
             base: https://huggingface.co/openai/whisper-large-v3-turbo/resolve/41f01f3fe87f28c78e2fbf8b568835947dd65ed9
@@ -250,11 +239,9 @@ jobs:
           done
 
       - name: The source weights are the ones models.toml names
-        if: env.WEIGHTS != ''
         run: echo "$(tools/helicon-manifest source models.toml "$MODEL")  source/$WEIGHTS" | sha256sum --check --strict
 
       - name: Convert
-        if: env.PRESET != ''
         run: tools/helicon-convert "$PRESET" source "out/$(tools/helicon-manifest file models.toml "$MODEL")"
 
       - name: Put its other files beside it
@@ -269,12 +256,6 @@ jobs:
       - name: Every file is the one models.toml lists, and nothing else
         run: |
           tools/helicon-manifest checksums models.toml "$MODEL" > expected
-          if [ -z "$PRESET" ]; then
-            # Trained weights are attached by hand; everything beside them is built here.
-            weights="$(tools/helicon-manifest file models.toml "$MODEL")"
-            grep -v "  $weights\$" expected > rest || true
-            mv rest expected
-          fi
           (cd out && sha256sum --check --strict ../expected)
           diff <(awk '{print $2}' expected | sort) <(ls out | sort)
 
@@ -292,9 +273,116 @@ jobs:
           retention-days: 1
           compression-level: 0
 
+  trained:
+    name: publish ${{ matrix.model }}
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # To sign and store the provenance of the files this job publishes.
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: true
+      matrix:
+        # Each model in models.toml that Helicon trains itself. Its weights are stored in
+        # weights/ (those over GitHub's 100 MB limit in Git LFS, named in .gitattributes) and
+        # published as they are; everything beside them is made here:
+        #   base     where its publisher's other files are, at the revision pinned; empty if none
+        #   files    the publisher's files to download
+        #   copy     publisher's files published as they are: <file>=<part>, as <model>-<version>-<part>
+        #   licence  the licence text in licences/, published as <model>-<version>-licence.txt
+        include:
+          - model: text-encoder
+            base: https://huggingface.co/ibm-granite/granite-embedding-107m-multilingual/resolve/d6cffd338414d6a1c1f5decfad5fec62eebc90d5
+            files: tokenizer.json
+            copy: tokenizer.json=tokenizer.json
+            licence: Apache-2.0.txt
+          - model: mix-rules
+            base: ""
+            files: ""
+            copy: ""
+            licence: Apache-2.0.txt
+    env:
+      MODEL: ${{ matrix.model }}
+      BASE: ${{ matrix.base }}
+      FILES: ${{ matrix.files }}
+      COPY: ${{ matrix.copy }}
+      LICENCE: ${{ matrix.licence }}
+    steps:
+      - name: Check out, with the weights stored in Git LFS
+        # The only job that fetches them: the others need no weights from the repository.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - name: Get the manifest reader
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tools
+          path: tools
+
+      - name: Download the publisher's files
+        run: |
+          chmod +x tools/*
+          mkdir source out
+          for file in $FILES; do
+            curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+              --retry 3 --max-time 1800 --output "source/$file" "$BASE/$file"
+          done
+
+      - name: Take the weights from the tagged commit
+        run: |
+          weights="$(tools/helicon-manifest file models.toml "$MODEL")"
+          cp "weights/$weights" "out/$weights"
+
+      - name: Put its other files beside it
+        run: |
+          weights="$(tools/helicon-manifest file models.toml "$MODEL")"
+          stem="${weights%.*}"
+          for pair in $COPY; do
+            cp "source/${pair%%=*}" "out/$stem-${pair#*=}"
+          done
+          cp "licences/$LICENCE" "out/$stem-licence.txt"
+
+      - name: Every file has the size models.toml lists
+        # Weights Git LFS didn't fetch are a pointer of a few hundred bytes: say so plainly.
+        run: |
+          tools/helicon-manifest sizes models.toml "$MODEL" > sizes
+          while read -r bytes file; do
+            actual="$(stat -c %s "out/$file")"
+            if [ "$actual" != "$bytes" ]; then
+              echo "$file is $actual bytes; models.toml lists $bytes"
+              exit 1
+            fi
+          done < sizes
+
+      - name: Every file is the one models.toml lists, and nothing else
+        run: |
+          tools/helicon-manifest checksums models.toml "$MODEL" > expected
+          (cd out && sha256sum --check --strict ../expected)
+          diff <(awk '{print $2}' expected | sort) <(ls out | sort)
+
+      - name: Attest that the files were published from this commit
+        # Not that the weights were trained here: training needs a GPU and isn't reproducible.
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: out/*
+
+      - name: Keep them for the release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: model-${{ matrix.model }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
   release:
     name: draft release
-    needs: build
+    needs: [build, trained]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -319,17 +407,13 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Check them all, and list what's attached by hand
+      - name: Check them all
         run: |
           chmod +x tools/*
           tools/helicon-manifest checksums models.toml > SHA256SUMS
-          (cd dist && sha256sum --check --strict --ignore-missing ../SHA256SUMS)
-          awk '{print $2}' SHA256SUMS | sort > listed
-          ls dist | sort > built
-          # Nothing built that models.toml doesn't list.
-          comm -13 listed built > unlisted
-          if [ -s unlisted ]; then cat unlisted; exit 1; fi
-          comm -23 listed built > by-hand
+          (cd dist && sha256sum --check --strict ../SHA256SUMS)
+          # Every file models.toml lists, and nothing else.
+          diff <(awk '{print $2}' SHA256SUMS | sort) <(ls dist | sort)
 
       - name: Write the notes
         run: |
@@ -342,12 +426,10 @@ jobs:
           {
             echo
             echo "Every file's SHA-256 is in SHA256SUMS, and each model's source, licence and attribution in models.toml."
-            echo "Files built here carry build provenance: \`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
-            if [ -s by-hand ]; then
-              echo
-              echo "**Before publishing**, attach these trained files by hand and check them against SHA256SUMS:"
-              sed 's/.*/- `&`/' by-hand
-            fi
+            echo "Every file carries provenance: \`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
+            echo
+            echo "These weights were trained by Helicon; training needs a GPU and isn't reproducible, so they're stored in the repository. Their attestation says they were published from the tagged commit, not that they were trained there:"
+            ls weights | sed 's/.*/- `&`/'
           } >> notes.md
           cat notes.md
 
