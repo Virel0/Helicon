@@ -165,17 +165,39 @@ impl Manifest {
     ///
     /// When a name isn't listed: a release must never leave out a model it was asked for.
     pub fn checksums(&self, names: &[&str]) -> Result<String, String> {
+        let files = self.published(names)?;
+        Ok(files
+            .iter()
+            .map(|published| format!("{}  {}\n", published.sha256, published.file))
+            .collect())
+    }
+
+    /// The same files as [`Manifest::checksums`], with their sizes instead: a line of
+    /// `<bytes>  <file>` for each.
+    ///
+    /// # Errors
+    ///
+    /// When a name isn't listed, as for [`Manifest::checksums`].
+    pub fn sizes(&self, names: &[&str]) -> Result<String, String> {
+        let files = self.published(names)?;
+        Ok(files
+            .iter()
+            .map(|published| format!("{}  {}\n", published.bytes, published.file))
+            .collect())
+    }
+
+    /// The files of the models named, in the manifest's order; every model's when `names` is
+    /// empty.
+    fn published(&self, names: &[&str]) -> Result<Vec<Published<'_>>, String> {
         if let Some(missing) = names.iter().find(|name| self.model(name).is_none()) {
             return Err(format!("models.toml doesn't list {missing:?}"));
         }
-        let lines = self
+        Ok(self
             .models
             .iter()
             .filter(|model| names.is_empty() || names.contains(&model.name.as_str()))
             .flat_map(Model::files)
-            .map(|published| format!("{}  {}\n", published.sha256, published.file))
-            .collect();
-        Ok(lines)
+            .collect())
     }
 }
 

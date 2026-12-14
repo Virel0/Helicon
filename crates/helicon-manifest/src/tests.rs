@@ -279,3 +279,22 @@ fn a_release_checks_every_file_of_the_models_it_names() {
     );
     assert!(manifest.model("speech-to-text").is_none());
 }
+
+#[test]
+fn a_release_checks_the_size_of_every_file_of_the_models_it_names() {
+    let tokenizer = extra("text-encoder-2-tokenizer.json", "Its tokenizer", DIGEST, 9);
+    let text = format!("{}{}", with_extras(&tokenizer), trained("Apache-2.0"));
+    let manifest = read(&text).unwrap();
+    let encoder = "1024  text-encoder-2.mpk\n9  text-encoder-2-tokenizer.json\n";
+    let rules = "2048  mix-rules-1.mpk\n";
+    assert_eq!(manifest.sizes(&[]).unwrap(), format!("{encoder}{rules}"));
+    assert_eq!(manifest.sizes(&["mix-rules"]).unwrap(), rules);
+    assert_eq!(
+        manifest.sizes(&["mix-rules", "text-encoder"]).unwrap(),
+        format!("{encoder}{rules}")
+    );
+    assert_eq!(
+        manifest.sizes(&["speech-to-text"]),
+        Err("models.toml doesn't list \"speech-to-text\"".to_owned())
+    );
+}
