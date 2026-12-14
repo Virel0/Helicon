@@ -5,9 +5,11 @@
 //! passes through `text_projection` as at reading time, the talker's loss shifts its labels
 //! once so the end of a line is learned, and the code predictor reads the talker's state before
 //! each frame and learns each codebook without a shift between them
-//! ([`helicon_models::speech`]). The weights stay in bfloat16 on the GPU, widened where
-//! they're used, and AdamW keeps 32-bit moments in the computer's memory and rounds each new
-//! weight to bfloat16 stochastically ([`adamw`]). The text's embedding table is frozen.
+//! ([`helicon_models::speech`]). The weights stay in bfloat16 and AdamW keeps 32-bit moments,
+//! rounding each new weight to bfloat16 stochastically ([`adamw`]). On a GPU, matrices are
+//! multiplied in bfloat16 with 32-bit sums ([`Precision::Mixed`]) and the moments stay on the
+//! GPU beside the weights ([`adamw::device`]); on the CPU, each weight is widened where it's used
+//! and the moments are kept in the computer's memory. The text's embedding table is frozen.
 //!
 //! After each pass the voice is written as `epoch-<n>.bpk`, its speaker vector as codec token
 //! [`SPEAKER_ROW`], and each step's losses go to `metrics.jsonl`.
@@ -19,7 +21,7 @@ use std::time::Instant;
 
 use burn::module::{Module, ModuleMapper, ModuleVisitor, Param, ParamId};
 use burn::optim::GradientsParams;
-use burn::tensor::{DType, Device, FloatDType, Tensor, TensorData, bf16};
+use burn::tensor::{DType, Device, FloatDType, Shape, Tensor, TensorData, bf16};
 use helicon_models::Bpe;
 use helicon_models::speech::speaker::mel;
 use helicon_models::speech::{Batch, GROUPS, Line, Precision, Speech, SpeechConfig};
@@ -29,6 +31,7 @@ use crate::data::mix;
 
 pub mod adamw;
 
+use adamw::device::Moments;
 use adamw::{Settings, Slot};
 
 /// AdamW's settings: the publisher's recommended learning rate, with weight decay as usual.
@@ -149,21 +152,25 @@ impl ModuleVisitor for Collect {
     }
 }
 
-/// Adds each weight's gradient to its sum, at 32 bits.
+/// Adds each weight's gradient to its sum, at `precision`.
 struct Accumulate<'a> {
     grads: GradientsParams,
     sums: &'a mut HashMap<ParamId, Tensor<1>>,
+    precision: FloatDType,
 }
 
 impl ModuleVisitor for Accumulate<'_> {
     fn visit_float<const D: usize>(&mut self, param: &Param<Tensor<D>>) {
         if let Some(grad) = self.grads.remove::<D>(param.id) {
             let count = grad.shape().num_elements();
-            let grad = grad.cast(FloatDType::F32).reshape([count]);
+            let grad = grad.reshape([count]);
+            // Added at 32 bits and rounded to `precision` once: the same as adding at
+            // `precision`, and Burn's Vulkan backend doesn't add bfloat16 tensors correctly.
             let sum = match self.sums.remove(&param.id) {
-                Some(sum) => sum + grad,
+                Some(sum) => sum.cast(FloatDType::F32) + grad.cast(FloatDType::F32),
                 None => grad,
-            };
+            }
+            .cast(self.precision);
             self.sums.insert(param.id, sum);
         }
     }
@@ -210,6 +217,142 @@ impl ModuleMapper for Step<'_> {
     }
 }
 
+/// Where AdamW's moments are kept, and how a step is taken with them.
+trait Optimiser {
+    /// The numbers that train.
+    fn count(&self) -> usize;
+
+    /// The precision gradients are added at.
+    fn sums(&self) -> FloatDType;
+
+    /// AdamW's `step`th step with `settings` for every weight with a gradient sum in `sums`,
+    /// the gradient of all of them clipped to [`CLIP`]. Returns the model with its new weights
+    /// and the gradient's length before clipping.
+    fn step(
+        &mut self,
+        model: Speech,
+        sums: HashMap<ParamId, Tensor<1>>,
+        at: (u32, &Settings),
+        device: &Device,
+    ) -> Result<(Speech, f32), String>;
+}
+
+/// The scale that shortens a gradient of length `norm` to at most [`CLIP`].
+fn clip(norm: f32) -> f32 {
+    (CLIP / (norm + 1.0e-6)).min(1.0)
+}
+
+impl Optimiser for Trainable {
+    fn count(&self) -> usize {
+        self.slots.values().map(|(_, s)| s.bits.len()).sum()
+    }
+
+    fn sums(&self) -> FloatDType {
+        FloatDType::F32
+    }
+
+    fn step(
+        &mut self,
+        model: Speech,
+        sums: HashMap<ParamId, Tensor<1>>,
+        (step, settings): (u32, &Settings),
+        device: &Device,
+    ) -> Result<(Speech, f32), String> {
+        let squares = sums
+            .values()
+            .map(|g| g.clone().square().sum())
+            .reduce(|a, b| a + b)
+            .ok_or("no weight has a gradient")?;
+        let norm = squares.into_scalar::<f32>().sqrt();
+        let mut mapper = Step {
+            trainable: self,
+            sums,
+            scale: clip(norm),
+            step,
+            settings: *settings,
+            device: device.clone(),
+            error: None,
+        };
+        let model = model.map(&mut mapper);
+        match mapper.error {
+            Some(why) => Err(why),
+            None => Ok((model, norm)),
+        }
+    }
+}
+
+/// AdamW's moments on the GPU, beside the weights.
+struct OnDevice(Moments);
+
+/// Collects each weight that trains, flat, and its count of numbers, in the order the model
+/// visits them.
+#[derive(Default)]
+struct Flat {
+    weights: HashMap<ParamId, Tensor<1>>,
+    sizes: Vec<(ParamId, usize)>,
+}
+
+impl ModuleVisitor for Flat {
+    fn visit_float<const D: usize>(&mut self, param: &Param<Tensor<D>>) {
+        let value = param.val();
+        if value.is_require_grad() {
+            let count = value.shape().num_elements();
+            self.sizes.push((param.id, count));
+            self.weights
+                .insert(param.id, value.inner().reshape([count]));
+        }
+    }
+}
+
+/// Puts each weight's new values in place.
+struct Place {
+    weights: HashMap<ParamId, Tensor<1>>,
+}
+
+impl ModuleMapper for Place {
+    fn map_float<const D: usize>(&mut self, param: Param<Tensor<D>>) -> Param<Tensor<D>> {
+        let Some(new) = self.weights.remove(&param.id) else {
+            return param;
+        };
+        let shape: Shape = param.shape();
+        param.map(|_| new.reshape(shape).autodiff().require_grad())
+    }
+}
+
+impl Optimiser for OnDevice {
+    fn count(&self) -> usize {
+        self.0.count()
+    }
+
+    /// In bfloat16, as the publisher's trainer adds them: at 32 bits, the sums and the moments
+    /// together take 19 GB, too much to keep on the GPU beside the model and its activations.
+    fn sums(&self) -> FloatDType {
+        FloatDType::BF16
+    }
+
+    fn step(
+        &mut self,
+        model: Speech,
+        mut sums: HashMap<ParamId, Tensor<1>>,
+        (step, settings): (u32, &Settings),
+        _device: &Device,
+    ) -> Result<(Speech, f32), String> {
+        let grads = self.0.gather(&mut sums)?;
+        let squares = grads
+            .iter()
+            .map(|g| g.clone().cast(FloatDType::F32).square().sum())
+            .reduce(|a, b| a + b)
+            .ok_or("no weight has a gradient")?;
+        let norm = squares.into_scalar::<f32>().sqrt();
+        let mut flat = Flat::default();
+        model.visit(&mut flat);
+        let weights = self
+            .0
+            .step(grads, &mut flat.weights, (clip(norm), step), settings)?;
+        Ok((model.map(&mut Place { weights }), norm))
+    }
+}
+
 /// What a step's batches came to.
 #[derive(Default)]
 struct Tally {
@@ -241,15 +384,54 @@ pub fn run(
     }
     let bytes = std::fs::read(model_file)
         .map_err(|e| format!("{} can't be read: {e}", model_file.display()))?;
-    let model = config
-        .load(bytes, device, Precision::Stored)
-        .map_err(|e| e.to_string())?;
-    let (mut model, mut trainable) = prepare(model)?;
-    let weights: usize = trainable.slots.values().map(|(_, s)| s.bits.len()).sum();
+    let run = Run {
+        config,
+        lines,
+        speaker,
+        out,
+        device,
+    };
+    if *device == Device::flex() {
+        let model = config
+            .load(bytes, device, Precision::Stored)
+            .map_err(|e| e.to_string())?;
+        let (model, trainable) = prepare(model)?;
+        passes(&run, model, trainable)
+    } else {
+        let model = config
+            .load(bytes, device, Precision::Mixed)
+            .map_err(|e| e.to_string())?;
+        let model = model.freeze_text_table().train();
+        let mut flat = Flat::default();
+        model.visit(&mut flat);
+        drop(flat.weights);
+        device.seed(SEED);
+        passes(&run, model, OnDevice(Moments::new(&flat.sizes, device)))
+    }
+}
+
+/// What a run reads and where it writes.
+struct Run<'a> {
+    config: &'a SpeechConfig,
+    lines: &'a [Line],
+    speaker: &'a [f32],
+    out: &'a Path,
+    device: &'a Device,
+}
+
+/// The passes over the lines, with the moments in `optimiser`.
+fn passes(run: &Run<'_>, mut model: Speech, mut optimiser: impl Optimiser) -> Result<(), String> {
+    let Run {
+        config,
+        lines,
+        speaker,
+        out,
+        device,
+    } = *run;
     println!(
         "{} lines, {} weights train; {EPOCHS} passes of batches of {BATCH}, {ACCUMULATE} added before each step",
         lines.len(),
-        weights
+        optimiser.count()
     );
     let speaker =
         Tensor::<1>::from_data(TensorData::new(speaker.to_vec(), [speaker.len()]), device);
@@ -274,7 +456,7 @@ pub fn run(
             let t = Instant::now();
             let (next, tally, norm) = train_step(
                 model,
-                &mut trainable,
+                &mut optimiser,
                 group,
                 &speaker,
                 (step, &SETTINGS),
@@ -333,8 +515,8 @@ fn prepare(model: Speech) -> Result<(Speech, Trainable), String> {
 /// One step, the `step`th, with `settings`: the gradients of `group`'s batches added, then
 /// AdamW. Returns the model, the batches' losses and the gradient's length before clipping.
 fn train_step(
-    mut model: Speech,
-    trainable: &mut Trainable,
+    model: Speech,
+    optimiser: &mut impl Optimiser,
     group: &[Batch],
     speaker: &Tensor<1>,
     (step, settings): (u32, &Settings),
@@ -359,30 +541,12 @@ fn train_step(
         let mut accumulate = Accumulate {
             grads: GradientsParams::from_grads(grads, &model),
             sums: &mut sums,
+            precision: optimiser.sums(),
         };
         model.visit(&mut accumulate);
     }
-    let squares = sums
-        .values()
-        .map(|g| g.clone().square().sum())
-        .reduce(|a, b| a + b)
-        .ok_or("no weight has a gradient")?;
-    let norm = squares.into_scalar::<f32>().sqrt();
-    let scale = (CLIP / (norm + 1.0e-6)).min(1.0);
-    let mut mapper = Step {
-        trainable,
-        sums,
-        scale,
-        step,
-        settings: *settings,
-        device: device.clone(),
-        error: None,
-    };
-    model = model.map(&mut mapper);
-    match mapper.error {
-        Some(why) => Err(why),
-        None => Ok((model, tally, norm)),
-    }
+    let (model, norm) = optimiser.step(model, sums, (step, settings), device)?;
+    Ok((model, tally, norm))
 }
 
 /// Reads the speaker vector: a JSON list of numbers.

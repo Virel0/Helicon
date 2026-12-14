@@ -251,3 +251,31 @@ fn stored_weights_read_as_widened_ones() {
         .into_data()
         .assert_approx_eq::<f32>(&b.scores.into_data(), Tolerance::absolute(1e-5));
 }
+
+#[test]
+fn mixed_precision_reads_close_to_widened_weights() {
+    let device = Device::flex();
+    let config = tiny();
+    let dir = std::env::temp_dir().join(format!("helicon-speech-mixed-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("tiny.bpk");
+    config.init(&device).save(&path).unwrap();
+    let bytes = std::fs::read(&path).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    let stored = config
+        .load(bytes.clone(), &device, Precision::Stored)
+        .unwrap();
+    let mixed = config.load(bytes, &device, Precision::Mixed).unwrap();
+    assert_eq!(mixed.talker.codec_head.weight.val().dtype(), DType::BF16);
+    let batch = Batch::new(&config, &[line(&[1, 2, 3, 4], 3, 1)]).unwrap();
+    let a = stored.read(&batch, speaker(&device), &device);
+    let b = mixed.read(&batch, speaker(&device), &device);
+    assert_eq!(b.scores.dtype(), DType::F32);
+    // Products in bfloat16 keep about three significant digits.
+    a.scores
+        .into_data()
+        .assert_approx_eq::<f32>(&b.scores.into_data(), Tolerance::absolute(2e-2));
+    a.residual
+        .into_data()
+        .assert_approx_eq::<f32>(&b.residual.into_data(), Tolerance::absolute(2e-2));
+}

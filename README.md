@@ -289,8 +289,9 @@ cargo run --release -p helicon-train --features vulkan -- speech /path/to/lines.
 ```
 
 Each pass's voice is written as `epoch-<n>.bpk`, with the speaker vector as codec token 3000,
-and each step's losses and gradient length go to `metrics.jsonl`. The model needs a GPU with
-about 24 GB, and the AdamW moments 13 GB of the computer's memory.
+and each step's losses and gradient length go to `metrics.jsonl`. On a GPU the model, its
+activations and the AdamW moments take about 26 GB; on the CPU the moments take 13 GB of the
+computer's memory.
 
 ## Taste
 

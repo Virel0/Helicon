@@ -10,7 +10,7 @@ publish.workspace = true
 
 [features]
 # Trains on a GPU through Vulkan.
-vulkan = ["burn/vulkan"]
+vulkan = ["burn/vulkan", "burn/fusion"]
 
 [dependencies]
 burn = { workspace = true, features = ["flex", "rayon", "simd", "autodiff", "optim"] }

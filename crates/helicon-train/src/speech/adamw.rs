@@ -4,11 +4,12 @@
 //! average. Rounded to the nearest instead, a step of about the learning rate (2e-6) is lost
 //! for most weights, whose bfloat16 step is a few hundred times larger.
 //!
-//! The moments of a 1.7B model are 13 GB at 32 bits, which don't fit on a GPU beside the model
-//! and its training; they're kept in the computer's memory, and the step is worked out there,
-//! on every core.
+//! Here the moments are kept in the computer's memory and the step is worked out there, on
+//! every core, as training on the CPU does; [`device`] keeps them on a GPU.
 
 use super::mix;
+
+pub mod device;
 
 /// AdamW's settings.
 #[derive(Debug, Clone, Copy, PartialEq)]
