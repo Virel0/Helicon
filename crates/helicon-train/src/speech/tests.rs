@@ -104,3 +104,69 @@ fn steps_lower_the_loss_and_train_all_but_the_text_table() {
     let (_, again) = prepare(model.valid()).unwrap();
     assert_eq!(again.slots.len(), trainable.slots.len());
 }
+
+#[test]
+fn the_gpu_path_lowers_the_loss_as_the_host_path_does() {
+    let device = Device::flex();
+    let config = tiny();
+    let dir = std::env::temp_dir().join(format!("helicon-train-mixed-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("tiny.bpk");
+    config.init(&device).save(&path).unwrap();
+    let bytes = std::fs::read(&path).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    let lines = [line(&[1, 2, 3, 4], 3, 1), line(&[1, 2, 3], 4, 5)];
+    let batch = Batch::new(&config, &lines).unwrap();
+    let speaker = Tensor::<1>::from_data(
+        TensorData::new((0..16).map(|i| (i as f32).sin()).collect::<Vec<_>>(), [16]),
+        &device,
+    );
+    let settings = Settings {
+        rate: 1.0e-2,
+        ..SETTINGS
+    };
+    let host = config
+        .load(bytes.clone(), &device, Precision::Stored)
+        .unwrap();
+    let (host, mut trainable) = prepare(host).unwrap();
+    let (_, host_tally, host_norm) = train_step(
+        host,
+        &mut trainable,
+        std::slice::from_ref(&batch),
+        &speaker,
+        (1, &settings),
+        &device,
+    )
+    .unwrap();
+    let mut model = config
+        .load(bytes, &device, Precision::Mixed)
+        .unwrap()
+        .freeze_text_table()
+        .train();
+    let mut flat = Flat::default();
+    model.visit(&mut flat);
+    assert_eq!(flat.sizes.len(), trainable.slots.len());
+    let mut optimiser = OnDevice(Moments::new(&flat.sizes, &device));
+    assert_eq!(optimiser.count(), trainable.count());
+    let mut losses = Vec::new();
+    for step in 1..=20 {
+        let (next, tally, norm) = train_step(
+            model,
+            &mut optimiser,
+            std::slice::from_ref(&batch),
+            &speaker,
+            (step, &settings),
+            &device,
+        )
+        .unwrap();
+        assert!(norm.is_finite(), "step {step}: {norm}");
+        if step == 1 {
+            // Products and sums in bfloat16 keep about three significant digits.
+            assert!((tally.loss - host_tally.loss).abs() < 2e-2 * host_tally.loss);
+            assert!((norm - host_norm).abs() < 5e-2 * host_norm, "{norm} {host_norm}");
+        }
+        losses.push(tally.loss);
+        model = next;
+    }
+    assert!(losses[19] < losses[0] * 0.8, "{losses:?}");
+}

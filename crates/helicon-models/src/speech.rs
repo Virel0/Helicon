@@ -100,13 +100,17 @@ pub struct SpeechConfig {
     pub specials: Specials,
 }
 
-/// The precision a model's weights are kept at.
+/// The precision a model's weights are kept at, and its matrices multiplied at.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Precision {
     /// Widened to 32 bits as they're loaded.
     Full,
     /// As the file stores them, widened only where they're used.
     Stored,
+    /// As the file stores them, and multiplied at that precision with 32-bit sums; everything
+    /// else is worked out at 32 bits. This is how the publisher's training reads the model, and
+    /// on a GPU with matrix units it's several times faster than widening each weight.
+    Mixed,
 }
 
 impl SpeechConfig {
@@ -191,6 +195,7 @@ impl SpeechConfig {
             talker_heads: Heads::of(talker),
             predictor_heads: Heads::of(predictor),
             rope_theta: self.rope_theta,
+            mixed: false,
         }
     }
 
@@ -236,8 +241,9 @@ impl SpeechConfig {
         let store = BurnpackStore::from_bytes(Some(Bytes::from_bytes_vec(burnpack)));
         let mut store = match precision {
             Precision::Full => store.with_from_adapter(FloatCastAdapter::to(DType::F32)),
-            Precision::Stored => store,
+            Precision::Stored | Precision::Mixed => store,
         };
+        model.mixed = precision == Precision::Mixed;
         let applied = model
             .load_from(&mut store)
             .map_err(|e| Error::Weights(e.to_string()))?;
@@ -343,6 +349,8 @@ pub struct Speech {
     talker_heads: Heads,
     predictor_heads: Heads,
     rope_theta: f64,
+    /// Matrices are multiplied at the weights' stored precision ([`Precision::Mixed`]).
+    mixed: bool,
 }
 
 /// What the model makes of a [`Batch`].
@@ -447,7 +455,7 @@ impl Speech {
                 .val()
                 .select(0, ids(&batch.text)),
         );
-        let text = self.talker.text_projection.forward(text) * on(&batch.text_on);
+        let text = self.talker.text_projection.forward(text, self.mixed) * on(&batch.text_on);
         let codec = tables.codec.clone().select(0, ids(&batch.codec));
         let mut x =
             text + codec * on(&batch.codec_on) + on(&batch.speaker_on) * full(speaker).unsqueeze();
@@ -466,14 +474,14 @@ impl Speech {
             &model.layers,
             &model.norm,
             inputs,
-            &self.talker_heads,
+            (&self.talker_heads, self.mixed),
             self.rope_theta,
         )
     }
 
     /// The first code's scores after each of `states` (`[rows, length, width]`).
     pub fn codec_scores(&self, states: Tensor<3>) -> Tensor<3> {
-        linear(&self.talker.codec_head, states)
+        linear(&self.talker.codec_head, states, self.mixed)
     }
 
     /// Codebooks 1 to 15's scores for frames whose codes are `frames` (`[count, 16]`), each read
@@ -491,12 +499,16 @@ impl Speech {
         for (g, table) in tables.residual.iter().take(GROUPS - 2).enumerate() {
             parts.push(table.clone().select(0, column(g + 1)));
         }
-        let x = linear(&predictor.small_to_mtp_projection, Tensor::stack(parts, 1));
+        let x = linear(
+            &predictor.small_to_mtp_projection,
+            Tensor::stack(parts, 1),
+            self.mixed,
+        );
         let h = stack(
             &predictor.model.layers,
             &predictor.model.norm,
             x,
-            &self.predictor_heads,
+            (&self.predictor_heads, self.mixed),
             self.rope_theta,
         );
         let width = h.dims()[2];
@@ -510,6 +522,7 @@ impl Speech {
                     h.clone()
                         .slice([0..count, g + 1..g + 2, 0..width])
                         .reshape([count, width]),
+                    self.mixed,
                 )
             })
             .collect();
@@ -591,8 +604,12 @@ impl Speech {
 }
 
 impl Resize {
-    fn forward(&self, x: Tensor<2>) -> Tensor<2> {
-        linear(&self.linear_fc2, silu(linear(&self.linear_fc1, x)))
+    fn forward(&self, x: Tensor<2>, mixed: bool) -> Tensor<2> {
+        linear(
+            &self.linear_fc2,
+            silu(linear(&self.linear_fc1, x, mixed)),
+            mixed,
+        )
     }
 }
 
@@ -601,13 +618,24 @@ fn full<const D: usize>(t: Tensor<D>) -> Tensor<D> {
     t.cast(FloatDType::F32)
 }
 
-/// `x` through `layer`, its weights widened to 32 bits.
-fn linear<const D: usize>(layer: &Linear, x: Tensor<D>) -> Tensor<D> {
-    burn::tensor::module::linear(
-        x,
-        full(layer.weight.val()),
-        layer.bias.as_ref().map(|b| full(b.val())),
-    )
+/// `x` through `layer`: its weights widened to 32 bits, or, if `mixed`, `x` narrowed to the
+/// weights' precision for the product and the result widened, the bias added at 32 bits.
+///
+/// Only the product and the casts are worked out at the narrow precision. Each call narrows its
+/// own copy of `x`, so no narrow tensor is read twice and no narrow gradients are ever added:
+/// Burn's Vulkan backend multiplies bfloat16 matrices correctly but doesn't add or scale
+/// bfloat16 tensors correctly.
+fn linear<const D: usize>(layer: &Linear, x: Tensor<D>, mixed: bool) -> Tensor<D> {
+    let bias = layer.bias.as_ref().map(|b| full(b.val()));
+    if !mixed {
+        return burn::tensor::module::linear(x, full(layer.weight.val()), bias);
+    }
+    let x = x.cast(FloatDType::from(layer.weight.val().dtype()));
+    let product = full(burn::tensor::module::linear(x, layer.weight.val(), None));
+    match bias {
+        Some(bias) => product + bias.unsqueeze(),
+        None => product,
+    }
 }
 
 /// `x` divided by the root of its mean square along its last dimension, then scaled by `norm`'s
@@ -628,7 +656,7 @@ fn stack(
     layers: &[Layer],
     norm: &RmsNorm,
     mut x: Tensor<3>,
-    heads: &Heads,
+    (heads, mixed): (&Heads, bool),
     theta: f64,
 ) -> Tensor<3> {
     let device = x.device();
@@ -644,10 +672,13 @@ fn stack(
             rms(&layer.input_layernorm, x.clone()),
             (&cos, &sin),
             &mask,
-            heads,
+            (heads, mixed),
         );
         x = x + attended;
-        x = x.clone() + layer.mlp.forward(rms(&layer.post_attention_layernorm, x));
+        x = x.clone()
+            + layer
+                .mlp
+                .forward(rms(&layer.post_attention_layernorm, x), mixed);
     }
     rms(norm, x)
 }
@@ -659,20 +690,20 @@ impl Attention {
         x: Tensor<3>,
         (cos, sin): (&Tensor<4>, &Tensor<4>),
         mask: &Tensor<4>,
-        heads: &Heads,
+        (heads, mixed): (&Heads, bool),
     ) -> Tensor<3> {
         let [rows, count, _] = x.dims();
         let head = heads.head_width;
         let split = |t: Tensor<3>, n: usize| t.reshape([rows, count, n, head]).swap_dims(1, 2);
         let q = rms(
             &self.q_norm,
-            split(linear(&self.q_proj, x.clone()), heads.heads),
+            split(linear(&self.q_proj, x.clone(), mixed), heads.heads),
         );
         let k = rms(
             &self.k_norm,
-            split(linear(&self.k_proj, x.clone()), heads.kv_heads),
+            split(linear(&self.k_proj, x.clone(), mixed), heads.kv_heads),
         );
-        let v = split(linear(&self.v_proj, x), heads.kv_heads);
+        let v = split(linear(&self.v_proj, x, mixed), heads.kv_heads);
         let q = rotate(q, cos, sin);
         let k = rotate(k, cos, sin);
         let group = heads.heads / heads.kv_heads.max(1);
@@ -688,15 +719,16 @@ impl Attention {
             .matmul(widen(v))
             .swap_dims(1, 2)
             .reshape([rows, count, heads.heads * head]);
-        linear(&self.o_proj, context)
+        linear(&self.o_proj, context, mixed)
     }
 }
 
 impl FeedForward {
-    fn forward(&self, x: Tensor<3>) -> Tensor<3> {
+    fn forward(&self, x: Tensor<3>, mixed: bool) -> Tensor<3> {
         linear(
             &self.down_proj,
-            silu(linear(&self.gate_proj, x.clone())) * linear(&self.up_proj, x),
+            silu(linear(&self.gate_proj, x.clone(), mixed)) * linear(&self.up_proj, x, mixed),
+            mixed,
         )
     }
 }
