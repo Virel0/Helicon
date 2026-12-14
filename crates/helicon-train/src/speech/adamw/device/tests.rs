@@ -139,9 +139,15 @@ fn a_step_is_near_the_host_step_and_right_on_average() {
         (got_mean - exact_mean).abs() < 1.0e-5,
         "{got_mean} against {exact_mean}"
     );
-    // Three steps, each rounded either way: a few bfloat16 steps apart at most.
-    for (g, w) in got.iter().zip(&want) {
-        assert!((g - w).abs() <= w.abs() / 32.0 + 1.0e-6, "{g} against {w}");
+    // Three steps, each rounded either way on both sides: at most six bfloat16 steps apart,
+    // a step being at most 2^-7 of the largest value the weight passed through (the gradients
+    // keep one sign, so that's its start or its end). Weights that shrink toward zero keep
+    // the rounding of their larger values, so the end alone doesn't bound it.
+    for ((g, w), start) in got.iter().zip(&want).zip(&weights) {
+        assert!(
+            (g - w).abs() <= start.abs().max(w.abs()) / 16.0,
+            "{g} against {w}, from {start}"
+        );
     }
 }
 
