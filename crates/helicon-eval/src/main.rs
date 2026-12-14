@@ -16,6 +16,7 @@
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
 //! helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>
 //! helicon-eval tokens <tokenizer.json>
+//! helicon-eval filters <source folder> <file.bpk> <phrases.json> [flex | vulkan]
 //! helicon-eval taste <encoder> <folder> <training set.json> <dev | test> [vectors file]
 //! helicon-eval mix-rules <mix set.json> <head.bpk>
 //! ```
@@ -79,6 +80,10 @@
 //! preset's converted file with the `tokenizer.json` in the source folder, on the CPU (`flex`)
 //! or a GPU (`vulkan`, with the build's `vulkan` feature).
 //!
+//! `filters` scores Qwen3 0.6B (`helicon-convert qwen3-0.6b`, with the `tokenizer.json` in the
+//! source folder) on turning phrases into music search filters as Melete asks for them, against
+//! the filters written for each (`fixtures/music-filters`), and times it; see `filters.rs`.
+//!
 //! `tokens` checks Helicon's compact tokenizer gives the same ids as the general `tokenizers`
 //! crate reading the same file, on every test-set text and 20,000 seeded random ones.
 //!
@@ -109,6 +114,7 @@ mod beats;
 mod check;
 mod codec;
 mod encoder;
+mod filters;
 mod image;
 mod language;
 mod many;
@@ -175,6 +181,13 @@ fn main() -> ExitCode {
             check::run(preset, source.as_ref(), file.as_ref())
         }
         [command, file] if command == "tokens" => tokens::run(file.as_ref()),
+        [command, source, file, phrases, rest @ ..] if command == "filters" && rest.len() <= 1 => {
+            rest.first()
+                .map_or(Ok(burn::tensor::Device::flex()), |d| self::device(d))
+                .and_then(|device| {
+                    filters::run(source.as_ref(), file.as_ref(), phrases.as_ref(), &device)
+                })
+        }
         [command, set, head] if command == "mix-rules" => mix::run(set.as_ref(), head.as_ref()),
         [command, encoder, folder, training_set, part, kept @ ..]
             if command == "taste" && kept.len() <= 1 =>
@@ -314,6 +327,9 @@ fn usage() {
     );
     eprintln!("       helicon-eval score <encoder> <folder> [flex | vulkan]");
     eprintln!("       helicon-eval tokens <tokenizer.json>");
+    eprintln!(
+        "       helicon-eval filters <source folder> <file.bpk> <phrases.json> [flex | vulkan]"
+    );
     eprintln!(
         "       helicon-eval taste <encoder> <folder> <training set.json> <dev | test> [vectors file]"
     );
