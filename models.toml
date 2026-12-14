@@ -68,7 +68,7 @@ bytes = 1617806336
 licence = "MIT"
 
 [model.source]
-name = "Whisper large-v3 turbo"
+name = "Whisper large-v3 turbo, revision 41f01f3fe87f28c78e2fbf8b568835947dd65ed9"
 url = "https://huggingface.co/openai/whisper-large-v3-turbo"
 licence = "MIT"
 sha256 = "542566a422ae4f3fd23f1ba11add198fca01bbf82e66e6a2857b3f608b1eb9d1"
@@ -99,7 +99,7 @@ bytes = 75535616
 licence = "Apache-2.0"
 
 [model.source]
-name = "Whisper tiny"
+name = "Whisper tiny, revision 169d4a4341b33bc18d8881c4b69c2e104e1cc0af"
 url = "https://huggingface.co/openai/whisper-tiny"
 licence = "Apache-2.0"
 sha256 = "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"
@@ -129,7 +129,7 @@ bytes = 1239556
 licence = "MIT"
 
 [model.source]
-name = "Silero VAD v5, 16 kHz (silero_vad_16k.safetensors)"
+name = "Silero VAD 16 kHz (silero_vad_16k.safetensors), as updated in the v6.3 models commit 57053ec6ef95ab4704d380e3ff5b98c2f093586c"
 url = "https://github.com/snakers4/silero-vad"
 licence = "MIT"
 sha256 = "64cf7fecff23d5f1c4053940a94290b21959efae78b32b6e535f69758591797d"
@@ -140,3 +140,412 @@ file = "voice-activity-1-licence.txt"
 what = "The MIT licence, the source weights' licence (licences/MIT-Silero.txt)"
 sha256 = "2e63e9a38b6e8fc0c7bc37ce174caca1862870856c6daf5697cfb785e925520b"
 bytes = 1075
+
+# The sound encoder (docs/decisions/sound-encoder.md): the audio half of LAION CLAP, kept at
+# full precision as published, so music can be found by how it sounds.
+[[model]]
+name = "sound-encoder"
+version = 1
+tier = 1
+task = "Ten seconds of sound into a vector of what it sounds like, for finding music by its sound"
+file = "sound-encoder-1.bpk"
+sha256 = "3c5eb25da2741a5d1f4e5e7c9df8684acf1645c2fcc1e44140fd4d3b0e47e5fa"
+bytes = 274479616
+licence = "Apache-2.0"
+
+[model.source]
+name = "LAION CLAP larger_clap_music_and_speech, revision 195c3a3e68faebb3e2088b9a79e79b43ddbda76b"
+url = "https://huggingface.co/laion/larger_clap_music_and_speech"
+licence = "Apache-2.0"
+sha256 = "b73c5e596fda5b29b522a1ab3f0842977fe2b147bf8b78c2ec5f7ae6267038a1"
+attribution = "LAION CLAP larger_clap_music_and_speech (Wu, Chen and others, 2023). Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "sound-encoder-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
+
+# The description encoder (docs/decisions/description-encoder.md): the text half of the same
+# checkpoint, from the same file, with the checkpoint's own tokenizer beside it.
+[[model]]
+name = "description-encoder"
+version = 1
+tier = 1
+task = "A description of music into a vector beside the sound encoder's, for finding music by its sound"
+file = "description-encoder-1.bpk"
+sha256 = "f72c0d1027a9079c09ce4d21c5c63db457f28af8ad9392915563b99b02580ed3"
+bytes = 501224448
+licence = "Apache-2.0"
+
+[model.source]
+name = "LAION CLAP larger_clap_music_and_speech, revision 195c3a3e68faebb3e2088b9a79e79b43ddbda76b"
+url = "https://huggingface.co/laion/larger_clap_music_and_speech"
+licence = "Apache-2.0"
+sha256 = "b73c5e596fda5b29b522a1ab3f0842977fe2b147bf8b78c2ec5f7ae6267038a1"
+attribution = "LAION CLAP larger_clap_music_and_speech (Wu, Chen and others, 2023). Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "description-encoder-1-tokenizer.json"
+what = "Its tokenizer, as larger_clap_music_and_speech publishes it"
+sha256 = "dc239041d98de27ffc3975473a1a23e3db4c937b23c138c38bbc66588bd247e5"
+bytes = 2108774
+
+[[model.extra]]
+file = "description-encoder-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
+
+# Translation (docs/decisions/translation-model.md): one OPUS-MT model for each pair of
+# languages, from and into, kept at full precision as published. Each reads text through the
+# publisher's own SentencePiece model and vocabulary, published beside it as they are.
+[[model]]
+name = "translation-fr-en"
+version = 1
+tier = 1
+task = "Subtitles from French into English, when someone asks"
+file = "translation-fr-en-1.bpk"
+sha256 = "f024c7f52c4a6b32dea1cfbd143dfe06dd4fa3b2c423b74135e1ac954e1fd671"
+bytes = 298698752
+licence = "Apache-2.0"
+
+[model.source]
+name = "OPUS-MT fr-en (model.safetensors), revision c4aed37b318c763fd177aa449b44e3b783cc6c02"
+url = "https://huggingface.co/Helsinki-NLP/opus-mt-fr-en"
+licence = "Apache-2.0"
+sha256 = "6e3837f34b903802c3d0d670362b997cee6e87584a1108eb3fa89e4625e4424a"
+attribution = "Language Technology Research Group, University of Helsinki (opus-mt-fr-en, revision c4aed37b318c). Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "translation-fr-en-1-source.spm"
+what = "Its French SentencePiece model, as OPUS-MT fr-en publishes it"
+sha256 = "78d0e717c77053f1c4b856d8661d9cb87c64f083a35418c087b9146300e4f585"
+bytes = 802397
+
+[[model.extra]]
+file = "translation-fr-en-1-vocab.json"
+what = "Its vocabulary, as OPUS-MT fr-en publishes it"
+sha256 = "945c604346ce15ce4aff9001001e7f925e336d942c4087017f191871162cbdc4"
+bytes = 1339166
+
+[[model.extra]]
+file = "translation-fr-en-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
+
+[[model]]
+name = "translation-ja-en"
+version = 1
+tier = 1
+task = "Subtitles from Japanese into English, when someone asks"
+file = "translation-ja-en-1.bpk"
+sha256 = "408df33e77c13a85158595aeb234f3eafde930060d86942106a8a176e4ef7c62"
+bytes = 301165312
+licence = "Apache-2.0"
+
+[model.source]
+name = "OPUS-MT ja-en (pytorch_model.bin), revision 0770961a39ba6bd66305b149c3f4110bcafca2e6"
+url = "https://huggingface.co/Helsinki-NLP/opus-mt-ja-en"
+licence = "Apache-2.0"
+sha256 = "ed649116c143fc2d7aea690246f4b2b7caa814e9e00a8d5bbe047822b18de022"
+attribution = "Language Technology Research Group, University of Helsinki (opus-mt-ja-en, revision 0770961a39ba). Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "translation-ja-en-1-source.spm"
+what = "Its Japanese SentencePiece model, as OPUS-MT ja-en publishes it"
+sha256 = "d0b5c3b10b5959f056ff2c86e2f2356129242ff1fc72d3a4a34d6a8c0eee4e57"
+bytes = 781853
+
+[[model.extra]]
+file = "translation-ja-en-1-vocab.json"
+what = "Its vocabulary, as OPUS-MT ja-en publishes it"
+sha256 = "0483c9c2b3deade6d6fbfe149eccf9cd3c44c77b348232030ae2d81400d65b61"
+bytes = 1501341
+
+[[model.extra]]
+file = "translation-ja-en-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
+
+[[model]]
+name = "translation-de-en"
+version = 1
+tier = 1
+task = "Subtitles from German into English, when someone asks"
+file = "translation-de-en-1.bpk"
+sha256 = "fed12cb6c9e6d5372b9c04a7bedae5810a43de28fc0fbdf0644d25f6e443edb3"
+bytes = 295799296
+licence = "Apache-2.0"
+
+[model.source]
+name = "OPUS-MT de-en (pytorch_model.bin), revision 1a922f3b32a8e809e17a47d4b32142d8105924e5"
+url = "https://huggingface.co/Helsinki-NLP/opus-mt-de-en"
+licence = "Apache-2.0"
+sha256 = "e743c3070f61f477cb62fe95ef2c9be2e77f3e488cb6b8030ff8a19e8295c87d"
+attribution = "Language Technology Research Group, University of Helsinki (opus-mt-de-en, revision 1a922f3b32a8). Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "translation-de-en-1-source.spm"
+what = "Its German SentencePiece model, as OPUS-MT de-en publishes it"
+sha256 = "bbd1f495eea99c8e21ae086d9146e0fa7b096c3dfdd9ba07ab8b631889df5c9b"
+bytes = 796845
+
+[[model.extra]]
+file = "translation-de-en-1-vocab.json"
+what = "Its vocabulary, as OPUS-MT de-en publishes it"
+sha256 = "0d70d89fee4a8b4ef99a56d712163baadcabd5600a597f71515547ee70306329"
+bytes = 1273232
+
+[[model.extra]]
+file = "translation-de-en-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
+
+[[model]]
+name = "translation-es-en"
+version = 1
+tier = 1
+task = "Subtitles from Spanish into English, when someone asks"
+file = "translation-es-en-1.bpk"
+sha256 = "77120e9d2c902c12fa94ce58e62e29f858777e4298318d2175bdf746446693b8"
+bytes = 309958144
+licence = "Apache-2.0"
+
+[model.source]
+name = "OPUS-MT es-en (pytorch_model.bin), revision c96e2c5399ebfae4fc43d9669556b9afa74bb69d"
+url = "https://huggingface.co/Helsinki-NLP/opus-mt-es-en"
+licence = "Apache-2.0"
+sha256 = "586a4e69e0804459ac7c176a5dc76852652100d9af1ee0db796de719899a5deb"
+attribution = "Language Technology Research Group, University of Helsinki (opus-mt-es-en, revision c96e2c5399eb). Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "translation-es-en-1-source.spm"
+what = "Its Spanish SentencePiece model, as OPUS-MT es-en publishes it"
+sha256 = "e236ee6d866b635c0142114f8647f39831f9d92534aa2aad75c942f6a78ad0e3"
+bytes = 825924
+
+[[model.extra]]
+file = "translation-es-en-1-vocab.json"
+what = "Its vocabulary, as OPUS-MT es-en publishes it"
+sha256 = "257f346d7a6b2ecceafcca8ba05648ce2fd68dfaf105fb0e913dca7198f3f6d5"
+bytes = 1590040
+
+[[model.extra]]
+file = "translation-es-en-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
+
+[[model]]
+name = "translation-it-en"
+version = 1
+tier = 1
+task = "Subtitles from Italian into English, when someone asks"
+file = "translation-it-en-1.bpk"
+sha256 = "0083914e0f0991fcb03f09c41176e667636fdb23632dd6e9d4006072b4c60880"
+bytes = 341513728
+licence = "Apache-2.0"
+
+[model.source]
+name = "OPUS-MT it-en (pytorch_model.bin), revision 42556a0848fc726f4d27399f20b19ff6f01afe11"
+url = "https://huggingface.co/Helsinki-NLP/opus-mt-it-en"
+licence = "Apache-2.0"
+sha256 = "7b16287e467858b369c477d39498427197500a6b477e3d76c2fbcc54d915d8f3"
+attribution = "Language Technology Research Group, University of Helsinki (opus-mt-it-en, revision 42556a0848fc). Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "translation-it-en-1-source.spm"
+what = "Its Italian SentencePiece model, as OPUS-MT it-en publishes it"
+sha256 = "1bd307e2756991d470e4b40172147f7889b46a323b1a9a2150e66274825b1f21"
+bytes = 813709
+
+[[model.extra]]
+file = "translation-it-en-1-vocab.json"
+what = "Its vocabulary, as OPUS-MT it-en publishes it"
+sha256 = "f4ea61764cde265f25c2824bfe5b945685526ede81c5f2f76715a5652a63ccdb"
+bytes = 2369833
+
+[[model.extra]]
+file = "translation-it-en-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
+
+[[model]]
+name = "translation-en-fr"
+version = 1
+tier = 1
+task = "Subtitles from English into French, when someone asks"
+file = "translation-en-fr-1.bpk"
+sha256 = "d5275c920c67f800dbae3a73ba2af966e29d30e32513bb52dc305c115beab053"
+bytes = 298698752
+licence = "Apache-2.0"
+
+[model.source]
+name = "OPUS-MT en-fr (pytorch_model.bin), revision dd7f6540a7a48a7f4db59e5c0b9c42c8eea67f18"
+url = "https://huggingface.co/Helsinki-NLP/opus-mt-en-fr"
+licence = "Apache-2.0"
+sha256 = "cc1de10b49342ad2f33e06bc4474ddd6eaca278474903c4a8636ce15680d64de"
+attribution = "Language Technology Research Group, University of Helsinki (opus-mt-en-fr, revision dd7f6540a7a4). Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "translation-en-fr-1-source.spm"
+what = "Its English SentencePiece model, as OPUS-MT en-fr publishes it"
+sha256 = "173e9f493a668fe396d599e28d414a201193094e6ffd7a4678e5aab0f6d3d838"
+bytes = 778395
+
+[[model.extra]]
+file = "translation-en-fr-1-vocab.json"
+what = "Its vocabulary, as OPUS-MT en-fr publishes it"
+sha256 = "945c604346ce15ce4aff9001001e7f925e336d942c4087017f191871162cbdc4"
+bytes = 1339166
+
+[[model.extra]]
+file = "translation-en-fr-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
+
+[[model]]
+name = "translation-ja-fr"
+version = 1
+tier = 1
+task = "Subtitles from Japanese into French, when someone asks"
+file = "translation-ja-fr-1.bpk"
+sha256 = "304a7c82910f441b4d26aa0d02803e9dca8e25d0c633a35cd79ee08fbcd07622"
+bytes = 303576576
+licence = "Apache-2.0"
+
+[model.source]
+name = "OPUS-MT ja-fr (pytorch_model.bin), revision a14bc251dd3c570ee4f26f413d0608be44a5dfb8"
+url = "https://huggingface.co/Helsinki-NLP/opus-mt-ja-fr"
+licence = "Apache-2.0"
+sha256 = "4d9ca3bcaa498cd29e27057c3f1134978ee174354cfb662f4165e0da479ff20d"
+attribution = "Language Technology Research Group, University of Helsinki (opus-mt-ja-fr, revision a14bc251dd3c). Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "translation-ja-fr-1-source.spm"
+what = "Its Japanese SentencePiece model, as OPUS-MT ja-fr publishes it"
+sha256 = "b568020ecc40d8af58d32d009fcf0006e24d8e7328103c2a0ab30bd004b16238"
+bytes = 788443
+
+[[model.extra]]
+file = "translation-ja-fr-1-vocab.json"
+what = "Its vocabulary, as OPUS-MT ja-fr publishes it"
+sha256 = "c645ba23e4c0d268ad9147f9c161761076a45d232cf5f227dc6c040321f47fbd"
+bytes = 1592563
+
+[[model.extra]]
+file = "translation-ja-fr-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
+
+[[model]]
+name = "translation-de-fr"
+version = 1
+tier = 1
+task = "Subtitles from German into French, when someone asks"
+file = "translation-de-fr-1.bpk"
+sha256 = "4cda9b57616e44b4a43c0cf9d14542d2d8bd16670c65dc2533340dc11693173b"
+bytes = 302062080
+licence = "Apache-2.0"
+
+[model.source]
+name = "OPUS-MT de-fr (pytorch_model.bin), revision 2b4fe242d21e50e89d2917fa4d0b3616d157e339"
+url = "https://huggingface.co/Helsinki-NLP/opus-mt-de-fr"
+licence = "Apache-2.0"
+sha256 = "4546983124cbbffe67181fa43e55f69949c96a2bdad281958718f1efa207f096"
+attribution = "Language Technology Research Group, University of Helsinki (opus-mt-de-fr, revision 2b4fe242d21e). Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "translation-de-fr-1-source.spm"
+what = "Its German SentencePiece model, as OPUS-MT de-fr publishes it"
+sha256 = "965802053f4a59f81d48283bd1160ed49950124891f8f532d98945de4f5e58eb"
+bytes = 827737
+
+[[model.extra]]
+file = "translation-de-fr-1-vocab.json"
+what = "Its vocabulary, as OPUS-MT de-fr publishes it"
+sha256 = "f0b50c6f6c01e5d7ad62872e61aefe1ddeb52c7740c80f0caa16cc6c0bdd129b"
+bytes = 1464136
+
+[[model.extra]]
+file = "translation-de-fr-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
+
+[[model]]
+name = "translation-es-fr"
+version = 1
+tier = 1
+task = "Subtitles from Spanish into French, when someone asks"
+file = "translation-es-fr-1.bpk"
+sha256 = "768a8d130d37b54f424c7a7330c9f2a81ac44152215d986d200692166d5ef836"
+bytes = 330110976
+licence = "Apache-2.0"
+
+[model.source]
+name = "OPUS-MT es-fr (pytorch_model.bin), revision f8be65b3aff01c69f3b9092a4ff81b873612140d"
+url = "https://huggingface.co/Helsinki-NLP/opus-mt-es-fr"
+licence = "Apache-2.0"
+sha256 = "37226bb03be2b05abcc98885a861b32ad2fbe59c4de46dd31f41cd3e864c03ee"
+attribution = "Language Technology Research Group, University of Helsinki (opus-mt-es-fr, revision f8be65b3aff0). Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "translation-es-fr-1-source.spm"
+what = "Its Spanish SentencePiece model, as OPUS-MT es-fr publishes it"
+sha256 = "0807c7b3dabe387a083700920a4b406c7656db09922bf934c25c2fab24706c4d"
+bytes = 818689
+
+[[model.extra]]
+file = "translation-es-fr-1-vocab.json"
+what = "Its vocabulary, as OPUS-MT es-fr publishes it"
+sha256 = "c9030ac4070b1477fd6e697ba9d867add990214942e93dcd6af679044dc1e269"
+bytes = 2337705
+
+[[model.extra]]
+file = "translation-es-fr-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
+
+[[model]]
+name = "translation-it-fr"
+version = 1
+tier = 1
+task = "Subtitles from Italian into French, when someone asks"
+file = "translation-it-fr-1.bpk"
+sha256 = "e3111cebd1c06359a7075d111522084afbbf8dda9e005556eb3407c30293e3b7"
+bytes = 298364416
+licence = "Apache-2.0"
+
+[model.source]
+name = "OPUS-MT it-fr (pytorch_model.bin), revision f28e1c68d3919d8e0759d8001bdfdd57aac73f8b"
+url = "https://huggingface.co/Helsinki-NLP/opus-mt-it-fr"
+licence = "Apache-2.0"
+sha256 = "302cad20b757c151c121fc49c6d696e87805638e72ee1f445d7f9c538534e672"
+attribution = "Language Technology Research Group, University of Helsinki (opus-mt-it-fr, revision f28e1c68d391). Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "translation-it-fr-1-source.spm"
+what = "Its Italian SentencePiece model, as OPUS-MT it-fr publishes it"
+sha256 = "7bdce190b91dcd93a386b7f584dbed229fa78a89d16ed0742ad1f348d9082005"
+bytes = 813967
+
+[[model.extra]]
+file = "translation-it-fr-1-vocab.json"
+what = "Its vocabulary, as OPUS-MT it-fr publishes it"
+sha256 = "25098142de80d839f09f4933a9623f0ca53ee2f4e2967c2578cb2cbbef97625d"
+bytes = 1417263
+
+[[model.extra]]
+file = "translation-it-fr-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
