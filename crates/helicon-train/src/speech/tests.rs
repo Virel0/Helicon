@@ -163,7 +163,10 @@ fn the_gpu_path_lowers_the_loss_as_the_host_path_does() {
         if step == 1 {
             // Products and sums in bfloat16 keep about three significant digits.
             assert!((tally.loss - host_tally.loss).abs() < 2e-2 * host_tally.loss);
-            assert!((norm - host_norm).abs() < 5e-2 * host_norm, "{norm} {host_norm}");
+            assert!(
+                (norm - host_norm).abs() < 5e-2 * host_norm,
+                "{norm} {host_norm}"
+            );
         }
         losses.push(tally.loss);
         model = next;
