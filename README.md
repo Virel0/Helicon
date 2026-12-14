@@ -4,7 +4,8 @@ The models [Melete](https://github.com/Virel0/Melete) runs, written, trained and
 Every model Melete uses is published here, with its licence and checksum, so a server downloads
 models from the project it already runs and from no one else.
 
-No release is out yet ([Releases](#releases) says how they're made). The plan, the features
+The latest release is [0.1.0](https://github.com/Virel0/Helicon/releases/tag/v0.1.0)
+([Releases](#releases) says how they're made). The plan, the features
 each model serves and the hardware tiers are in Melete's
 [`docs/LOCAL-AI.md`](https://github.com/Virel0/Melete/blob/main/docs/LOCAL-AI.md).
 
