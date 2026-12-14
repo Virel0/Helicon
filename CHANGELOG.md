@@ -3,7 +3,7 @@
 What each release publishes. A release is a tag `vX.Y.Z`; its section here becomes the
 release's notes (`docs/decisions/release-workflow.md`).
 
-## Unreleased
+## 0.1.0
 
 The first release: every model Melete runs, each with its licence beside it, its checksum in
 `models.toml` and `SHA256SUMS`, and, when made from published weights, their source, revision
