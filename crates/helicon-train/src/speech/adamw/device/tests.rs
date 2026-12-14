@@ -69,7 +69,7 @@ fn rounding_lands_on_a_neighbour_with_the_odds_of_its_distance() {
 }
 
 #[test]
-fn a_step_matches_the_host_step_on_average() {
+fn a_step_is_near_the_host_step_and_right_on_average() {
     let device = Device::flex();
     device.seed(11);
     let n = 200_000;
@@ -92,6 +92,10 @@ fn a_step_matches_the_host_step_on_average() {
     assert_eq!(moments.count(), n);
     let mut host = Slot::new(weights.iter().map(|&w| bf16_bits(w)).collect());
     let mut current = tensor(weights.clone(), &device).cast(FloatDType::BF16);
+    // The same steps at 64 bits, never rounded.
+    let mut exact: Vec<f64> = weights.iter().map(|&w| f64::from(w)).collect();
+    let mut first = vec![0.0_f64; n];
+    let mut second = vec![0.0_f64; n];
     for step in 1..=3 {
         let mut sums = HashMap::from([(id, tensor(grads.clone(), &device))]);
         let grads_on = moments.gather(&mut sums).unwrap();
@@ -102,20 +106,38 @@ fn a_step_matches_the_host_step_on_average() {
         current = new.remove(&id).unwrap();
         let scaled: Vec<f32> = grads.iter().map(|g| g * 0.5).collect();
         update(&mut host, &scaled, step, &settings, 5);
+        let first_fix = 1.0 - f64::from(settings.beta1).powi(step.cast_signed());
+        let second_fix = 1.0 - f64::from(settings.beta2).powi(step.cast_signed());
+        for (((w, m), v), &g) in exact
+            .iter_mut()
+            .zip(&mut first)
+            .zip(&mut second)
+            .zip(&scaled)
+        {
+            let g = f64::from(g);
+            *m = f64::from(settings.beta1) * *m + (1.0 - f64::from(settings.beta1)) * g;
+            *v = f64::from(settings.beta2) * *v + (1.0 - f64::from(settings.beta2)) * g * g;
+            *w = *w * (1.0 - f64::from(settings.rate * settings.weight_decay))
+                - f64::from(settings.rate) / first_fix * *m
+                    / ((*v / second_fix).sqrt() + f64::from(settings.epsilon));
+        }
     }
     let got = values(current);
     let want: Vec<f32> = host.bits.iter().map(|&b| widen(b)).collect();
-    // Each weight is a bfloat16 step or two from the host's at most, and the means agree.
+    // Each weight is a bfloat16 step or two from the host's at most.
     let start_mean: f64 = weights.iter().map(|&w| f64::from(w)).sum::<f64>() / n as f64;
     let got_mean: f64 = got.iter().map(|&w| f64::from(w)).sum::<f64>() / n as f64;
-    let want_mean: f64 = want.iter().map(|&w| f64::from(w)).sum::<f64>() / n as f64;
+    let exact_mean: f64 = exact.iter().sum::<f64>() / n as f64;
     assert!(
         (start_mean - got_mean - 3.0e-4).abs() < 2.0e-5,
         "{start_mean} to {got_mean}"
     );
+    // Stochastic rounding is right on average: the mean lands on the unrounded steps' mean,
+    // within its own noise (each weight's rounding spreads about a bfloat16 step; over
+    // 200,000 weights the mean spreads about 2e-6).
     assert!(
-        (got_mean - want_mean).abs() < 2.0e-6,
-        "{got_mean} against {want_mean}"
+        (got_mean - exact_mean).abs() < 1.0e-5,
+        "{got_mean} against {exact_mean}"
     );
     // Three steps, each rounded either way: a few bfloat16 steps apart at most.
     for (g, w) in got.iter().zip(&want) {
