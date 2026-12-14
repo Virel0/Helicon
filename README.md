@@ -4,8 +4,8 @@ The models [Melete](https://github.com/Virel0/Melete) runs, written, trained and
 Every model Melete uses is published here, with its licence and checksum, so a server downloads
 models from the project it already runs and from no one else.
 
-Nothing is published yet: this is the groundwork. The plan, the features each model serves and
-the hardware tiers are in Melete's
+No release is out yet ([Releases](#releases) says how they're made). The plan, the features
+each model serves and the hardware tiers are in Melete's
 [`docs/LOCAL-AI.md`](https://github.com/Virel0/Melete/blob/main/docs/LOCAL-AI.md).
 
 - **Rust only, with [Burn](https://burn.dev).** Models run on the CPU, or on any GPU with Vulkan
@@ -25,7 +25,7 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | Path | What |
 |---|---|
 | `models.toml` | Every published model: its file, size, tier, checksum, licence and source |
-| `crates/helicon-manifest` | Reads `models.toml` and checks it against the rules |
+| `crates/helicon-manifest` | Reads `models.toml` and checks it against the rules; its command prints the checksums a release is checked against |
 | `crates/helicon-checks` | Checks on this repository: decision records and the manifest |
 | `crates/helicon-models` | The models, in Burn, with a compact SentencePiece tokenizer and a byte-level BPE one: given bytes, text, audio or pictures, they give numbers back |
 | `crates/helicon-convert` | Turns a publisher's weights into the file Helicon publishes |
@@ -334,6 +334,23 @@ head with a way that needs no training (genres by the plain likeness of the vect
 length and history by keyword rules) on the held-back descriptions, for genre names seen in
 training and never seen apart, and by language. On genres seen in training it reaches F1 0.51
 where plain likeness gets 0.06; on genre names never seen, 0.20 against 0.05.
+
+## Releases
+
+A release is made by pushing a version tag (`v1.2.3`) on `main` by hand, after renaming
+`CHANGELOG.md`'s `Unreleased` section to that version
+([`docs/decisions/release-workflow.md`](docs/decisions/release-workflow.md)). The release
+workflow converts every model made from published weights from its publisher's files at the
+pinned revision, checks every checksum against `models.toml`, attests where each file was built
+and makes a draft release. The trained weights (`text-encoder-1.bpk`, `mix-rules-1.bpk`) are
+attached to the draft by hand, then an admin publishes it.
+
+Each release holds every model's files, `SHA256SUMS` and `models.toml`. To check a download:
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
+gh attestation verify translation-fr-en-1.bpk --repo Virel0/Helicon
+```
 
 ## Licence
 
