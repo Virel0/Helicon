@@ -238,3 +238,44 @@ fn a_file_beside_the_weights_has_a_digest_a_size_and_a_one_line_description() {
     assert!(found.iter().any(|p| p.contains("sha256")));
     assert!(found.iter().any(|p| p.contains("0 bytes")));
 }
+
+#[test]
+fn a_release_checks_every_file_of_the_models_it_names() {
+    let tokenizer = extra("text-encoder-2-tokenizer.json", "Its tokenizer", DIGEST, 9);
+    let text = format!("{}{}", with_extras(&tokenizer), trained("Apache-2.0"));
+    let manifest = read(&text).unwrap();
+    let encoder =
+        format!("{DIGEST}  text-encoder-2.mpk\n{DIGEST}  text-encoder-2-tokenizer.json\n");
+    let rules = format!("{DIGEST}  mix-rules-1.mpk\n");
+    assert_eq!(
+        manifest.checksums(&[]).unwrap(),
+        format!("{encoder}{rules}")
+    );
+    assert_eq!(manifest.checksums(&["mix-rules"]).unwrap(), rules);
+    // The manifest's order, whatever order they're asked for in.
+    assert_eq!(
+        manifest.checksums(&["mix-rules", "text-encoder"]).unwrap(),
+        format!("{encoder}{rules}")
+    );
+    assert_eq!(
+        manifest.checksums(&["mix-rules", "speech-to-text"]),
+        Err("models.toml doesn't list \"speech-to-text\"".to_owned())
+    );
+    let files = manifest.model("text-encoder").unwrap().files();
+    assert_eq!(
+        files,
+        [
+            Published {
+                file: "text-encoder-2.mpk",
+                sha256: DIGEST,
+                bytes: 1024
+            },
+            Published {
+                file: "text-encoder-2-tokenizer.json",
+                sha256: DIGEST,
+                bytes: 9
+            }
+        ]
+    );
+    assert!(manifest.model("speech-to-text").is_none());
+}

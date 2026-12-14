@@ -124,6 +124,61 @@ pub struct Source {
     pub attribution: Option<String>,
 }
 
+/// One published file, as a release lists it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Published<'a> {
+    /// Its name.
+    pub file: &'a str,
+    /// Its SHA-256, in lower-case hex.
+    pub sha256: &'a str,
+    /// Its size in bytes.
+    pub bytes: u64,
+}
+
+impl Model {
+    /// Every file published for this model: its weights first, then its extras in order.
+    pub fn files(&self) -> Vec<Published<'_>> {
+        let weights = Published {
+            file: &self.file,
+            sha256: &self.sha256,
+            bytes: self.bytes,
+        };
+        let extras = self.extras.iter().map(|extra| Published {
+            file: &extra.file,
+            sha256: &extra.sha256,
+            bytes: extra.bytes,
+        });
+        std::iter::once(weights).chain(extras).collect()
+    }
+}
+
+impl Manifest {
+    /// The model named `name`, if the manifest lists it.
+    pub fn model(&self, name: &str) -> Option<&Model> {
+        self.models.iter().find(|model| model.name == name)
+    }
+
+    /// The files of the models named, in the manifest's order, as `sha256sum --check` reads
+    /// them: a line of `<sha256>  <file>` for each. Every model's when `names` is empty.
+    ///
+    /// # Errors
+    ///
+    /// When a name isn't listed: a release must never leave out a model it was asked for.
+    pub fn checksums(&self, names: &[&str]) -> Result<String, String> {
+        if let Some(missing) = names.iter().find(|name| self.model(name).is_none()) {
+            return Err(format!("models.toml doesn't list {missing:?}"));
+        }
+        let lines = self
+            .models
+            .iter()
+            .filter(|model| names.is_empty() || names.contains(&model.name.as_str()))
+            .flat_map(Model::files)
+            .map(|published| format!("{}  {}\n", published.sha256, published.file))
+            .collect();
+        Ok(lines)
+    }
+}
+
 /// Something wrong with one model's entry.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Problem {
