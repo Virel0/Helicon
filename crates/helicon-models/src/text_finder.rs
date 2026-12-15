@@ -10,6 +10,7 @@
 //! four stages to the same width, adds each to the one above, and smooths each with a 7 × 7
 //! depthwise convolution and a squeeze-and-excitation; and a head upsamples twice to a
 //! probability of text for every pixel of the picture as read ([`TextFinder::probabilities`]).
+//! [`boxes`] turns that map into boxes as the publisher's post-processing does.
 //!
 //! [`TextFinder::prepare`] reads a picture as the publisher's pre-processing does: its longest
 //! side made at most [`LIMIT`] pixels, each side rounded to a multiple of 32, resized with
@@ -28,6 +29,12 @@ use burn_store::{BurnpackStore, FloatCastAdapter, ModuleSnapshot};
 
 use crate::lcnet::{Block, Kind, Squeeze, Stem, block, conv, down};
 use crate::{Error, NoParamIds};
+
+pub mod boxes;
+mod geometry;
+mod outline;
+
+pub use boxes::{Found, Settings};
 
 /// The most pixels the longer side of a picture is read at.
 pub const LIMIT: usize = 960;
