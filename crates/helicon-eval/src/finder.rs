@@ -96,7 +96,11 @@ pub fn run(file: &Path, fixtures: &Path, device: &Device) -> Result<(), String> 
     let fixtures: Fixtures =
         serde_json::from_str(&text).map_err(|e| format!("{}: {e}", fixtures.display()))?;
     let recorded = &fixtures.settings;
-    let settings = Settings::default();
+    // The publisher's settings for this model don't dilate, so neither do its fixtures.
+    let settings = Settings {
+        dilation: false,
+        ..Settings::default()
+    };
     if recorded.limit_side_len != helicon_models::text_finder::LIMIT
         || recorded.thresh != settings.threshold
         || recorded.box_thresh != settings.box_threshold

@@ -33,7 +33,7 @@ fn the_map_is_as_big_as_the_picture_as_read() {
 #[test]
 fn boxes_match_the_publishers_post_processing() {
     // A 40 × 30 map with a strong patch and a weaker one, read from an 80 × 60 picture. The
-    // publisher's DBPostProcess gives these boxes and scores for it.
+    // publisher's DBPostProcess gives these boxes and scores for it, without its dilation.
     let (width, height) = (40, 30);
     let mut map = vec![0.0_f32; width * height];
     for (y, row) in map.chunks_mut(width).enumerate() {
@@ -45,7 +45,11 @@ fn boxes_match_the_publishers_post_processing() {
             }
         }
     }
-    let found = boxes::boxes(&map, (width, height), (80, 60), &Settings::default());
+    let settings = Settings {
+        dilation: false,
+        ..Settings::default()
+    };
+    let found = boxes::boxes(&map, (width, height), (80, 60), &settings);
     let corners: Vec<[[i32; 2]; 4]> = found.iter().map(|f| f.corners).collect();
     assert_eq!(
         corners,
@@ -62,4 +66,68 @@ fn boxes_match_the_publishers_post_processing() {
 fn an_empty_map_has_no_boxes() {
     let map = vec![0.0_f32; 64 * 32];
     assert!(boxes::boxes(&map, (64, 32), (64, 32), &Settings::default()).is_empty());
+}
+
+/// The 40 × 30 map of the test above: a strong patch and a weaker one.
+fn two_patches() -> Vec<f32> {
+    let width = 40;
+    let mut map = vec![0.0_f32; width * 30];
+    for (y, row) in map.chunks_mut(width).enumerate() {
+        for (x, v) in row.iter_mut().enumerate() {
+            if (8..18).contains(&y) && (10..30).contains(&x) {
+                *v = 0.9;
+            } else if (22..27).contains(&y) && (3..9).contains(&x) {
+                *v = 0.5;
+            }
+        }
+    }
+    map
+}
+
+#[test]
+fn boxes_match_the_publishers_post_processing_with_its_dilation() {
+    // The publisher's DBPostProcess with `use_dilation` gives this box and score for the map
+    // above: the strong patch grows by a point, and the weak one's mean falls under the box
+    // threshold.
+    let found = boxes::boxes(&two_patches(), (40, 30), (80, 60), &Settings::default());
+    let corners: Vec<[[i32; 2]; 4]> = found.iter().map(|f| f.corners).collect();
+    assert_eq!(corners, [[[10, 6], [70, 6], [70, 46], [10, 46]]]);
+    let scores: Vec<f64> = found.iter().map(|f| f.score).collect();
+    assert_eq!(scores, [0.779_220_758_578_478]);
+}
+
+#[test]
+fn patches_one_point_apart_make_one_box_as_the_publishers_dilation_joins_them() {
+    // Two strong patches with one column between them. The publisher's DBPostProcess gives
+    // one box with `use_dilation` and two without.
+    let (width, height) = (40, 20);
+    let mut map = vec![0.0_f32; width * height];
+    for (y, row) in map.chunks_mut(width).enumerate() {
+        for (x, v) in row.iter_mut().enumerate() {
+            if (5..12).contains(&y) && ((5..15).contains(&x) || (16..26).contains(&x)) {
+                *v = 0.9;
+            }
+        }
+    }
+    let corners = |settings: &Settings| -> Vec<[[i32; 2]; 4]> {
+        boxes::boxes(&map, (width, height), (width, height), settings)
+            .iter()
+            .map(|f| f.corners)
+            .collect()
+    };
+    assert_eq!(
+        corners(&Settings::default()),
+        [[[1, 1], [30, 1], [30, 16], [1, 16]]]
+    );
+    let apart = Settings {
+        dilation: false,
+        ..Settings::default()
+    };
+    assert_eq!(
+        corners(&apart),
+        [
+            [[13, 2], [28, 2], [28, 14], [13, 14]],
+            [[2, 2], [17, 2], [17, 14], [2, 14]],
+        ]
+    );
 }
