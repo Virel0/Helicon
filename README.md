@@ -32,7 +32,7 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `crates/helicon-convert` | Turns a publisher's weights into the file Helicon publishes |
 | `crates/helicon-eval` | Checks a converted model and the tokenizer against the publishers' reference implementations, scores and times encoders on the test set in its `data` folder, and measures the taste ranking on synthetic people |
 | `crates/helicon-teach` | Asks an open teacher model for invented training data, through files, and screens its answers against the test set |
-| `crates/helicon-train` | Fine-tunes a text encoder on that data, and a narrator's voice into the speech model, on the CPU or a GPU through Vulkan |
+| `crates/helicon-train` | Fine-tunes a text encoder on that data, and a narrator's voice into the speech model, on the CPU or a GPU through Vulkan; makes the made-up signs the text finder trains on |
 | `crates/helicon-signs` | Draws made-up pictures of text for training the text finder: invented words in freely licensed fonts on frames of permissively licensed animation, with exact boxes |
 | `weights` | The weights Helicon trained itself, published from here by the release workflow; the text encoder's in Git LFS |
 
@@ -274,6 +274,20 @@ every other search.
 `facts` asks, for each title, for one to three genres from TMDB's list for its kind and four to
 eight keywords; `collect` keeps only listed genres and keywords that don't name the title, and
 the encoder reads them between a title's name and its description.
+
+### Made-up signs for the text finder
+
+The text finder trains on pictures of invented text drawn on frames of permissively licensed
+animation ([`docs/decisions/made-up-signs.md`](docs/decisions/made-up-signs.md) lists the fonts
+and films and their licences). Frames are taken from the films with `ffmpeg`, those where the
+published text finder finds anything are dropped, and the pictures are drawn from a seed, each
+with a label file of its lines' corners, boxes and text:
+
+```sh
+ffmpeg -i film.webm -vf "fps=1,scale=1280:-2:flags=area" /path/to/frames/film-%04d.png
+helicon-train text-free /path/to/text-finder.bpk /path/to/frames      # writes frames/text-free.txt
+helicon-train signs /path/to/fonts /path/to/frames/text-free.txt /path/to/set 20000 1
+```
 
 ## Fine-tuning
 

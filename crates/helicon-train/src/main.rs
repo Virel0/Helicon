@@ -7,6 +7,8 @@
 //! helicon-train speech <lines.jsonl> <speaker.json> <tokenizer.json> <model.bpk> <out folder> [flex | vulkan]
 //! helicon-train speaker <recording.wav> <speaker encoder.bpk> <speaker.json> [flex | vulkan]
 //! helicon-train codes <lines.jsonl> <codec encoder.bpk> <out.jsonl> [flex | vulkan]
+//! helicon-train text-free <text finder.bpk> <frames folder> [flex | vulkan]
+//! helicon-train signs <fonts folder> <backgrounds list> <out folder> <count> [seed]
 //! ```
 //!
 //! The encoder folder holds `model.bpk` and `tokenizer.json`. One title in twenty is held back
@@ -30,6 +32,13 @@
 //! `codes` adds the `audio_codes` `speech` reads to lines that name their recordings (`audio`,
 //! 24 kHz mono WAV), made with the speech codec's encoder (`helicon-convert
 //! qwen3-tts-12hz-codec-encoder`).
+//!
+//! `text-free` runs the text finder over every PNG frame in a folder and lists those where it
+//! finds nothing in `text-free.txt` there: the backgrounds made-up signs are drawn on.
+//!
+//! `signs` makes a training set for the text finder: `count` pictures of invented text in the
+//! fonts of the fonts folder on the frames the list names, each with a label file, the same
+//! for the same seed (`helicon_signs::generator`). The out folder mustn't exist.
 
 #![allow(
     clippy::print_stdout,
@@ -48,6 +57,7 @@ mod codes;
 mod data;
 mod mix;
 mod speech;
+mod text_free;
 mod train;
 
 fn main() -> ExitCode {
@@ -88,6 +98,28 @@ fn main() -> ExitCode {
         let paths = [Path::new(lines), Path::new(encoder), out];
         return finish(device.and_then(|device| codes::run(paths, &device)));
     }
+    if let [command, finder, folder, rest @ ..] = args.as_slice()
+        && command == "text-free"
+        && rest.len() <= 1
+    {
+        let device = rest.first().map_or(Ok(Device::flex()), |d| self::device(d));
+        return finish(device.and_then(|device| {
+            let (kept, all) = text_free::run(Path::new(finder), Path::new(folder), &device)?;
+            println!("{kept} of {all} frames have no text the finder finds");
+            Ok(())
+        }));
+    }
+    if let [command, fonts, list, out, count, rest @ ..] = args.as_slice()
+        && command == "signs"
+        && rest.len() <= 1
+    {
+        let seed = rest.first().map_or("1", String::as_str);
+        return finish(signs_command(
+            [fonts, list, out].map(Path::new),
+            count,
+            seed,
+        ));
+    }
     let (set, encoder, out, device) = match args.as_slice() {
         [set, encoder, out] => (set, encoder, out, Ok(Device::flex())),
         [set, encoder, out, device] => (set, encoder, out, self::device(device)),
@@ -104,6 +136,12 @@ fn main() -> ExitCode {
             );
             eprintln!(
                 "       helicon-train codes <lines.jsonl> <codec encoder.bpk> <out.jsonl> [flex | vulkan]"
+            );
+            eprintln!(
+                "       helicon-train text-free <text finder.bpk> <frames folder> [flex | vulkan]"
+            );
+            eprintln!(
+                "       helicon-train signs <fonts folder> <backgrounds list> <out folder> <count> [seed]"
             );
             return ExitCode::from(2);
         }
@@ -122,6 +160,34 @@ fn finish(result: Result<(), String>) -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// Makes `count` made-up sign pictures from `seed`: `[fonts, list, out]`.
+fn signs_command([fonts, list, out]: [&Path; 3], count: &str, seed: &str) -> Result<(), String> {
+    if out.exists() {
+        return Err(format!("{} exists; nothing was overwritten", out.display()));
+    }
+    let count: u64 = count
+        .parse()
+        .map_err(|_| format!("{count:?} isn't a count"))?;
+    let seed: u64 = seed.parse().map_err(|_| format!("{seed:?} isn't a seed"))?;
+    let kit = helicon_signs::generator::Kit::load(fonts, list)?;
+    let (faces, backgrounds, kanji) = kit.sizes();
+    println!("{faces} fonts, {backgrounds} backgrounds, {kanji} kanji in every Japanese font");
+    std::fs::create_dir_all(out).map_err(|e| format!("{}: {e}", out.display()))?;
+    let threads = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
+    let tally = helicon_signs::generator::write(&kit, seed, 0, count, out, threads)?;
+    let report = serde_json::json!({ "seed": seed, "count": count, "fonts": faces,
+        "backgrounds": backgrounds, "kanji": kanji, "tally": tally });
+    let path = out.join("set.json");
+    std::fs::write(&path, report.to_string())
+        .map_err(|e| format!("{} can't be written: {e}", path.display()))?;
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&tally).map_err(|e| e.to_string())?
+    );
+    println!("written to {}", out.display());
+    Ok(())
 }
 
 /// Trains the mix head on the set at `set` and writes it to `out`.
