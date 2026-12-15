@@ -370,7 +370,6 @@ fn loss(
         .map(|e| TextFinder::prepare(&e.pixels, SIDE, SIDE, device).map_err(|e| e.to_string()))
         .collect::<Result<Vec<_>, _>>()?;
     let input = Tensor::cat(inputs, 0);
-    let features = model.finder.features(input);
     let l1 = |t: Tensor<4>| {
         ((t - threshold.clone()).abs() * threshold_mask.clone())
             .sum()
@@ -378,8 +377,12 @@ fn loss(
             .mul_scalar(WEIGHTS[1])
     };
     if head_only {
-        return Ok(l1(sigmoid(model.threshold.logits(features.detach()))));
+        // The finder read without recording its graph: a recorded one no backward pass goes
+        // through is never freed.
+        let features = Tensor::from_inner(model.finder.valid().features(input.inner()));
+        return Ok(l1(sigmoid(model.threshold.logits(features))));
     }
+    let features = model.finder.features(input);
     let p = sigmoid(model.finder.logits(features.clone()));
     let t = sigmoid(model.threshold.logits(features));
     let b = sigmoid((p.clone() - t.clone()).mul_scalar(STEEPNESS));
