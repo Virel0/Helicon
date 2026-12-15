@@ -15,7 +15,9 @@
 //! and a half times as tall as it is wide is turned a quarter anticlockwise first (vertical
 //! text then runs left to right), then it's resized to 48 pixels high and as wide as its shape
 //! asks, at least 320 wide counting the padding, with OpenCV's arithmetic
-//! ([`crate::picture`]), its colours in blue, green, red order scaled to -1 to 1.
+//! ([`crate::picture`]), its colours in blue, green, red order scaled to -1 to 1. [`crop`] cuts
+//! the line out of a picture from the text finder's corners as the publisher's pipeline does,
+//! tilted lines straightened.
 
 use std::path::Path;
 
@@ -28,6 +30,10 @@ use burn::tensor::module::avg_pool2d;
 use burn::tensor::ops::AvgPoolOptions;
 use burn::tensor::{Bytes, DType, Device, Tensor, TensorData};
 use burn_store::{BurnpackStore, FloatCastAdapter, ModuleSnapshot};
+
+mod crop;
+
+pub use crop::{crop, crop_rectangle};
 
 use crate::lcnet::{Block, Kind, Stem, block, down};
 use crate::{Error, NoParamIds};
