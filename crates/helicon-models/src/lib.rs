@@ -17,6 +17,7 @@
 //! - [`mix_rules`]: a mix description's vector into the genres, years, song length and
 //!   listening history a smart playlist's rules should ask for.
 //! - [`text_finder`]: where the lines of text are in a picture.
+//! - [`text_reader`]: the characters on one line of text.
 //! - [`picture`]: pictures resized the way the publishers' references resize them.
 
 #![forbid(unsafe_code)]
@@ -35,6 +36,7 @@ pub mod stems;
 pub mod taste;
 pub mod text_encoder;
 pub mod text_finder;
+pub mod text_reader;
 pub mod title;
 pub mod tokens;
 pub mod translation;
@@ -52,6 +54,7 @@ pub use speech::{SpeakerConfig, SpeakerEncoder, Speech, SpeechConfig};
 pub use stems::StemSeparator;
 pub use text_encoder::{Pooling, Positions, TextEncoder, TextEncoderConfig};
 pub use text_finder::TextFinder;
+pub use text_reader::TextReader;
 pub use title::title_text;
 pub use tokens::Tokens;
 pub use translation::{Family, Translator, TranslatorConfig};

@@ -85,7 +85,7 @@ type Shapes = HashMap<String, Vec<usize>>;
 
 /// The shape of every parameter the graph declares, and their names in the order the graph
 /// first uses them: a parameter only reshaped (a bias, made ready to add) counts as used where
-/// the reshaped tensor is.
+/// the reshaped tensor is, and a batch norm's are taken in the order Burn keeps them.
 fn first_uses(graph: &Value) -> Result<(Shapes, Vec<String>), String> {
     let ops = graph
         .pointer("/program/regions/0/blocks/0/ops")
@@ -128,6 +128,14 @@ fn first_uses(graph: &Value) -> Result<(Shapes, Vec<String>), String> {
             parameter_of.insert(*output, name);
             continue;
         }
+        // A batch norm reads its mean, variance, scale and bias; Burn's keeps its scale, bias,
+        // mean and variance, in that order.
+        let inputs = match inputs.as_slice() {
+            [x, mean, variance, scale, bias] if kind.ends_with(".batch_norm_") => {
+                vec![*x, *scale, *bias, *mean, *variance]
+            }
+            _ => inputs,
+        };
         for input in inputs {
             if let Some(name) = parameter_of.get(&input)
                 && seen.insert(name.clone())
@@ -285,4 +293,40 @@ pub fn load<M: ModuleSnapshot>(
         return Err(format!("the weights don't fit {preset}: {applied}"));
     }
     Ok(applied.applied.len())
+}
+
+/// The recogniser's dictionary from its `inference.yml`: the list under `PostProcess`'s
+/// `character_dict`, one character an entry, each either plain or in single quotes (with a
+/// quote doubled inside), as the publisher writes it.
+///
+/// # Errors
+///
+/// The list is missing, or an entry isn't one character.
+pub fn dictionary(yml: &str) -> Result<Vec<String>, String> {
+    let mut lines = yml.lines().skip_while(|l| l.trim_end() != "PostProcess:");
+    if lines.next().is_none() {
+        return Err("inference.yml has no PostProcess".to_owned());
+    }
+    let mut lines = lines.skip_while(|l| l.trim_end() != "  character_dict:");
+    if lines.next().is_none() {
+        return Err("inference.yml has no character_dict".to_owned());
+    }
+    let mut characters = Vec::new();
+    for line in lines {
+        let Some(entry) = line.strip_prefix("  - ") else {
+            break;
+        };
+        let character = match entry.strip_prefix('\'').and_then(|e| e.strip_suffix('\'')) {
+            Some(quoted) => quoted.replace("''", "'"),
+            None => entry.to_owned(),
+        };
+        if character.chars().count() != 1 || character == "\n" {
+            return Err(format!("dictionary entry {entry:?} isn't one character"));
+        }
+        characters.push(character);
+    }
+    if characters.is_empty() {
+        return Err("inference.yml's character_dict is empty".to_owned());
+    }
+    Ok(characters)
 }
