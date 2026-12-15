@@ -1,5 +1,6 @@
 //! The publisher's post-processing (`DBPostProcess` with quadrilateral boxes and the fast
-//! score): the probability map cut at a threshold, an outline round each patch, the rectangle
+//! score): the probability map cut at a threshold, the cut map dilated by a 2 × 2 square as
+//! the publisher's `use_dilation` does, an outline round each patch, the rectangle
 //! of least area round each outline, its mean probability, the rectangle grown outwards by a
 //! distance that follows its area and perimeter, and the rectangle of least area round that,
 //! scaled to the picture.
@@ -7,7 +8,8 @@
 use super::geometry::{self, Mask, PointF};
 use super::outline::{self, Point};
 
-/// The post-processing's settings, the publisher's for this model by default.
+/// The post-processing's settings: by default the publisher's for this model, with the
+/// publisher's dilation turned on.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Settings {
     /// Points above this probability are text.
@@ -18,6 +20,11 @@ pub struct Settings {
     pub unclip_ratio: f64,
     /// The most outlines looked at, in the order they're found.
     pub max_candidates: usize,
+    /// Whether the cut map is dilated by a 2 × 2 square before the outlines are traced, as
+    /// the publisher's `use_dilation` does (`cv2.dilate` with its anchor at the square's lower
+    /// right): each point above the threshold also marks the points to its right and below
+    /// it, so patches one point apart join. The mean probability is still taken on the map.
+    pub dilation: bool,
 }
 
 impl Default for Settings {
@@ -27,6 +34,7 @@ impl Default for Settings {
             box_threshold: 0.45,
             unclip_ratio: 1.4,
             max_candidates: 3000,
+            dilation: true,
         }
     }
 }
@@ -53,7 +61,10 @@ pub fn boxes(
     (picture_width, picture_height): (usize, usize),
     settings: &Settings,
 ) -> Vec<Found> {
-    let bitmap: Vec<bool> = map.iter().map(|&p| p > settings.threshold).collect();
+    let mut bitmap: Vec<bool> = map.iter().map(|&p| p > settings.threshold).collect();
+    if settings.dilation {
+        bitmap = dilate(&bitmap, width);
+    }
     let outlines = outline::outlines(&bitmap, width, height);
     #[allow(
         clippy::cast_precision_loss,
@@ -100,6 +111,21 @@ pub fn boxes(
         found.push(Found { corners, score });
     }
     found
+}
+
+/// A cut map dilated by a 2 × 2 square as `cv2.dilate` dilates it with the square's default
+/// anchor, its lower right: a point is set when it or the point to its left, above it, or
+/// above and to the left is set. Points beyond the map's edges count as unset.
+fn dilate(bitmap: &[bool], width: usize) -> Vec<bool> {
+    let at = |i: Option<usize>| i.and_then(|i| bitmap.get(i)).copied().unwrap_or(false);
+    (0..bitmap.len())
+        .map(|i| {
+            let left = (i % width.max(1) > 0).then(|| i - 1);
+            let above = i.checked_sub(width);
+            let above_left = above.and(left).and_then(|_| i.checked_sub(width + 1));
+            at(Some(i)) || at(left) || at(above) || at(above_left)
+        })
+        .collect()
 }
 
 /// The mean probability inside a box, as the publisher's `box_score_fast`: the box's corners
@@ -154,5 +180,27 @@ fn mean_inside(map: &[f32], (width, height): (usize, usize), corners: &[PointF; 
         0.0
     } else {
         1.0 / f64::from(count)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dilation_marks_the_points_right_of_and_below_each_point() {
+        // As `cv2.dilate` gives with a 2 × 2 kernel of ones on this 5 × 4 map.
+        let mut bitmap = vec![false; 5 * 4];
+        for (x, y) in [(0, 0), (2, 1), (4, 3)] {
+            bitmap[y * 5 + x] = true;
+        }
+        let expected = [
+            [1, 1, 0, 0, 0],
+            [1, 1, 1, 1, 0],
+            [0, 0, 1, 1, 0],
+            [0, 0, 0, 0, 1],
+        ];
+        let expected: Vec<bool> = expected.iter().flatten().map(|&v| v == 1).collect();
+        assert_eq!(dilate(&bitmap, 5), expected);
     }
 }
