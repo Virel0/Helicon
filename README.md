@@ -224,6 +224,18 @@ cargo run --release -p helicon-convert -- pp-ocrv6-small-det /path/to/PP-OCRv6_s
 cargo run --release -p helicon-eval -- check pp-ocrv6-small-det /path/to/out.bpk crates/helicon-eval/fixtures/pp-ocrv6/finder.json
 ```
 
+The text reader (PP-OCRv6 small's text recogniser) is converted from its own `inference.json`,
+`inference.pdiparams` and `inference.yml`, whose dictionary the converter writes beside the
+model as `<name>-characters.txt`. It's checked against fixtures made the same way
+(`crates/helicon-eval/fixtures/pp-ocrv6/make_reader.py`): crops of one line each, vertical
+text among them, the pixels as resized, every step's most likely classes, and the text read
+([`docs/decisions/text-reader.md`](docs/decisions/text-reader.md)):
+
+```sh
+cargo run --release -p helicon-convert -- pp-ocrv6-small-rec /path/to/PP-OCRv6_small_rec /path/to/text-reader.bpk
+cargo run --release -p helicon-eval -- check pp-ocrv6-small-rec /path/to/text-reader.bpk /path/to/text-reader-characters.txt crates/helicon-eval/fixtures/pp-ocrv6/reader.json
+```
+
 To score a text finder on frames people marked, kept outside Helicon (`frames/<name>.png` and
 `labels/<name>.json` in one folder), on every frame or on one part a split file names
 ([`docs/decisions/text-finder-scoring.md`](docs/decisions/text-finder-scoring.md)):

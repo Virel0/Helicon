@@ -14,6 +14,7 @@
 //! helicon-eval check qwen3-tts-12hz-1.7b-speaker-encoder <file.bpk> <speaker.json> [flex | vulkan]
 //! helicon-eval check qwen3-tts-12hz-codec-encoder <source folder> <file.bpk> <codec.json> [flex | vulkan]
 //! helicon-eval check pp-ocrv6-small-det <file.bpk> <finder.json> [flex | vulkan]
+//! helicon-eval check pp-ocrv6-small-rec <file.bpk> <characters.txt> <reader.json> [flex | vulkan]
 //! helicon-eval finder-score <file.bpk> <folder> [<split.json> <dev | test>] [flex | vulkan]
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
 //! helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>
@@ -81,6 +82,9 @@
 //! `check pp-ocrv6-small-det` makes the pictures of text its fixtures describe and checks the
 //! text finder's resized pixels, its probability map and the boxes found in it against
 //! fixtures made with the publisher's Python code (`fixtures/pp-ocrv6`), and times it.
+//! `check pp-ocrv6-small-rec` makes the crops of one line its fixtures describe, vertical text
+//! among them, and checks the text reader's turn, resized pixels, probabilities, text and score
+//! against the same code, with the dictionary the converter wrote, and times it.
 //!
 //! `finder-score` scores a text finder on video frames people marked, kept outside Helicon:
 //! precision, recall and F1 of its boxes, recall by the marked boxes' shape and size, and the
@@ -133,6 +137,7 @@ mod many;
 mod mix;
 mod pictures;
 mod potion;
+mod reader;
 mod reference;
 mod reference_tokens;
 mod score;
@@ -245,7 +250,7 @@ fn main() -> ExitCode {
 }
 
 /// The checks against fixtures made once with a publisher's Python code.
-const FIXTURE_CHECKS: [&str; 11] = [
+const FIXTURE_CHECKS: [&str; 12] = [
     "beat-this",
     "beat-this-small",
     "m2m100-tokens",
@@ -257,6 +262,7 @@ const FIXTURE_CHECKS: [&str; 11] = [
     "qwen3-tts-12hz-1.7b-speaker-encoder",
     "qwen3-tts-12hz-codec-encoder",
     "pp-ocrv6-small-det",
+    "pp-ocrv6-small-rec",
 ];
 
 /// Runs the check against fixtures `preset`, one of [`FIXTURE_CHECKS`], with its arguments.
@@ -307,6 +313,21 @@ fn check_fixtures(preset: &str, args: &[String]) -> Result<(), String> {
         ),
         ("pp-ocrv6-small-det", [file, fixtures, device]) => self::device(device)
             .and_then(|device| finder::run(file.as_ref(), fixtures.as_ref(), &device)),
+        ("pp-ocrv6-small-rec", [file, characters, fixtures]) => reader::run(
+            file.as_ref(),
+            characters.as_ref(),
+            fixtures.as_ref(),
+            &burn::tensor::Device::flex(),
+        ),
+        ("pp-ocrv6-small-rec", [file, characters, fixtures, device]) => self::device(device)
+            .and_then(|device| {
+                reader::run(
+                    file.as_ref(),
+                    characters.as_ref(),
+                    fixtures.as_ref(),
+                    &device,
+                )
+            }),
         _ => Err(format!(
             "check {preset}: the wrong number of arguments (see the usage with no arguments)"
         )),
@@ -351,6 +372,9 @@ fn usage() {
     );
     eprintln!(
         "       helicon-eval check pp-ocrv6-small-det <file.bpk> <finder.json> [flex | vulkan]"
+    );
+    eprintln!(
+        "       helicon-eval check pp-ocrv6-small-rec <file.bpk> <characters.txt> <reader.json> [flex | vulkan]"
     );
     eprintln!(
         "       helicon-eval finder-score <file.bpk> <folder> [<split.json> <dev | test>] [flex | vulkan]"
