@@ -9,7 +9,7 @@
 //! helicon-train codes <lines.jsonl> <codec encoder.bpk> <out.jsonl> [flex | vulkan]
 //! helicon-train text-free <text finder.bpk> <frames folder> [flex | vulkan]
 //! helicon-train signs <fonts folder> <backgrounds list> <out folder> <count> [seed]
-//! helicon-train text-finder <set folder> <text finder.bpk> <out folder> <passes> [flex | vulkan]
+//! helicon-train text-finder <set folder> <text finder.bpk> <out folder> <passes> [flex | vulkan] [--seed <n>]
 //! ```
 //!
 //! The encoder folder holds `model.bpk` and `tokenizer.json`. One title in twenty is held back
@@ -43,6 +43,8 @@
 //!
 //! `text-finder` fine-tunes the text finder on such a set with the publisher's objective,
 //! writing the finder after every pass into the out folder, which mustn't exist (`finder.rs`).
+//! `--seed` sets where its random numbers start (the threshold head, the pictures' order and
+//! crops); without it, the same seed every time.
 
 #![allow(
     clippy::print_stdout,
@@ -116,13 +118,18 @@ fn main() -> ExitCode {
     }
     if let [command, set, finder, out, passes, rest @ ..] = args.as_slice()
         && command == "text-finder"
-        && rest.len() <= 1
     {
-        return finish(text_finder_command(
-            [Path::new(set), Path::new(finder), Path::new(out)],
-            passes,
-            rest.first(),
-        ));
+        return finish(
+            seed_option(rest).and_then(|(seed, rest)| match rest.as_slice() {
+                [] | [_] => text_finder_command(
+                    [Path::new(set), Path::new(finder), Path::new(out)],
+                    passes,
+                    rest.first().copied(),
+                    seed,
+                ),
+                _ => Err("text-finder takes a device and --seed <n>, nothing more".to_owned()),
+            }),
+        );
     }
     if let [command, fonts, list, out, count, rest @ ..] = args.as_slice()
         && command == "signs"
@@ -166,7 +173,7 @@ fn usage() {
         "       helicon-train signs <fonts folder> <backgrounds list> <out folder> <count> [seed]"
     );
     eprintln!(
-        "       helicon-train text-finder <set folder> <text finder.bpk> <out folder> <passes> [flex | vulkan]"
+        "       helicon-train text-finder <set folder> <text finder.bpk> <out folder> <passes> [flex | vulkan] [--seed <n>]"
     );
 }
 
@@ -188,12 +195,32 @@ fn text_finder_command(
     [set, finder, out]: [&Path; 3],
     passes: &str,
     device: Option<&String>,
+    seed: u64,
 ) -> Result<(), String> {
     let device = device.map_or(Ok(Device::flex()), |d| self::device(d))?;
     let passes = passes
         .parse()
         .map_err(|_| format!("{passes} isn't a number of passes"))?;
-    finder::run(set, finder, out, passes, &device)
+    finder::run(set, finder, out, passes, seed, &device)
+}
+
+/// `--seed <n>` taken out of `args`, wherever it is: the seed, or [`finder::SEED`] without
+/// one, and the other arguments. A `--seed` without a number after it is an error.
+fn seed_option(args: &[String]) -> Result<(u64, Vec<&String>), String> {
+    let mut seed = finder::SEED;
+    let mut rest = Vec::new();
+    let mut args = args.iter();
+    while let Some(arg) = args.next() {
+        if arg == "--seed" {
+            let value = args.next().ok_or("--seed needs a number")?;
+            seed = value
+                .parse()
+                .map_err(|_| format!("{value} isn't a seed: a whole number"))?;
+        } else {
+            rest.push(arg);
+        }
+    }
+    Ok((seed, rest))
 }
 
 fn signs_command([fonts, list, out]: [&Path; 3], count: &str, seed: &str) -> Result<(), String> {
@@ -313,5 +340,36 @@ fn device(name: &str) -> Result<Device, String> {
         other => Err(format!(
             "no device called {other:?}: flex, or vulkan with the vulkan feature"
         )),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn strings(args: &[&str]) -> Vec<String> {
+        args.iter().map(|&a| a.to_owned()).collect()
+    }
+
+    #[test]
+    fn the_seed_is_taken_out_wherever_it_is() {
+        let args = strings(&["vulkan", "--seed", "7"]);
+        assert_eq!(seed_option(&args), Ok((7, vec![&args[0]])));
+        let args = strings(&["--seed", "7", "vulkan"]);
+        assert_eq!(seed_option(&args), Ok((7, vec![&args[2]])));
+    }
+
+    #[test]
+    fn without_a_seed_the_usual_one_is_used() {
+        let args = strings(&["flex"]);
+        assert_eq!(seed_option(&args), Ok((finder::SEED, vec![&args[0]])));
+        assert_eq!(seed_option(&[]), Ok((finder::SEED, Vec::new())));
+    }
+
+    #[test]
+    fn a_seed_must_be_a_whole_number() {
+        assert!(seed_option(&strings(&["--seed"])).is_err());
+        assert!(seed_option(&strings(&["--seed", "x"])).is_err());
+        assert!(seed_option(&strings(&["--seed", "-1"])).is_err());
     }
 }
