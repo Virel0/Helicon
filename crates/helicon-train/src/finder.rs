@@ -9,6 +9,7 @@
 //! the maps `maps.rs` makes, with the shrink ratio of 0.6 the publisher's rising ratio ends at.
 //! For the first 300 steps (at most a tenth of the run) only the new head learns, and the
 //! finder never learns from T: the new head's errors would pull the finder's features about.
+//! The finder's backbone stays as published; only its pyramid and head learn.
 //!
 //! Each picture is scaled by 0.7 to 1.5, mirrored half the time as the publisher's are, and
 //! cropped to 640 × 640 (black where the picture doesn't reach); lines cut by the crop are
@@ -125,7 +126,9 @@ pub fn run(
     let bytes =
         std::fs::read(finder).map_err(|e| format!("{} can't be read: {e}", finder.display()))?;
     device.seed(SEED);
-    let finder = TextFinder::load(bytes, device).map_err(|e| e.to_string())?;
+    let finder = TextFinder::load(bytes, device)
+        .map_err(|e| e.to_string())?
+        .with_backbone_fixed();
     let mut model = Trainee {
         finder,
         threshold: Head::init(device),
@@ -404,4 +407,26 @@ fn held_back_loss(model: &Trainee, pictures: &[PathBuf], device: &Device) -> Res
     #[allow(clippy::cast_precision_loss, reason = "picture counts")]
     let mean = total / pictures.len().max(1) as f64;
     Ok(mean)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// How many of the finder's weights a backward pass reaches.
+    fn reached(finder: TextFinder) -> usize {
+        let finder = finder.train();
+        let pictures = Tensor::<4>::ones([1, 3, 64, 64], &Device::flex());
+        let loss = finder.probabilities(pictures).sum();
+        GradientsParams::from_grads(loss.backward(), &finder).len()
+    }
+
+    #[test]
+    fn only_the_pyramid_and_the_head_learn() {
+        let device = Device::flex();
+        let all = reached(TextFinder::init(&device));
+        let fixed = reached(TextFinder::init(&device).with_backbone_fixed());
+        assert!(fixed > 0, "nothing learns");
+        assert!(fixed < all, "the backbone still learns");
+    }
 }
