@@ -209,6 +209,13 @@ jobs:
             weights: pytorch_model.bin
             copy: source.spm=source.spm vocab.json=vocab.json
             licence: Apache-2.0.txt
+          - model: text-finder
+            preset: pp-ocrv6-small-det
+            base: https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det/resolve/106c97591b235f607453300d9fc8c1cad1b25488
+            files: inference.json inference.pdiparams
+            weights: inference.pdiparams
+            copy: ""
+            licence: Apache-2.0.txt
     env:
       MODEL: ${{ matrix.model }}
       PRESET: ${{ matrix.preset }}

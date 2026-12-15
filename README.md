@@ -211,6 +211,14 @@ cargo run --release -p helicon-convert -- clap-music-speech-text /path/to/larger
 cargo run --release -p helicon-eval -- check clap-music-speech-text /path/to/out.bpk /path/to/larger_clap_music_and_speech/tokenizer.json crates/helicon-eval/fixtures/clap-music-speech/texts.json
 ```
 
+The text finder (PP-OCRv6 small's text detector) is converted from the publisher's
+`inference.json` and `inference.pdiparams`
+([`docs/decisions/text-finder.md`](docs/decisions/text-finder.md)):
+
+```sh
+cargo run --release -p helicon-convert -- pp-ocrv6-small-det /path/to/PP-OCRv6_small_det /path/to/out.bpk
+```
+
 To score and time an encoder on the test set (`flex` is the CPU; `vulkan` needs the build's
 `vulkan` feature), put `model.bpk` and `tokenizer.json` in a folder:
 

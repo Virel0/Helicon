@@ -3,6 +3,11 @@
 What each release publishes. A release is a tag `vX.Y.Z`; its section here becomes the
 release's notes (`docs/decisions/release-workflow.md`).
 
+## Unreleased
+
+- `text-finder-1`: where the lines of text are in a picture, as boxes, for reading signs and
+  captions in video frames. PP-OCRv6 small's text detector. Tier 1.
+
 ## 0.1.0
 
 The first release: every model Melete runs, each with its licence beside it, its checksum in

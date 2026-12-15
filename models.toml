@@ -549,3 +549,28 @@ file = "translation-it-fr-1-licence.txt"
 what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
 sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
 bytes = 11358
+
+# The text finder (docs/decisions/text-finder.md): where lines of text are in a picture, for
+# reading signs and captions in video frames. Kept at full precision as published.
+[[model]]
+name = "text-finder"
+version = 1
+tier = 1
+task = "Where the lines of text are in a picture, as boxes, for reading signs and captions"
+file = "text-finder-1.bpk"
+sha256 = "87b51dd98e8413317df1bdd06600ca508d6205faaff2c1adaf29229fef6a93c1"
+bytes = 9834500
+licence = "Apache-2.0"
+
+[model.source]
+name = "PP-OCRv6 small text detector (PP-OCRv6_small_det), revision 106c97591b235f607453300d9fc8c1cad1b25488"
+url = "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det"
+licence = "Apache-2.0"
+sha256 = "5043d4ccc8d63402ccea8feefcee4db57077431a873e78d2191836a178a492da"
+attribution = "PP-OCRv6 small text detector, PaddlePaddle. Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "text-finder-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358
