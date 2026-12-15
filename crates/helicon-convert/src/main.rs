@@ -39,7 +39,11 @@
 //! precision, the text half left out. For `clap-music-speech-text` it's the same file and
 //! `tokenizer.json`: the tokenizer is read as the model will read it, and the text encoder, its
 //! pooler and its projection are saved at full precision.
-//! Every weight is loaded by name, and the converter refuses if
+//! For `pp-ocrv6-small-det` it's PaddlePaddle's `inference.json` and `inference.pdiparams` for
+//! PP-OCRv6 small's text detector: each weight is matched to the graph's parameter used at the
+//! same point (the weights file holds no names but the graph's, in their order), every shape
+//! must agree, and it's saved at full precision.
+//! Every other weight is loaded by name, and the converter refuses if
 //! one is missing or one it doesn't know is left over. It prints the SHA-256 and size of the
 //! source and of the result, for `models.toml`. It reads and writes local files only.
 
@@ -62,11 +66,12 @@ use helicon_models::translation::text::Text;
 use helicon_models::whisper::{self, END, FIRST_LANGUAGE, NON_SPEECH};
 use helicon_models::{
     BeatTrackerConfig, Bpe, DescriptionEncoder, ImageEncoder, Positions, SoundEncoder,
-    TextEncoderConfig, VoiceActivity, WhisperConfig,
+    TextEncoderConfig, TextFinder, VoiceActivity, WhisperConfig,
 };
 use sha2::{Digest, Sha256};
 
 mod config;
+mod paddle;
 
 /// The published names of a BERT-family encoder's weights, and the names Helicon's use.
 const RENAMES: [(&str, &str); 10] = [
@@ -182,6 +187,7 @@ fn main() -> ExitCode {
         "htdemucs" => convert_stem_separator(Path::new(source), Path::new(out)),
         "clap-music-speech" => convert_sound_encoder(Path::new(source), Path::new(out)),
         "clap-music-speech-text" => convert_description_encoder(Path::new(source), Path::new(out)),
+        "pp-ocrv6-small-det" => convert_text_finder(Path::new(source), Path::new(out)),
         _ => convert(preset, Path::new(source), Path::new(out)),
     };
     match result {
@@ -901,6 +907,18 @@ fn convert_description_encoder(source: &Path, out: &Path) -> Result<(), String> 
     model.save(out).map_err(|e| e.to_string())?;
     println!("preset        clap-music-speech-text (RoBERTa, pooler and projection)");
     report(applied.applied.len(), &source_digest, out)
+}
+
+/// Converts PP-OCRv6 small's text detector from PaddlePaddle's inference files.
+fn convert_text_finder(source: &Path, out: &Path) -> Result<(), String> {
+    let source_digest = sha256_of(&source.join("inference.pdiparams"))?;
+    let weights = paddle::read(source)?;
+    let device = Device::flex();
+    let mut model = TextFinder::init(&device);
+    let loaded = paddle::load(&mut model, weights, "pp-ocrv6-small-det")?;
+    model.save(out).map_err(|e| e.to_string())?;
+    println!("preset        pp-ocrv6-small-det (PP-OCRv6 small text detector)");
+    report(loaded, &source_digest, out)
 }
 
 /// Prints what was loaded and the checksums and size, for `models.toml`.

@@ -16,6 +16,8 @@
 //! - [`description_encoder`]: a description of a sound into the same kind of vector.
 //! - [`mix_rules`]: a mix description's vector into the genres, years, song length and
 //!   listening history a smart playlist's rules should ask for.
+//! - [`text_finder`]: where the lines of text are in a picture.
+//! - [`picture`]: pictures resized the way the publishers' references resize them.
 
 #![forbid(unsafe_code)]
 
@@ -24,12 +26,15 @@ pub mod bpe;
 pub mod description_encoder;
 pub mod image_encoder;
 pub mod language;
+mod lcnet;
 pub mod mix_rules;
+pub mod picture;
 pub mod sound_encoder;
 pub mod speech;
 pub mod stems;
 pub mod taste;
 pub mod text_encoder;
+pub mod text_finder;
 pub mod title;
 pub mod tokens;
 pub mod translation;
@@ -46,6 +51,7 @@ pub use sound_encoder::SoundEncoder;
 pub use speech::{SpeakerConfig, SpeakerEncoder, Speech, SpeechConfig};
 pub use stems::StemSeparator;
 pub use text_encoder::{Pooling, Positions, TextEncoder, TextEncoderConfig};
+pub use text_finder::TextFinder;
 pub use title::title_text;
 pub use tokens::Tokens;
 pub use translation::{Family, Translator, TranslatorConfig};
