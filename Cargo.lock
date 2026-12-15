@@ -3454,6 +3454,7 @@ dependencies = [
  "candle-transformers",
  "helicon-models",
  "hound",
+ "png",
  "serde",
  "serde_json",
  "sha2",

@@ -223,6 +223,14 @@ cargo run --release -p helicon-convert -- pp-ocrv6-small-det /path/to/PP-OCRv6_s
 cargo run --release -p helicon-eval -- check pp-ocrv6-small-det /path/to/out.bpk crates/helicon-eval/fixtures/pp-ocrv6/finder.json
 ```
 
+To score a text finder on frames people marked, kept outside Helicon (`frames/<name>.png` and
+`labels/<name>.json` in one folder), on every frame or on one part a split file names
+([`docs/decisions/text-finder-scoring.md`](docs/decisions/text-finder-scoring.md)):
+
+```sh
+cargo run --release -p helicon-eval -- finder-score /path/to/out.bpk /path/to/folder /path/to/split.json dev
+```
+
 To score and time an encoder on the test set (`flex` is the CPU; `vulkan` needs the build's
 `vulkan` feature), put `model.bpk` and `tokenizer.json` in a folder:
 
