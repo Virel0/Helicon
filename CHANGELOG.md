@@ -7,6 +7,8 @@ release's notes (`docs/decisions/release-workflow.md`).
 
 - `text-finder-1`: where the lines of text are in a picture, as boxes, for reading signs and
   captions in video frames. PP-OCRv6 small's text detector. Tier 1.
+- `text-reader-1`: the text of each line the text finder found, horizontal or vertical, with
+  its dictionary beside it. PP-OCRv6 small's text recogniser. Tier 1.
 
 ## 0.1.0
 

@@ -574,3 +574,35 @@ file = "text-finder-1-licence.txt"
 what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
 sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
 bytes = 11358
+
+# The text reader (docs/decisions/text-reader.md): the text of one line the text finder found,
+# horizontal or vertical, in Japanese, Chinese or Latin script. Kept at full precision as
+# published; its dictionary is written by the converter from the publisher's inference.yml.
+[[model]]
+name = "text-reader"
+version = 1
+tier = 1
+task = "The text of a line of a picture the text finder found, for reading signs and captions"
+file = "text-reader-1.bpk"
+sha256 = "51006476f0db263b01fb11fc502705321a113f35bf8497556f6cfdb2a9f6b67f"
+bytes = 21085272
+licence = "Apache-2.0"
+
+[model.source]
+name = "PP-OCRv6 small text recogniser (PP-OCRv6_small_rec), revision bd619643acac4b9650c040234da8d944476ee3f1"
+url = "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec"
+licence = "Apache-2.0"
+sha256 = "406e1e689c9a7fbb04178007a3fe10cf852afe7bf8bb3bc6dbb9d532b13bd907"
+attribution = "PP-OCRv6 small text recogniser, PaddlePaddle. Changed by Helicon: converted to Burn"
+
+[[model.extra]]
+file = "text-reader-1-characters.txt"
+what = "The characters each class stands for, one a line, from the publisher's inference.yml"
+sha256 = "b5f2bfe2bdd9448429e3e82b51c789775d9b42f2403d082b00662eb77e401c5d"
+bytes = 74947
+
+[[model.extra]]
+file = "text-reader-1-licence.txt"
+what = "The Apache License 2.0, the source weights' licence (licences/Apache-2.0.txt)"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+bytes = 11358

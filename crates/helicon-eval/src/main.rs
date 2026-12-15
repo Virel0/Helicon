@@ -14,6 +14,8 @@
 //! helicon-eval check qwen3-tts-12hz-1.7b-speaker-encoder <file.bpk> <speaker.json> [flex | vulkan]
 //! helicon-eval check qwen3-tts-12hz-codec-encoder <source folder> <file.bpk> <codec.json> [flex | vulkan]
 //! helicon-eval check pp-ocrv6-small-det <file.bpk> <finder.json> [flex | vulkan]
+//! helicon-eval check pp-ocrv6-small-rec <file.bpk> <characters.txt> <reader.json> [flex | vulkan]
+//! helicon-eval finder-score <file.bpk> <folder> [<split.json> <dev | test>] [flex | vulkan]
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
 //! helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>
 //! helicon-eval tokens <tokenizer.json>
@@ -80,6 +82,13 @@
 //! `check pp-ocrv6-small-det` makes the pictures of text its fixtures describe and checks the
 //! text finder's resized pixels, its probability map and the boxes found in it against
 //! fixtures made with the publisher's Python code (`fixtures/pp-ocrv6`), and times it.
+//! `check pp-ocrv6-small-rec` makes the crops of one line its fixtures describe, vertical text
+//! among them, and checks the text reader's turn, resized pixels, probabilities, text and score
+//! against the same code, with the dictionary the converter wrote, and times it.
+//!
+//! `finder-score` scores a text finder on video frames people marked, kept outside Helicon:
+//! precision, recall and F1 of its boxes, recall by the marked boxes' shape and size, and the
+//! boxes it finds on frames with nothing to read; see `finder_score.rs`.
 //!
 //! `segments` prints the timestamped text of each 16 kHz mono WAV given, read by a Whisper
 //! preset's converted file with the `tokenizer.json` in the source folder, on the CPU (`flex`)
@@ -121,12 +130,14 @@ mod codec;
 mod encoder;
 mod filters;
 mod finder;
+mod finder_score;
 mod image;
 mod language;
 mod many;
 mod mix;
 mod pictures;
 mod potion;
+mod reader;
 mod reference;
 mod reference_tokens;
 mod score;
@@ -187,6 +198,9 @@ fn main() -> ExitCode {
         [command, preset, source, file] if command == "check" => {
             check::run(preset, source.as_ref(), file.as_ref())
         }
+        [command, file, folder, rest @ ..] if command == "finder-score" && rest.len() <= 3 => {
+            finder_score_command(file, folder, rest)
+        }
         [command, file] if command == "tokens" => tokens::run(file.as_ref()),
         [command, source, file, phrases, rest @ ..] if command == "filters" && rest.len() <= 1 => {
             rest.first()
@@ -236,7 +250,7 @@ fn main() -> ExitCode {
 }
 
 /// The checks against fixtures made once with a publisher's Python code.
-const FIXTURE_CHECKS: [&str; 11] = [
+const FIXTURE_CHECKS: [&str; 12] = [
     "beat-this",
     "beat-this-small",
     "m2m100-tokens",
@@ -248,6 +262,7 @@ const FIXTURE_CHECKS: [&str; 11] = [
     "qwen3-tts-12hz-1.7b-speaker-encoder",
     "qwen3-tts-12hz-codec-encoder",
     "pp-ocrv6-small-det",
+    "pp-ocrv6-small-rec",
 ];
 
 /// Runs the check against fixtures `preset`, one of [`FIXTURE_CHECKS`], with its arguments.
@@ -298,6 +313,21 @@ fn check_fixtures(preset: &str, args: &[String]) -> Result<(), String> {
         ),
         ("pp-ocrv6-small-det", [file, fixtures, device]) => self::device(device)
             .and_then(|device| finder::run(file.as_ref(), fixtures.as_ref(), &device)),
+        ("pp-ocrv6-small-rec", [file, characters, fixtures]) => reader::run(
+            file.as_ref(),
+            characters.as_ref(),
+            fixtures.as_ref(),
+            &burn::tensor::Device::flex(),
+        ),
+        ("pp-ocrv6-small-rec", [file, characters, fixtures, device]) => self::device(device)
+            .and_then(|device| {
+                reader::run(
+                    file.as_ref(),
+                    characters.as_ref(),
+                    fixtures.as_ref(),
+                    &device,
+                )
+            }),
         _ => Err(format!(
             "check {preset}: the wrong number of arguments (see the usage with no arguments)"
         )),
@@ -343,6 +373,12 @@ fn usage() {
     eprintln!(
         "       helicon-eval check pp-ocrv6-small-det <file.bpk> <finder.json> [flex | vulkan]"
     );
+    eprintln!(
+        "       helicon-eval check pp-ocrv6-small-rec <file.bpk> <characters.txt> <reader.json> [flex | vulkan]"
+    );
+    eprintln!(
+        "       helicon-eval finder-score <file.bpk> <folder> [<split.json> <dev | test>] [flex | vulkan]"
+    );
     eprintln!("       helicon-eval score <encoder> <folder> [flex | vulkan]");
     eprintln!("       helicon-eval tokens <tokenizer.json>");
     eprintln!(
@@ -352,6 +388,21 @@ fn usage() {
         "       helicon-eval taste <encoder> <folder> <training set.json> <dev | test> [vectors file]"
     );
     eprintln!("       helicon-eval mix-rules <mix set.json> <head.bpk>");
+}
+
+/// `finder-score` with its arguments after the file and the folder: a split file and a part,
+/// a device, both or neither.
+fn finder_score_command(file: &str, folder: &str, rest: &[String]) -> Result<(), String> {
+    let (split, device) = match rest {
+        [] => (None, None),
+        [device] => (None, Some(device)),
+        [split, part] => (Some((split, part)), None),
+        [split, part, device] => (Some((split, part)), Some(device)),
+        _ => return Err("too many arguments".to_owned()),
+    };
+    let device = device.map_or(Ok(burn::tensor::Device::flex()), |d| self::device(d))?;
+    let split = split.map(|(s, p)| (std::path::Path::new(s.as_str()), p.as_str()));
+    finder_score::run(file.as_ref(), folder.as_ref(), split, &device)
 }
 
 /// The preset called `name`.

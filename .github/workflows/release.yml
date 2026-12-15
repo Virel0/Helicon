@@ -216,6 +216,13 @@ jobs:
             weights: inference.pdiparams
             copy: ""
             licence: Apache-2.0.txt
+          - model: text-reader
+            preset: pp-ocrv6-small-rec
+            base: https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec/resolve/bd619643acac4b9650c040234da8d944476ee3f1
+            files: inference.json inference.pdiparams inference.yml
+            weights: inference.pdiparams
+            copy: ""
+            licence: Apache-2.0.txt
     env:
       MODEL: ${{ matrix.model }}
       PRESET: ${{ matrix.preset }}
