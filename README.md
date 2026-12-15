@@ -33,6 +33,7 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `crates/helicon-eval` | Checks a converted model and the tokenizer against the publishers' reference implementations, scores and times encoders on the test set in its `data` folder, and measures the taste ranking on synthetic people |
 | `crates/helicon-teach` | Asks an open teacher model for invented training data, through files, and screens its answers against the test set |
 | `crates/helicon-train` | Fine-tunes a text encoder on that data, and a narrator's voice into the speech model, on the CPU or a GPU through Vulkan |
+| `crates/helicon-signs` | Draws made-up pictures of text for training the text finder: invented words in freely licensed fonts on frames of permissively licensed animation, with exact boxes |
 | `weights` | The weights Helicon trained itself, published from here by the release workflow; the text encoder's in Git LFS |
 
 ## Converting a published model

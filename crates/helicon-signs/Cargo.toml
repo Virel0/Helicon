@@ -1,0 +1,17 @@
+[package]
+name = "helicon-signs"
+description = "Makes made-up pictures of text, with exact boxes, for training the text finder."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+ab_glyph_rasterizer = "=0.1.10"
+png = "=0.18.1"
+skrifa = "=0.50.0"
+
+[lints]
+workspace = true
