@@ -9,7 +9,8 @@
 //! the maps `maps.rs` makes, with the shrink ratio of 0.6 the publisher's rising ratio ends at.
 //! For the first 300 steps (at most a tenth of the run) only the new head learns, and the
 //! finder never learns from T: the new head's errors would pull the finder's features about.
-//! The finder's backbone stays as published; only its pyramid and head learn.
+//! The whole finder learns: keeping its backbone fixed (`TextFinder::with_backbone_fixed`)
+//! made its boxes worse.
 //!
 //! Each picture is scaled by 0.7 to 1.5, mirrored half the time as the publisher's are, and
 //! cropped to 640 × 640 (black where the picture doesn't reach); lines cut by the crop are
@@ -126,9 +127,7 @@ pub fn run(
     let bytes =
         std::fs::read(finder).map_err(|e| format!("{} can't be read: {e}", finder.display()))?;
     device.seed(SEED);
-    let finder = TextFinder::load(bytes, device)
-        .map_err(|e| e.to_string())?
-        .with_backbone_fixed();
+    let finder = TextFinder::load(bytes, device).map_err(|e| e.to_string())?;
     let mut model = Trainee {
         finder,
         threshold: Head::init(device),
