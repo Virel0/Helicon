@@ -6,9 +6,9 @@
 //! A second head like the finder's, from random weights, reads the same features into a
 //! threshold map T; the binary map is `1 / (1 + e^(−50 (P − T)))` from it and the finder's
 //! probabilities P. The loss is `5 × (dice + focal)(P) + 10 × L1(T) + (dice + focal)(B)` over
-//! the maps `maps.rs` makes, the shrink ratio rising from 0.4 to 0.6 over the run as the
-//! publisher's does. For the first 300 steps (at most a tenth of the run) only the new head learns, so its random start
-//! doesn't pull the finder about.
+//! the maps `maps.rs` makes, with the shrink ratio of 0.6 the publisher's rising ratio ends at.
+//! For the first 300 steps (at most a tenth of the run) only the new head learns, and the
+//! finder never learns from T: the new head's errors would pull the finder's features about.
 //!
 //! Each picture is scaled by 0.7 to 1.5, mirrored half the time as the publisher's are, and
 //! cropped to 640 × 640 (black where the picture doesn't reach); lines cut by the crop are
@@ -40,7 +40,7 @@ const SIDE: usize = 640;
 const BATCH: usize = 8;
 
 /// The highest learning rate, reached after the warm-up and then lowered along a cosine.
-const RATE: f64 = 1.0e-4;
+const RATE: f64 = 1.0e-6;
 
 /// Steps the learning rate rises over.
 const WARM_UP: usize = 200;
@@ -63,8 +63,9 @@ const FOCAL: [f64; 2] = [0.25, 2.5];
 /// Keeps the losses' divisions and logarithms finite.
 const EPSILON: f64 = 1.0e-6;
 
-/// The shrink ratio at the start and how much it rises by the end.
-const SHRINK: [f64; 2] = [0.4, 0.2];
+/// The shrink ratio: where the publisher's, rising from 0.4, ends, and what the finder's boxes,
+/// widened by 1.4 when read, fit.
+const SHRINK: f64 = 0.6;
 
 /// The random numbers' seed.
 const SEED: u64 = 0x7E47_F1DE;
@@ -146,15 +147,13 @@ pub fn run(
         shuffle(&mut rng, &mut order);
         let mut total = 0.0;
         for chunk in order.as_chunks::<BATCH>().0 {
-            #[allow(clippy::cast_precision_loss, reason = "step counts")]
-            let ratio = SHRINK[0] + SHRINK[1] * step as f64 / steps.max(1) as f64;
             let paths: Vec<&Path> = chunk
                 .iter()
                 .filter_map(|&i| training.get(i))
                 .map(PathBuf::as_path)
                 .collect();
             let seeds: Vec<u64> = paths.iter().map(|_| rng.bits()).collect();
-            let batch = examples(&paths, &seeds, ratio)?;
+            let batch = examples(&paths, &seeds, SHRINK)?;
             let loss = loss(&model, batch, step < head_only, device)?;
             let value: f32 = loss.clone().into_scalar();
             total += f64::from(value);
@@ -353,8 +352,8 @@ fn dice_focal(p: Tensor<4>, truth: Tensor<4>, mask: Tensor<4>) -> Tensor<1> {
     dice + focal
 }
 
-/// The publisher's `DBLoss` for a batch; with `head_only`, only the threshold map's L1, from
-/// features the finder's gradients don't reach.
+/// The publisher's `DBLoss` for a batch, T read from features the finder's gradients don't
+/// reach; with `head_only`, only the threshold map's L1.
 fn loss(
     model: &Trainee,
     batch: Vec<Example>,
@@ -384,7 +383,8 @@ fn loss(
     }
     let features = model.finder.features(input);
     let p = sigmoid(model.finder.logits(features.clone()));
-    let t = sigmoid(model.threshold.logits(features));
+    // T from features the finder's gradients don't reach: the new head's errors stay its own.
+    let t = sigmoid(model.threshold.logits(features.detach()));
     let b = sigmoid((p.clone() - t.clone()).mul_scalar(STEEPNESS));
     Ok(
         dice_focal(p, shrink.clone(), shrink_mask.clone()).mul_scalar(WEIGHTS[0])
@@ -397,7 +397,7 @@ fn loss(
 fn held_back_loss(model: &Trainee, pictures: &[PathBuf], device: &Device) -> Result<f64, String> {
     let mut total = 0.0;
     for path in pictures {
-        let example = example(path, None, SHRINK[0])?;
+        let example = example(path, None, SHRINK)?;
         let value: f32 = loss(model, vec![example], false, device)?.into_scalar();
         total += f64::from(value);
     }
