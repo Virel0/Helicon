@@ -69,8 +69,9 @@ const EPSILON: f64 = 1.0e-6;
 /// widened by 1.4 when read, fit.
 const SHRINK: f64 = 0.6;
 
-/// The random numbers' seed.
-const SEED: u64 = 0x7E47_F1DE;
+/// The random numbers' seed when none is given: the threshold head's start and the order and
+/// crops of the pictures follow from it.
+pub const SEED: u64 = 0x7E47_F1DE;
 
 /// The finder and the threshold head trained beside it.
 #[derive(Module, Debug)]
@@ -98,13 +99,14 @@ struct Example {
     maps: Maps,
 }
 
-/// Fine-tunes the finder in `finder` on the set in `set` for `passes` passes, writing each
-/// pass's finder and a log line into `out`, which mustn't exist.
+/// Fine-tunes the finder in `finder` on the set in `set` for `passes` passes from `seed`,
+/// writing each pass's finder and a log line into `out`, which mustn't exist.
 pub fn run(
     set: &Path,
     finder: &Path,
     out: &Path,
     passes: usize,
+    seed: u64,
     device: &Device,
 ) -> Result<(), String> {
     if out.exists() {
@@ -126,7 +128,7 @@ pub fn run(
     std::fs::create_dir_all(out).map_err(|e| format!("{} can't be made: {e}", out.display()))?;
     let bytes =
         std::fs::read(finder).map_err(|e| format!("{} can't be read: {e}", finder.display()))?;
-    device.seed(SEED);
+    device.seed(seed);
     let finder = TextFinder::load(bytes, device).map_err(|e| e.to_string())?;
     let mut model = Trainee {
         finder,
@@ -137,7 +139,7 @@ pub fn run(
     let steps_per_pass = training.len() / BATCH;
     let steps = steps_per_pass * passes;
     let head_only = HEAD_ONLY.min(steps / 10);
-    let mut rng = Rng::new(SEED);
+    let mut rng = Rng::new(seed);
     let mut step = 0;
     println!(
         "{} pictures to train on, {} held back; {steps_per_pass} steps a pass",
