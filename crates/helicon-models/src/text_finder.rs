@@ -105,12 +105,32 @@ struct Smooth {
 }
 
 /// A 3 × 3 convolution, ReLU, then two 2 × 2 transposed convolutions that double the size, and
-/// the sigmoid.
+/// the sigmoid. The finder's gives the probability of text; training adds a second, for the
+/// threshold map of differentiable binarisation.
 #[derive(Module, Debug)]
-struct Head {
+pub struct Head {
     conv: Conv2d,
     up: ConvTranspose2d,
     out: ConvTranspose2d,
+}
+
+impl Head {
+    /// A head with random weights.
+    pub fn init(device: &Device) -> Self {
+        Head {
+            conv: conv([4 * LEVEL, LEVEL], 3, 1, 1, 1, true, device),
+            up: transposed(LEVEL, LEVEL, device),
+            out: transposed(LEVEL, 1, device),
+        }
+    }
+
+    /// The head's map before the sigmoid, `[pictures, 1, height, width]` at the picture's
+    /// size, from the joined pyramid ([`TextFinder::features`]).
+    pub fn logits(&self, features: Tensor<4>) -> Tensor<4> {
+        let x = relu(self.conv.forward(features));
+        let x = relu(self.up.forward(x));
+        self.out.forward(x)
+    }
 }
 
 fn transposed(from: usize, to: usize, device: &Device) -> ConvTranspose2d {
@@ -153,11 +173,7 @@ impl TextFinder {
                 squeeze: Squeeze::new(LEVEL, LEVEL / 4, device),
             })
             .collect();
-        let head = Head {
-            conv: conv([4 * LEVEL, LEVEL], 3, 1, 1, 1, true, device),
-            up: transposed(LEVEL, LEVEL, device),
-            out: transposed(LEVEL, 1, device),
-        };
+        let head = Head::init(device);
         Self {
             stem,
             blocks,
@@ -277,6 +293,17 @@ impl TextFinder {
     /// The probability of text at every pixel of each picture as read, `[pictures, 1, height,
     /// width]`, for pictures from [`TextFinder::prepare`].
     pub fn probabilities(&self, pictures: Tensor<4>) -> Tensor<4> {
+        sigmoid(self.logits(self.features(pictures)))
+    }
+
+    /// The probability map before the sigmoid, from [`TextFinder::features`].
+    pub fn logits(&self, features: Tensor<4>) -> Tensor<4> {
+        self.head.logits(features)
+    }
+
+    /// The four pyramid levels smoothed and joined, `[pictures, 96, height / 4, width / 4]`:
+    /// what the head reads.
+    pub fn features(&self, pictures: Tensor<4>) -> Tensor<4> {
         let mut x = self.stem.forward(pictures);
         let mut stages = Vec::with_capacity(4);
         for (i, block) in self.blocks.iter().enumerate() {
@@ -310,9 +337,7 @@ impl TextFinder {
                 if times > 1 { upsample(y, times) } else { y }
             })
             .collect();
-        let x = relu(self.head.conv.forward(Tensor::cat(joined, 1)));
-        let x = relu(self.head.up.forward(x));
-        sigmoid(self.head.out.forward(x))
+        Tensor::cat(joined, 1)
     }
 }
 
