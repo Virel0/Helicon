@@ -3506,6 +3506,8 @@ version = "0.1.0"
 dependencies = [
  "ab_glyph_rasterizer",
  "png",
+ "serde",
+ "serde_json",
  "skrifa",
 ]
 
@@ -3526,6 +3528,7 @@ version = "0.1.0"
 dependencies = [
  "burn",
  "helicon-models",
+ "helicon-signs",
  "hound",
  "serde",
  "serde_json",

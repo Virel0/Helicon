@@ -15,6 +15,7 @@ vulkan = ["burn/vulkan", "burn/fusion"]
 [dependencies]
 burn = { workspace = true, features = ["flex", "rayon", "simd", "autodiff", "optim"] }
 helicon-models = { path = "../helicon-models" }
+helicon-signs = { path = "../helicon-signs" }
 hound = "=3.5.1"
 serde.workspace = true
 serde_json.workspace = true

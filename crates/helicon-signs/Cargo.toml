@@ -11,6 +11,8 @@ publish.workspace = true
 [dependencies]
 ab_glyph_rasterizer = "=0.1.10"
 png = "=0.18.1"
+serde.workspace = true
+serde_json.workspace = true
 skrifa = "=0.50.0"
 
 [lints]
