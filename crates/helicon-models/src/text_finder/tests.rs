@@ -29,3 +29,37 @@ fn the_map_is_as_big_as_the_picture_as_read() {
     let map = finder.probabilities(picture);
     assert_eq!(map.dims(), [1, 1, 32, 64]);
 }
+
+#[test]
+fn boxes_match_the_publishers_post_processing() {
+    // A 40 × 30 map with a strong patch and a weaker one, read from an 80 × 60 picture. The
+    // publisher's DBPostProcess gives these boxes and scores for it.
+    let (width, height) = (40, 30);
+    let mut map = vec![0.0_f32; width * height];
+    for (y, row) in map.chunks_mut(width).enumerate() {
+        for (x, v) in row.iter_mut().enumerate() {
+            if (8..18).contains(&y) && (10..30).contains(&x) {
+                *v = 0.9;
+            } else if (22..27).contains(&y) && (3..9).contains(&x) {
+                *v = 0.5;
+            }
+        }
+    }
+    let found = boxes::boxes(&map, (width, height), (80, 60), &Settings::default());
+    let corners: Vec<[[i32; 2]; 4]> = found.iter().map(|f| f.corners).collect();
+    assert_eq!(
+        corners,
+        [
+            [[2, 40], [20, 40], [20, 56], [2, 56]],
+            [[12, 8], [66, 8], [66, 42], [12, 42]],
+        ]
+    );
+    let scores: Vec<f64> = found.iter().map(|f| f.score).collect();
+    assert_eq!(scores, [0.5, f64::from(0.9_f32)]);
+}
+
+#[test]
+fn an_empty_map_has_no_boxes() {
+    let map = vec![0.0_f32; 64 * 32];
+    assert!(boxes::boxes(&map, (64, 32), (64, 32), &Settings::default()).is_empty());
+}

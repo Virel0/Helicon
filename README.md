@@ -214,8 +214,9 @@ cargo run --release -p helicon-eval -- check clap-music-speech-text /path/to/out
 The text finder (PP-OCRv6 small's text detector) is converted from the publisher's
 `inference.json` and `inference.pdiparams`. It's checked against fixtures made once with the
 publisher's Python code (`crates/helicon-eval/fixtures/pp-ocrv6/make_finder.py`): pictures of
-text rendered from fonts on backgrounds from a formula, the pixels as resized and the
-probability map ([`docs/decisions/text-finder.md`](docs/decisions/text-finder.md)):
+text rendered from fonts on backgrounds from a formula, the pixels as resized, the probability
+map and the boxes found in it
+([`docs/decisions/text-finder.md`](docs/decisions/text-finder.md)):
 
 ```sh
 cargo run --release -p helicon-convert -- pp-ocrv6-small-det /path/to/PP-OCRv6_small_det /path/to/out.bpk
