@@ -309,6 +309,14 @@ helicon-train text-free /path/to/text-finder.bpk /path/to/frames      # writes f
 helicon-train signs /path/to/fonts /path/to/frames/text-free.txt /path/to/set 20000 1
 ```
 
+The finder is fine-tuned on such a set with the publisher's objective
+([`docs/decisions/finder-training.md`](docs/decisions/finder-training.md)), writing the finder
+after every pass, and each is scored with `helicon-eval finder-score`:
+
+```sh
+helicon-train text-finder /path/to/set /path/to/text-finder.bpk /path/to/out 4 vulkan
+```
+
 ## Fine-tuning
 
 ```sh

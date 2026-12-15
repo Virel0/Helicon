@@ -9,6 +9,7 @@
 //! helicon-train codes <lines.jsonl> <codec encoder.bpk> <out.jsonl> [flex | vulkan]
 //! helicon-train text-free <text finder.bpk> <frames folder> [flex | vulkan]
 //! helicon-train signs <fonts folder> <backgrounds list> <out folder> <count> [seed]
+//! helicon-train text-finder <set folder> <text finder.bpk> <out folder> <passes> [flex | vulkan]
 //! ```
 //!
 //! The encoder folder holds `model.bpk` and `tokenizer.json`. One title in twenty is held back
@@ -39,6 +40,9 @@
 //! `signs` makes a training set for the text finder: `count` pictures of invented text in the
 //! fonts of the fonts folder on the frames the list names, each with a label file, the same
 //! for the same seed (`helicon_signs::generator`). The out folder mustn't exist.
+//!
+//! `text-finder` fine-tunes the text finder on such a set with the publisher's objective,
+//! writing the finder after every pass into the out folder, which mustn't exist (`finder.rs`).
 
 #![allow(
     clippy::print_stdout,
@@ -55,6 +59,7 @@ use helicon_models::{TextEncoderConfig, Tokens};
 mod check;
 mod codes;
 mod data;
+mod finder;
 mod mix;
 mod speech;
 mod text_free;
@@ -109,6 +114,16 @@ fn main() -> ExitCode {
             Ok(())
         }));
     }
+    if let [command, set, finder, out, passes, rest @ ..] = args.as_slice()
+        && command == "text-finder"
+        && rest.len() <= 1
+    {
+        return finish(text_finder_command(
+            [Path::new(set), Path::new(finder), Path::new(out)],
+            passes,
+            rest.first(),
+        ));
+    }
     if let [command, fonts, list, out, count, rest @ ..] = args.as_slice()
         && command == "signs"
         && rest.len() <= 1
@@ -124,31 +139,35 @@ fn main() -> ExitCode {
         [set, encoder, out] => (set, encoder, out, Ok(Device::flex())),
         [set, encoder, out, device] => (set, encoder, out, self::device(device)),
         _ => {
-            eprintln!(
-                "usage: helicon-train <train.json> <encoder folder> <out.bpk> [flex | vulkan]"
-            );
-            eprintln!("       helicon-train mix-rules <mix set.json> <out.bpk>");
-            eprintln!(
-                "       helicon-train speech <lines.jsonl> <speaker.json> <tokenizer.json> <model.bpk> <out folder> [flex | vulkan]"
-            );
-            eprintln!(
-                "       helicon-train speaker <recording.wav> <speaker encoder.bpk> <speaker.json> [flex | vulkan]"
-            );
-            eprintln!(
-                "       helicon-train codes <lines.jsonl> <codec encoder.bpk> <out.jsonl> [flex | vulkan]"
-            );
-            eprintln!(
-                "       helicon-train text-free <text finder.bpk> <frames folder> [flex | vulkan]"
-            );
-            eprintln!(
-                "       helicon-train signs <fonts folder> <backgrounds list> <out folder> <count> [seed]"
-            );
+            usage();
             return ExitCode::from(2);
         }
     };
     let result =
         device.and_then(|device| run(Path::new(set), Path::new(encoder), Path::new(out), &device));
     finish(result)
+}
+
+/// Prints how to run each command.
+fn usage() {
+    eprintln!("usage: helicon-train <train.json> <encoder folder> <out.bpk> [flex | vulkan]");
+    eprintln!("       helicon-train mix-rules <mix set.json> <out.bpk>");
+    eprintln!(
+        "       helicon-train speech <lines.jsonl> <speaker.json> <tokenizer.json> <model.bpk> <out folder> [flex | vulkan]"
+    );
+    eprintln!(
+        "       helicon-train speaker <recording.wav> <speaker encoder.bpk> <speaker.json> [flex | vulkan]"
+    );
+    eprintln!(
+        "       helicon-train codes <lines.jsonl> <codec encoder.bpk> <out.jsonl> [flex | vulkan]"
+    );
+    eprintln!("       helicon-train text-free <text finder.bpk> <frames folder> [flex | vulkan]");
+    eprintln!(
+        "       helicon-train signs <fonts folder> <backgrounds list> <out folder> <count> [seed]"
+    );
+    eprintln!(
+        "       helicon-train text-finder <set folder> <text finder.bpk> <out folder> <passes> [flex | vulkan]"
+    );
 }
 
 /// The exit code for `result`, with the reason for a failure.
@@ -163,6 +182,20 @@ fn finish(result: Result<(), String>) -> ExitCode {
 }
 
 /// Makes `count` made-up sign pictures from `seed`: `[fonts, list, out]`.
+/// `text-finder`: fine-tunes the text finder in `finder` on the set in `set` for `passes`
+/// passes into `out`, on the device named, or the CPU.
+fn text_finder_command(
+    [set, finder, out]: [&Path; 3],
+    passes: &str,
+    device: Option<&String>,
+) -> Result<(), String> {
+    let device = device.map_or(Ok(Device::flex()), |d| self::device(d))?;
+    let passes = passes
+        .parse()
+        .map_err(|_| format!("{passes} isn't a number of passes"))?;
+    finder::run(set, finder, out, passes, &device)
+}
+
 fn signs_command([fonts, list, out]: [&Path; 3], count: &str, seed: &str) -> Result<(), String> {
     if out.exists() {
         return Err(format!("{} exists; nothing was overwritten", out.display()));
