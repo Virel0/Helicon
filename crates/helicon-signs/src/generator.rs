@@ -7,14 +7,16 @@
 //! one to four pieces of text, more than half of them one to three large characters (sound effects,
 //! single words, marks: what the published finder misses most), a third short decorative
 //! lines and the rest smaller captions; Japanese, Latin and both mixed, along a line or down
-//! a column. Each is drawn in a font from the folder with a random style (outlines in up to
+//! a column. A third of the pieces are signs of two or three lines (or columns, the first on
+//! the right, as Japanese is read down the page). Each is drawn in a font from the folder with a random style (outlines in up to
 //! three layers, shadows, glows, gradients), turned, put in perspective, sometimes bent, and
 //! laid into the frame; then the whole picture is scaled down and up, blurred, compressed in
 //! blocks and made noisy as video makes it.
 //!
-//! A label is a line or a short word, the unit the finder finds: its four corners round the
-//! letters and their outlines (shadows and glows aside), its bounding box, its text and
-//! whether it runs down a column. Text whose shorter side is under 8 pixels is marked
+//! A label is a whole piece of text, a line or a sign of several lines, as signs in frames
+//! are marked: its four corners round the letters and their outlines (shadows and glows
+//! aside), its bounding box, its text (lines joined by line breaks) and whether it runs down
+//! a column. Text whose shorter side is under 8 pixels is marked
 //! `ignore`, as the publisher's training ignores it.
 
 use std::path::{Path, PathBuf};
@@ -38,6 +40,9 @@ const CLEAR_OUTLINE: f32 = 0.06;
 
 /// Tries at placing a piece of text before giving up on it.
 const TRIES: usize = 24;
+
+/// The share of pieces that are signs of several lines.
+const BLOCKS: f64 = 0.33;
 
 /// What the generator needs: the fonts, the text they can write and the background frames.
 pub struct Kit {
@@ -156,12 +161,24 @@ impl Kit {
         let kind = kinds.get(rng.weighted(&[0.6, 0.27, 0.13])).copied()?;
         let scripts = [Script::Japanese, Script::Latin, Script::Mixed];
         let script = scripts.get(rng.weighted(&[0.65, 0.2, 0.15])).copied()?;
-        let text = self.writer.text(rng, kind, script);
+        let count = if rng.chance(BLOCKS) {
+            2 + rng.weighted(&[0.7, 0.3])
+        } else {
+            1
+        };
+        let lines: Vec<String> = (0..count)
+            .map(|_| self.writer.text(rng, kind, script))
+            .collect();
+        let text = lines.join("\n");
         let vertical = match script {
             Script::Latin => kind == Kind::Big && rng.chance(0.1),
             _ => rng.chance(0.35),
         };
-        let faces: Vec<&Face> = self.faces.iter().filter(|f| f.has(&text)).collect();
+        let faces: Vec<&Face> = self
+            .faces
+            .iter()
+            .filter(|f| lines.iter().all(|l| f.has(l)))
+            .collect();
         let face = *rng.pick(&faces)?;
         #[allow(clippy::cast_precision_loss, reason = "a picture's height")]
         let tall = picture.height as f64;
@@ -172,16 +189,30 @@ impl Kit {
         };
         let mut size = tall * rng.range(low, high);
         let style = paint::style(rng);
+        let leading = rng.range(0.1, 0.45);
+        let align = rng.below(3);
         for _ in 0..TRIES {
             #[allow(clippy::cast_possible_truncation, reason = "a font size")]
             let em = size as f32;
-            let mask = if vertical {
-                #[allow(clippy::cast_possible_truncation, reason = "a spacing")]
-                face.column(&text, em, rng.range(0.92, 1.1) as f32)
-            } else {
-                #[allow(clippy::cast_possible_truncation, reason = "a spacing")]
-                face.line(&text, em, rng.range(-0.04, 0.12) as f32)
-            };
+            let masks: Vec<plane::Plane> = lines
+                .iter()
+                .map(|line| {
+                    if vertical {
+                        #[allow(clippy::cast_possible_truncation, reason = "a spacing")]
+                        face.column(line, em, rng.range(0.92, 1.1) as f32)
+                    } else {
+                        #[allow(clippy::cast_possible_truncation, reason = "a spacing")]
+                        face.line(line, em, rng.range(-0.04, 0.12) as f32)
+                    }
+                })
+                .collect();
+            #[allow(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "a gap of a few pixels"
+            )]
+            let gap = (leading * size).round() as usize;
+            let mask = block(masks, gap, vertical, align);
             let margin = (paint::reach(&style) + CLEAR_OUTLINE) * em + 2.0;
             let mask = padded(&mask, margin);
             if let Some(label) = self.lay(picture, placed, &mask, &style, em, rng) {
@@ -368,6 +399,53 @@ fn window(frame: &Picture, [w, h]: [usize; 2], rng: &mut Rng) -> Picture {
     ];
     #[allow(clippy::cast_possible_truncation, reason = "a scale")]
     frame.window(scale as f32, start, [w, h], rng.chance(0.5))
+}
+
+/// The lines of a sign as one mask: each cut to its ink, laid one under the last (columns:
+/// one left of the last, the first on the right), `gap` pixels apart and lined up at the
+/// start, the middle or the end (`align` 0, 1 or 2). A single line is kept as it is.
+fn block(masks: Vec<plane::Plane>, gap: usize, columns: bool, align: usize) -> plane::Plane {
+    if masks.len() < 2 {
+        return masks
+            .into_iter()
+            .next()
+            .unwrap_or_else(|| plane::Plane::new(1, 1));
+    }
+    let mut cut: Vec<plane::Plane> = masks.iter().filter_map(inked).collect();
+    if columns {
+        cut = cut.iter().rev().map(plane::Plane::transposed).collect();
+    }
+    let width = cut.iter().map(|m| m.width).max().unwrap_or(1);
+    let height = cut.iter().map(|m| m.height).sum::<usize>() + gap * cut.len().saturating_sub(1);
+    let mut out = plane::Plane::new(width, height);
+    let mut top = 0;
+    for m in &cut {
+        let left = (width - m.width) * align.min(2) / 2;
+        for (y, row) in m.data.chunks(m.width.max(1)).enumerate() {
+            let start = (top + y) * width + left;
+            if let Some(target) = out.data.get_mut(start..start + m.width) {
+                target.copy_from_slice(row);
+            }
+        }
+        top += m.height + gap;
+    }
+    if columns { out.transposed() } else { out }
+}
+
+/// The mask cut to its ink; none when it has none.
+fn inked(mask: &plane::Plane) -> Option<plane::Plane> {
+    let [l, t, r, b] = mask.ink(0.0)?;
+    let mut out = plane::Plane::new(r - l, b - t);
+    for y in t..b {
+        let from = y * mask.width;
+        if let (Some(target), Some(row)) = (
+            out.data.get_mut((y - t) * (r - l)..(y - t + 1) * (r - l)),
+            mask.data.get(from + l..from + r),
+        ) {
+            target.copy_from_slice(row);
+        }
+    }
+    Some(out)
 }
 
 /// The mask with `margin` empty pixels round it.
