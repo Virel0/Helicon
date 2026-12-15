@@ -235,6 +235,15 @@ cargo run --release -p helicon-convert -- pp-ocrv6-small-rec /path/to/PP-OCRv6_s
 cargo run --release -p helicon-eval -- check pp-ocrv6-small-rec /path/to/text-reader.bpk /path/to/text-reader-characters.txt crates/helicon-eval/fixtures/pp-ocrv6/reader.json
 ```
 
+A line is cut from the picture by the finder's four corners as the publisher cuts it, tilted
+lines straightened (`helicon_models::text_reader::crop`). The crops are checked against
+fixtures made the same way (`crates/helicon-eval/fixtures/pp-ocrv6/make_crops.py`), to the
+last bit; no model file is needed:
+
+```sh
+cargo run --release -p helicon-eval -- check pp-ocrv6-crops crates/helicon-eval/fixtures/pp-ocrv6/crops.json
+```
+
 To score and time an encoder on the test set (`flex` is the CPU; `vulkan` needs the build's
 `vulkan` feature), put `model.bpk` and `tokenizer.json` in a folder:
 

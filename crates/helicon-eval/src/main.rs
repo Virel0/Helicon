@@ -15,6 +15,7 @@
 //! helicon-eval check qwen3-tts-12hz-codec-encoder <source folder> <file.bpk> <codec.json> [flex | vulkan]
 //! helicon-eval check pp-ocrv6-small-det <file.bpk> <finder.json> [flex | vulkan]
 //! helicon-eval check pp-ocrv6-small-rec <file.bpk> <characters.txt> <reader.json> [flex | vulkan]
+//! helicon-eval check pp-ocrv6-crops <crops.json>
 //! helicon-eval score <encoder> <folder> [flex | vulkan]
 //! helicon-eval segments <whisper preset> <source folder> <file.bpk> <flex | vulkan> <recording.wav ...>
 //! helicon-eval tokens <tokenizer.json>
@@ -84,6 +85,8 @@
 //! `check pp-ocrv6-small-rec` makes the crops of one line its fixtures describe, vertical text
 //! among them, and checks the text reader's turn, resized pixels, probabilities, text and score
 //! against the same code, with the dictionary the converter wrote, and times it.
+//! `check pp-ocrv6-crops` makes the pictures of tilted text its fixtures describe and checks
+//! the crops the text reader reads, cut by four corners each, against the same code.
 //!
 //! `segments` prints the timestamped text of each 16 kHz mono WAV given, read by a Whisper
 //! preset's converted file with the `tokenizer.json` in the source folder, on the CPU (`flex`)
@@ -122,6 +125,7 @@ use helicon_models::{TextEncoderConfig, TranslatorConfig};
 mod beats;
 mod check;
 mod codec;
+mod crops;
 mod encoder;
 mod filters;
 mod finder;
@@ -241,7 +245,7 @@ fn main() -> ExitCode {
 }
 
 /// The checks against fixtures made once with a publisher's Python code.
-const FIXTURE_CHECKS: [&str; 12] = [
+const FIXTURE_CHECKS: [&str; 13] = [
     "beat-this",
     "beat-this-small",
     "m2m100-tokens",
@@ -254,6 +258,7 @@ const FIXTURE_CHECKS: [&str; 12] = [
     "qwen3-tts-12hz-codec-encoder",
     "pp-ocrv6-small-det",
     "pp-ocrv6-small-rec",
+    "pp-ocrv6-crops",
 ];
 
 /// Runs the check against fixtures `preset`, one of [`FIXTURE_CHECKS`], with its arguments.
@@ -319,6 +324,7 @@ fn check_fixtures(preset: &str, args: &[String]) -> Result<(), String> {
                     &device,
                 )
             }),
+        ("pp-ocrv6-crops", [fixtures]) => crops::run(fixtures.as_ref()),
         _ => Err(format!(
             "check {preset}: the wrong number of arguments (see the usage with no arguments)"
         )),
@@ -367,6 +373,7 @@ fn usage() {
     eprintln!(
         "       helicon-eval check pp-ocrv6-small-rec <file.bpk> <characters.txt> <reader.json> [flex | vulkan]"
     );
+    eprintln!("       helicon-eval check pp-ocrv6-crops <crops.json>");
     eprintln!("       helicon-eval score <encoder> <folder> [flex | vulkan]");
     eprintln!("       helicon-eval tokens <tokenizer.json>");
     eprintln!(
