@@ -183,17 +183,6 @@ impl TextFinder {
         }
     }
 
-    /// The model with its backbone (the stem and the blocks) kept out of training: only the
-    /// pyramid and the head learn.
-    #[must_use]
-    pub fn with_backbone_fixed(self) -> Self {
-        Self {
-            stem: self.stem.no_grad(),
-            blocks: self.blocks.into_iter().map(Module::no_grad).collect(),
-            ..self
-        }
-    }
-
     /// The model from a Burnpack, as Helicon publishes it.
     ///
     /// # Errors
