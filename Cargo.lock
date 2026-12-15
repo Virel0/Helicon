@@ -3456,6 +3456,7 @@ dependencies = [
  "hound",
  "serde",
  "serde_json",
+ "sha2",
  "tokenizers",
  "toml",
  "tract-onnx",
