@@ -1,0 +1,20 @@
+[package]
+name = "helicon-device"
+description = "Mixes from a mood and music by a sentence answered on a device, from model files its own server gave, checked before every load. No network code."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+burn.workspace = true
+helicon-answers = { path = "../helicon-answers" }
+helicon-models = { path = "../helicon-models", features = ["flex"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[lints]
+workspace = true
