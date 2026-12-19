@@ -31,6 +31,7 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `crates/helicon-models` | The models, in Burn, with a compact SentencePiece tokenizer and a byte-level BPE one: given bytes, text, audio or pictures, they give numbers back |
 | `crates/helicon-answers` | What Melete and the apps answer from a reading, the same on a server and on a device: a phrase's years, song lengths and genres, a mix's rules and music search's filters |
 | `crates/helicon-device` | Mixes from a mood and music by a sentence answered on a device, from the files its server lists, each checked by size and SHA-256 before every load; as Rust values or JSON |
+| `crates/helicon-device-ffi` | A small C interface to `helicon-device` for an app written in Swift, JSON in and out (`include/helicon_device.h`); the only crate with unsafe code |
 | `crates/helicon-convert` | Turns a publisher's weights into the file Helicon publishes |
 | `crates/helicon-eval` | Checks a converted model and the tokenizer against the publishers' reference implementations, scores and times encoders on the test set in its `data` folder, and measures the taste ranking on synthetic people |
 | `crates/helicon-teach` | Asks an open teacher model for invented training data, through files, and screens its answers against the test set |

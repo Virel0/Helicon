@@ -3482,6 +3482,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "helicon-device-ffi"
+version = "0.1.0"
+dependencies = [
+ "helicon-device",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "helicon-eval"
 version = "0.1.0"
 dependencies = [
