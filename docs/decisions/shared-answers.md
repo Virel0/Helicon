@@ -1,0 +1,5 @@
+Decision: What Melete and the apps answer from a reading lives in one crate, `helicon-answers`: the years, song lengths and genres a phrase names, a mix from a mood as smart-playlist rules, and music by a sentence as filters, with the types those answers take (`Mix`, `MusicFilters`). Melete's server and the device crate both call it, so a mix or a search answered on a phone is the one the server would give. It runs no model and has no network code; the mix-rules head's reading is named from a library's genres behind its default `wish` feature, which brings in `helicon-models`, and without it the crate has no Burn in its build. A mix's rules are passed through the app's own check of a rule set, and a rule it refuses is left out with its reason, as Melete did before.
+
+Why: The answers were Melete's code; a device answering offline needs the same answers, and a second copy, in Swift or in the device crate, would drift from the server's. Helicon is already where both sides get their models, so the code that turns a model's reading into an answer sits beside it. The check stays the app's, since only the app knows what its store can run.
+
+Date: 2026-12-19
