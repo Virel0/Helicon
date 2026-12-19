@@ -1,0 +1,24 @@
+[package]
+name = "helicon-answers"
+description = "What Melete and the apps answer from a reading: a phrase's years and song lengths, a mix's rules and music search's filters, the same on a server and on a device."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = ["wish"]
+# The mix-rules head's reading (`helicon_models::mix_rules::Wish`) named from a library's
+# genres. Without it the crate has no Burn in its build, for an app that only needs the rules.
+wish = ["dep:helicon-models"]
+
+[dependencies]
+helicon-models = { path = "../helicon-models", optional = true }
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
