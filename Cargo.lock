@@ -3470,6 +3470,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "helicon-device"
+version = "0.1.0"
+dependencies = [
+ "burn",
+ "helicon-answers",
+ "helicon-models",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "helicon-eval"
 version = "0.1.0"
 dependencies = [
