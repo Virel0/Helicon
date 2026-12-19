@@ -1,0 +1,39 @@
+[package]
+name = "helicon-device-ffi"
+description = "A small C interface to helicon-device, for an app written in Swift: JSON in, JSON out."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+# A static library for the app to link (an XCFramework on Apple devices); `lib` for its tests.
+crate-type = ["staticlib", "lib"]
+
+[dependencies]
+helicon-device = { path = "../helicon-device" }
+serde_json.workspace = true
+
+[dev-dependencies]
+sha2.workspace = true
+
+# The workspace's lints, but with unsafe code denied rather than forbidden: a C interface takes
+# raw pointers, so the one module that reads them allows it (docs/decisions/unsafe-only-in-ffi.md).
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+too_many_lines = "deny"
+undocumented_unsafe_blocks = "deny"
