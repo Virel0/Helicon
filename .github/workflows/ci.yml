@@ -89,3 +89,29 @@ jobs:
 
       - name: Advisories, licences, banned crates and sources
         run: cargo deny --locked check
+
+  apple:
+    name: iPhone library
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust and its iPhone targets
+        run: |
+          rustup toolchain install
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+          rustc --version
+
+      - name: Xcode
+        # Pinned: another Xcode's linker may give other bytes.
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+
+      - name: Build the XCFramework
+        run: scripts/xcframework.sh out
+
+      - name: A Swift program links it
+        run: scripts/xcframework-check.sh out

@@ -37,6 +37,7 @@ The rules and the reasons for them are in [`docs/decisions/`](docs/decisions).
 | `crates/helicon-teach` | Asks an open teacher model for invented training data, through files, and screens its answers against the test set |
 | `crates/helicon-train` | Fine-tunes a text encoder on that data, and a narrator's voice into the speech model, on the CPU or a GPU through Vulkan; makes the made-up signs the text finder trains on |
 | `crates/helicon-signs` | Draws made-up pictures of text for training the text finder: invented words in freely licensed fonts on frames of permissively licensed animation, with exact boxes |
+| `scripts/xcframework.sh` | Builds that interface for iPhone and its simulator, as the XCFramework a release carries; `scripts/xcframework-check.sh` links a Swift program against it |
 | `weights` | The weights Helicon trained itself, published from here by the release workflow; the text encoder's in Git LFS |
 
 ## Converting a published model
