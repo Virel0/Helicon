@@ -204,11 +204,17 @@ impl Answerer {
     /// [`Answerer::load`], or [`Error::Model`] when the models can't be run.
     pub fn mix(&mut self, description: &str, genres: &[String]) -> Result<Mix, Error> {
         let description = phrase(description)?;
+        let genres = genres.get(..MAX_GENRES).unwrap_or(genres);
         let asked = self.read(description, genres)?;
         // The rules come from a closed set of fields and operators that every app's store runs,
         // and the server's own check accepts every rule set they make (Melete's tests check
         // it), so nothing is refused here either.
-        Ok(helicon_answers::mix::rules(&asked, description, |_| Ok(())))
+        Ok(helicon_answers::mix::rules(
+            &asked,
+            description,
+            genres,
+            |_| Ok(()),
+        ))
     }
 
     /// `phrase` as filters over a library whose genres are `genres` (most tracks first) and

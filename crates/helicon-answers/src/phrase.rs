@@ -252,5 +252,52 @@ pub fn genres(phrase: &str, known: &[String]) -> Vec<String> {
         .collect()
 }
 
+/// Genre names that are everyday words too: after one of [`POINTERS`] they're the word, as in
+/// "cleaning the house".
+const EVERYDAY: &[&str] = &["house", "garage", "country", "soul"];
+
+/// The words that make an everyday word after them itself, not a genre.
+const POINTERS: &[&str] = &["the", "my", "our", "your"];
+
+/// The genres of `known` that `phrase` asks for by name, in the order given: as [`genres`], but
+/// a name inside a longer one named isn't taken ("indie rock" isn't Rock), nor an everyday word
+/// said as one ("cleaning the house" isn't House).
+pub fn named_genres(phrase: &str, known: &[String]) -> Vec<String> {
+    let mut words = format!(" {} ", comparable(phrase));
+    for word in EVERYDAY {
+        for pointer in POINTERS {
+            words = words.replace(&format!(" {pointer} {word} "), " | ");
+        }
+    }
+    let mut written: Vec<(usize, String)> = known
+        .iter()
+        .enumerate()
+        .flat_map(|(i, g)| forms(g).into_iter().map(move |f| (i, f)))
+        .collect();
+    // Longest first, each taken out of the phrase once every genre written that way is found.
+    written.sort_by(|a, b| b.1.len().cmp(&a.1.len()).then_with(|| a.1.cmp(&b.1)));
+    let mut found = vec![false; known.len()];
+    for same in written.chunk_by(|a, b| a.1 == b.1) {
+        let Some((_, form)) = same.first() else {
+            continue;
+        };
+        if !holds(&words, form) {
+            continue;
+        }
+        for (i, _) in same {
+            if let Some(slot) = found.get_mut(*i) {
+                *slot = true;
+            }
+        }
+        words = words.replace(&format!(" {form} "), " | ");
+    }
+    known
+        .iter()
+        .zip(found)
+        .filter(|(_, found)| *found)
+        .map(|(g, _)| g.clone())
+        .collect()
+}
+
 #[cfg(test)]
 mod tests;

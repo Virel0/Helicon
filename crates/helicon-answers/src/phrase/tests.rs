@@ -104,6 +104,37 @@ fn genres_are_the_librarys_named_in_any_form() {
 }
 
 #[test]
+fn a_genre_named_is_the_whole_name_and_never_an_everyday_word() {
+    let known: Vec<String> = [
+        "Rock",
+        "Pop",
+        "Indie Rock",
+        "J-Pop",
+        "House",
+        "Country",
+        "Rap",
+    ]
+    .into_iter()
+    .chain(["Hip-Hop", "Deep House"])
+    .map(String::from)
+    .collect();
+    let named = |phrase: &str| named_genres(phrase, &known);
+    assert_eq!(named("reggae for the beach"), Vec::<String>::new());
+    assert_eq!(named("indie rock for a rainy walk"), ["Indie Rock"]);
+    assert_eq!(named("rock and indie rock"), ["Rock", "Indie Rock"]);
+    assert_eq!(named("J-Pop for the train"), ["J-Pop"]);
+    // Two names written the same way are both meant.
+    assert_eq!(named("old school rap"), ["Rap", "Hip-Hop"]);
+    // An everyday word pointed at is the word; the same word alone is the genre.
+    assert!(named("cleaning the house on a Saturday").is_empty());
+    assert!(named("a drive through the country").is_empty());
+    assert_eq!(named("house for a party"), ["House"]);
+    assert_eq!(named("cleaning the house to deep house"), ["Deep House"]);
+    assert_eq!(named("a country mix"), ["Country"]);
+    assert!(named_genres("jazz", &[]).is_empty());
+}
+
+#[test]
 fn every_pattern_is_valid() {
     for pattern in [
         &BETWEEN, &BEFORE, &UNTIL, &AFTER, &SINCE, &IN, &DECADE, &SPELLED, &LENGTH,
