@@ -9,6 +9,9 @@ release's notes (`docs/decisions/release-workflow.md`).
   captions in video frames. PP-OCRv6 small's text detector. Tier 1.
 - `text-reader-1`: the text of each line the text finder found, horizontal or vertical, with
   its dictionary beside it. PP-OCRv6 small's text recogniser. Tier 1.
+- `HeliconDevice.xcframework.zip`: mixes from a mood and music by a sentence for an iPhone app,
+  answered on the device by the server's own code, from `text-encoder-1` and `mix-rules-1`. For
+  Swift Package Manager; its checksum is in `SHA256SUMS`.
 
 ## 0.1.0
 

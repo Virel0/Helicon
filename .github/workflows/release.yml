@@ -4,7 +4,8 @@ name: Release
 # publishes nothing. From the tagged commit it converts every model made from published weights
 # from its publisher's files at the revision pinned below, takes the weights Helicon trained
 # from weights/, checks each file against models.toml, attests where each was built or
-# published from, and makes a draft release with the files, SHA256SUMS and models.toml. A draft
+# published from, builds the library Aoide links on an iPhone (scripts/xcframework.sh), and
+# makes a draft release with the files, SHA256SUMS and models.toml. A draft
 # is seen by no one but the repository's admins until one of them publishes it.
 #
 # The text encoder and the mix-rules head are trained, not converted: training needs a GPU and
@@ -394,9 +395,60 @@ jobs:
           retention-days: 1
           compression-level: 0
 
+  apple:
+    name: iPhone library
+    needs: check
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      # To sign and store the build provenance of the library this job makes.
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust and its iPhone targets
+        run: |
+          rustup toolchain install
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+          rustc --version
+
+      - name: Xcode
+        # Pinned: another Xcode's linker may give other bytes.
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+
+      - name: The library's version is the release's
+        run: |
+          version="$(cargo metadata --locked --no-deps --format-version 1 | plutil -extract packages.0.version raw -o - -)"
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "Cargo.toml says $version"; exit 1; }
+
+      - name: Build the XCFramework
+        run: scripts/xcframework.sh out
+
+      - name: A Swift program links it
+        run: scripts/xcframework-check.sh out
+
+      - name: Attest where it was built
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: out/HeliconDevice.xcframework.zip
+
+      - name: Keep it for the release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iphone-library
+          path: out/HeliconDevice.xcframework.zip
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
   release:
     name: draft release
-    needs: [build, trained]
+    needs: [build, trained, apple]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -428,6 +480,20 @@ jobs:
           (cd dist && sha256sum --check --strict ../SHA256SUMS)
           # Every file models.toml lists, and nothing else.
           diff <(awk '{print $2}' SHA256SUMS | sort) <(ls dist | sort)
+
+      - name: Get the iPhone library
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: iphone-library
+          path: library
+
+      - name: Add it, with its checksum
+        # Not a model, so models.toml doesn't list it; its checksum is the one Swift Package
+        # Manager is given.
+        run: |
+          (cd library && sha256sum HeliconDevice.xcframework.zip) >> SHA256SUMS
+          mv library/HeliconDevice.xcframework.zip dist/
+          (cd dist && sha256sum --check --strict ../SHA256SUMS)
 
       - name: Write the notes
         run: |
