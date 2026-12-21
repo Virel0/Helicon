@@ -2,8 +2,9 @@
 //! words, as smart-playlist rules in the format Aoide's apps run against their own store.
 //! Years come from the words ([`crate::phrase::years`]), which read a decade or a year as well
 //! as the head does, and so does a song length stated in so many words
-//! ([`crate::phrase::minutes`]), which the head sometimes reads the wrong way round. The head
-//! finds no names of artists or albums, so a mix made here names none.
+//! ([`crate::phrase::minutes`]), which the head sometimes reads the wrong way round. A genre
+//! the words name ([`crate::phrase::named_genres`]) is taken over the head's, which often
+//! misses it. The head finds no names of artists or albums, so a mix made here names none.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -64,14 +65,16 @@ pub struct Mix {
 /// What [`rules`] says when nothing could be read: no genre, years, length or history.
 pub const NOTHING_READ: &str = "Nothing in the description could be read as a rule.";
 
-/// `asked`, with the years and any song length `description` names, as a mix: rules every app
-/// can run, each and then the whole set passed through `check` (the app's own check of a rule
+/// `asked`, with the years, any song length and any genre of `genres` (the library's, most
+/// tracks first) that `description` names, as a mix: genres named are the mix's, and the
+/// head's only when none is. Its rules are ones every app can run, each and then the whole set passed through `check` (the app's own check of a rule
 /// set, giving its reason for refusing one), and no names. A rule that fails the check is left
 /// out with its reason, never kept to match nothing. When no rule is left the mix has none, and
 /// says why, rather than being every song.
 pub fn rules(
     asked: &Asked,
     description: &str,
+    genres: &[String],
     check: impl Fn(&Value) -> Result<(), String>,
 ) -> Mix {
     let mut others = Vec::new();
@@ -84,7 +87,13 @@ pub fn rules(
     }
     others.extend(length_rules(asked.length, description));
     others.extend(asked.history.map(history_rule));
-    let (any, mut wanted) = genre_rules(&asked.genres, !others.is_empty());
+    let named = crate::phrase::named_genres(description, genres);
+    let fitting = if named.is_empty() {
+        &asked.genres
+    } else {
+        &named
+    };
+    let (any, mut wanted) = genre_rules(fitting, !others.is_empty());
     wanted.extend(others);
     let mut mix = Mix::default();
     let mut kept = Vec::new();

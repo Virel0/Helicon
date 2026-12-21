@@ -14,7 +14,7 @@ fn accept(_: &Value) -> Result<(), String> {
 
 /// The mix for `asked` and `description`, after checking it has no names and refused nothing.
 fn made(asked: &Asked, description: &str) -> Value {
-    let mix = rules(asked, description, accept);
+    let mix = rules(asked, description, &[], accept);
     assert!(mix.names.is_empty());
     assert_eq!(mix.rejected, Vec::<String>::new());
     mix.rules.expect("a mix always has rules")
@@ -66,6 +66,35 @@ fn beside_other_rules_only_the_likeliest_genre_is_kept() {
 }
 
 #[test]
+fn a_genre_the_words_name_is_taken_over_the_heads() {
+    let library = genres(&["Rock", "Indie Rock", "Metal", "Hip-Hop", "Surf"]);
+    let asked = Asked {
+        genres: genres(&["Surf", "Rock"]),
+        ..Asked::default()
+    };
+    let named = |description: &str| {
+        let mix = rules(&asked, description, &library, accept);
+        mix.rules.expect("a mix always has rules")["rules"].clone()
+    };
+    let rule = |g: &str| json!({ "field": "genre", "op": "is", "value": g });
+    assert_eq!(
+        named("angry metal for a long drive"),
+        json!([rule("Metal")])
+    );
+    assert_eq!(
+        named("metal and hip hop"),
+        json!([rule("Metal"), rule("Hip-Hop")])
+    );
+    // Beside another rule one genre is kept: the one named, not the shorter name inside it.
+    assert_eq!(
+        named("indie rock since 2010"),
+        json!([rule("Indie Rock"), { "field": "year", "op": "greaterThan", "value": 2009 }])
+    );
+    // None named, so the head's stand.
+    assert_eq!(named("a long drive"), json!([rule("Surf"), rule("Rock")]));
+}
+
+#[test]
 fn years_come_from_the_words_and_never_from_the_head() {
     let nothing = Asked::default();
     assert_eq!(
@@ -80,7 +109,7 @@ fn years_come_from_the_words_and_never_from_the_head() {
         json!([{ "field": "year", "op": "greaterThan", "value": 2009 }])
     );
     // A year alone may be part of a name, so it asks nothing.
-    assert_eq!(rules(&nothing, "1999 by Prince", accept).rules, None);
+    assert_eq!(rules(&nothing, "1999 by Prince", &[], accept).rules, None);
 }
 
 #[test]
@@ -161,7 +190,7 @@ fn each_length_and_part_of_the_history_is_its_rule() {
 
 #[test]
 fn reading_nothing_gives_no_rules_and_says_why() {
-    let mix = rules(&Asked::default(), "something nice", accept);
+    let mix = rules(&Asked::default(), "something nice", &[], accept);
     assert_eq!(mix.rules, None);
     assert!(mix.names.is_empty());
     assert_eq!(mix.rejected, [NOTHING_READ]);
@@ -231,7 +260,7 @@ fn a_rule_the_check_refuses_is_left_out_with_its_reason() {
             Ok(())
         }
     };
-    let mix = rules(&asked, "something", no_length);
+    let mix = rules(&asked, "something", &[], no_length);
     assert_eq!(mix.rejected, ["no lengths here"]);
     assert_eq!(
         mix.rules,
@@ -241,14 +270,14 @@ fn a_rule_the_check_refuses_is_left_out_with_its_reason() {
         ] }))
     );
     // Every rule refused is no rules at all, and says why.
-    let mix = rules(&asked, "something", |_: &Value| Err("no".to_owned()));
+    let mix = rules(&asked, "something", &[], |_: &Value| Err("no".to_owned()));
     assert_eq!(mix.rules, None);
     assert_eq!(mix.rejected, ["no", "no", "no", NOTHING_READ]);
 }
 
 #[test]
 fn a_mix_reads_as_the_apps_read_it() {
-    let mix = rules(&Asked::default(), "songs since 2010", accept);
+    let mix = rules(&Asked::default(), "songs since 2010", &[], accept);
     assert_eq!(
         serde_json::to_value(&mix).unwrap(),
         json!({ "names": [], "rejected": [], "rules": { "match": "all", "limit": LIMIT, "rules": [

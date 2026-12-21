@@ -37,7 +37,7 @@ fn answers_are_the_shared_answers_over_the_models_themselves() {
     assert!(answerer.is_loaded());
     let trimmed = description.trim();
     let asked = expected(&folder, trimmed, &genres);
-    assert_eq!(mix, rules(&asked, trimmed, |_| Ok(())));
+    assert_eq!(mix, rules(&asked, trimmed, &genres, |_| Ok(())));
     // The years and the length come from the words.
     let set = mix.rules.unwrap().to_string();
     assert!(set.contains(r#""field":"year""#) && set.contains(r#""value":240000"#));
@@ -56,13 +56,27 @@ fn answers_are_the_shared_answers_over_the_models_themselves() {
 }
 
 #[test]
+fn a_genre_named_in_a_mood_is_the_mixs_whatever_the_head_reads() {
+    let folder = Folder::new();
+    let mut answerer = tiny_answerer(&folder);
+    let genres = names(&["Rock", "Soul", "Jazz"]);
+    let mix = answerer.mix("calm jazz for a heist", &genres).unwrap();
+    // The head's weights are random, so it may ask for a length or history as well.
+    let set = mix.rules.unwrap();
+    let rules = set["rules"].as_array().unwrap();
+    let genre: Vec<_> = rules.iter().filter(|r| r["field"] == "genre").collect();
+    assert_eq!(genre.len(), 1);
+    assert_eq!(genre[0]["value"], "Jazz");
+}
+
+#[test]
 fn a_library_with_no_genres_is_still_answered() {
     let folder = Folder::new();
     let mut answerer = tiny_answerer(&folder);
     let mix = answerer.mix("songs since 2010", &[]).unwrap();
     let asked = expected(&folder, "songs since 2010", &[]);
     assert!(asked.genres.is_empty());
-    assert_eq!(mix, rules(&asked, "songs since 2010", |_| Ok(())));
+    assert_eq!(mix, rules(&asked, "songs since 2010", &[], |_| Ok(())));
 }
 
 #[test]
