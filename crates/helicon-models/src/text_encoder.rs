@@ -16,7 +16,7 @@ use std::path::Path;
 use burn::module::Module;
 use burn::nn::{Embedding, EmbeddingConfig, LayerNorm, LayerNormConfig, Linear, LinearConfig};
 use burn::tensor::activation::{gelu, softmax};
-use burn::tensor::{Bytes, DType, Device, Int, Tensor, TensorData};
+use burn::tensor::{AllocationProperty, Bytes, DType, Device, Int, Tensor, TensorData};
 use burn_store::burn_pack::Tensor as PackTensor;
 use burn_store::{BurnpackStore, FloatCastAdapter, ModuleAdapter, ModuleContext, ModuleSnapshot};
 
@@ -167,8 +167,9 @@ impl TextEncoderConfig {
     /// missing, one left over, or one of the wrong size.
     pub fn load(&self, burnpack: Vec<u8>, device: &Device) -> Result<TextEncoder, Error> {
         let mut model = self.init(device);
-        let mut store = BurnpackStore::from_bytes(Some(Bytes::from_bytes_vec(burnpack)))
-            .with_from_adapter(Precisions);
+        // Shared, the token table is used where it was read instead of being copied beside it.
+        let shared = Bytes::from_shared(burnpack.into(), AllocationProperty::Other);
+        let mut store = BurnpackStore::from_bytes(Some(shared)).with_from_adapter(Precisions);
         let applied = model
             .load_from(&mut store)
             .map_err(|e| Error::Weights(e.to_string()))?;
