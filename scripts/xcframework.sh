@@ -6,7 +6,7 @@
 # Each slice is a dynamic framework: a few megabytes, holding only the code used, where the
 # static library is 80 MB of everything it might need. The app signs it when it embeds it.
 #
-# The same commit and Xcode give the same bytes wherever it's built: build paths are taken out,
+# The same commit gives the same bytes from any folder of one machine: build paths are taken out,
 # and the archive holds no dates and lists its files in one order. Its Info.plist is written
 # here because `xcodebuild -create-xcframework` lists the libraries in any order.
 #
